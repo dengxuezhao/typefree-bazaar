@@ -1,0 +1,270 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="540" viewBox="0 0 820 540">
+<defs>
+  <linearGradient id="kbGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#110C1D"/><stop offset="100%" stop-color="#090612"/></linearGradient>
+</defs>
+<rect width="820" height="540" fill="#0B0D12"/>
+<text x="24" y="30" fill="#F8FAFC" font-size="16" font-family="sans-serif" font-weight="bold">TypeFree Local Stress-Matrix Preview · 千年积木 · 暗之决斗盘 (yugioh-millennium-duel)</text>
+<text x="24" y="48" fill="#10B981" font-size="12" font-family="monospace">Audit: PASS (0 Errors, 0 Warnings) | Shape: chamfered_mecha | Cand: chip_all | Sound: cherry_blue</text>
+<text x="24" y="68" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">1. 标准 100% 视口 + 候选框/挂件/粒子态</text>
+<rect x="24" y="76" width="372" height="206" rx="12" fill="url(#kbGrad)" stroke="#B88928" stroke-width="1"/>
+<rect x="34" y="81" width="66" height="20" rx="3.5" fill="#2D1F4A" stroke="#FACC15" stroke-width="1.3"/>
+<text x="67.0" y="95" fill="#FEF08A" font-size="11.5" font-weight="bold" text-anchor="middle">1. 客制化</text>
+<rect x="106" y="81" width="74" height="20" rx="3.5" fill="#19122B" stroke="#209488" stroke-width="1.3"/>
+<text x="143.0" y="95" fill="#E9DDFB" font-size="11.5" font-weight="normal" text-anchor="middle">2. 主题工坊</text>
+<rect x="186" y="81" width="74" height="20" rx="3.5" fill="#19122B" stroke="#209488" stroke-width="1.3"/>
+<text x="223.0" y="95" fill="#E9DDFB" font-size="11.5" font-weight="normal" text-anchor="middle">3. 声触联动</text>
+<rect x="312" y="81" width="74" height="18" rx="9" fill="#1B132E" stroke="#B88928" stroke-width="0.8"/>
+<text x="349" y="93" fill="#F7F2FF" font-size="9.5" text-anchor="middle" font-family="monospace">SYNC·128</text>
+<rect x="33.0" y="113.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="38.0,111.0 58.0,111.0 63.0,116.0 63.0,139.4 58.0,144.4 38.0,144.4 33.0,139.4 33.0,116.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="48.0" y="120.0" fill="#5EEAD4" font-size="8" text-anchor="middle">1</text>
+<text x="48.0" y="132.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">Q</text>
+<rect x="69.0" y="113.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="74.0,111.0 94.0,111.0 99.0,116.0 99.0,139.4 94.0,144.4 74.0,144.4 69.0,139.4 69.0,116.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="84.0" y="120.0" fill="#5EEAD4" font-size="8" text-anchor="middle">2</text>
+<text x="84.0" y="132.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">W</text>
+<rect x="105.0" y="113.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="110.0,111.0 130.0,111.0 135.0,116.0 135.0,139.4 130.0,144.4 110.0,144.4 105.0,139.4 105.0,116.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="120.0" y="120.0" fill="#5EEAD4" font-size="8" text-anchor="middle">3</text>
+<text x="120.0" y="132.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">E</text>
+<rect x="141.0" y="113.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="146.0,111.0 166.0,111.0 171.0,116.0 171.0,139.4 166.0,144.4 146.0,144.4 141.0,139.4 141.0,116.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="156.0" y="120.0" fill="#5EEAD4" font-size="8" text-anchor="middle">4</text>
+<text x="156.0" y="132.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">R</text>
+<rect x="177.0" y="113.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="182.0,111.0 202.0,111.0 207.0,116.0 207.0,139.4 202.0,144.4 182.0,144.4 177.0,139.4 177.0,116.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="192.0" y="120.0" fill="#5EEAD4" font-size="8" text-anchor="middle">5</text>
+<text x="192.0" y="132.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">T</text>
+<rect x="213.0" y="113.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="218.0,111.0 238.0,111.0 243.0,116.0 243.0,139.4 238.0,144.4 218.0,144.4 213.0,139.4 213.0,116.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="228.0" y="120.0" fill="#5EEAD4" font-size="8" text-anchor="middle">6</text>
+<text x="228.0" y="132.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">Y</text>
+<rect x="249.0" y="113.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="254.0,111.0 274.0,111.0 279.0,116.0 279.0,139.4 274.0,144.4 254.0,144.4 249.0,139.4 249.0,116.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="264.0" y="120.0" fill="#5EEAD4" font-size="8" text-anchor="middle">7</text>
+<text x="264.0" y="132.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">U</text>
+<rect x="285.0" y="113.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="290.0,111.0 310.0,111.0 315.0,116.0 315.0,139.4 310.0,144.4 290.0,144.4 285.0,139.4 285.0,116.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="300.0" y="120.0" fill="#5EEAD4" font-size="8" text-anchor="middle">8</text>
+<text x="300.0" y="132.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">I</text>
+<rect x="321.0" y="113.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="326.0,111.0 346.0,111.0 351.0,116.0 351.0,139.4 346.0,144.4 326.0,144.4 321.0,139.4 321.0,116.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="336.0" y="120.0" fill="#5EEAD4" font-size="8" text-anchor="middle">9</text>
+<text x="336.0" y="132.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">O</text>
+<rect x="357.0" y="113.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="362.0,111.0 382.0,111.0 387.0,116.0 387.0,139.4 382.0,144.4 362.0,144.4 357.0,139.4 357.0,116.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="372.0" y="120.0" fill="#5EEAD4" font-size="8" text-anchor="middle">0</text>
+<text x="372.0" y="132.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">P</text>
+<rect x="33.0" y="154.6" width="34.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="38.0,152.5 62.0,152.5 67.0,157.5 67.0,180.9 62.0,185.9 38.0,185.9 33.0,180.9 33.0,157.5" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="50.0" y="173.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">A</text>
+<rect x="73.0" y="154.6" width="34.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="78.0,152.5 102.0,152.5 107.0,157.5 107.0,180.9 102.0,185.9 78.0,185.9 73.0,180.9 73.0,157.5" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="90.0" y="173.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">S</text>
+<rect x="113.0" y="154.6" width="34.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="118.0,152.5 142.0,152.5 147.0,157.5 147.0,180.9 142.0,185.9 118.0,185.9 113.0,180.9 113.0,157.5" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="130.0" y="173.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">D</text>
+<rect x="153.0" y="154.6" width="34.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="158.0,152.5 182.0,152.5 187.0,157.5 187.0,180.9 182.0,185.9 158.0,185.9 153.0,180.9 153.0,157.5" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="170.0" y="173.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">F</text>
+<rect x="193.0" y="154.6" width="34.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="198.0,152.5 222.0,152.5 227.0,157.5 227.0,180.9 222.0,185.9 198.0,185.9 193.0,180.9 193.0,157.5" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="210.0" y="173.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">G</text>
+<rect x="233.0" y="154.6" width="34.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="238.0,152.5 262.0,152.5 267.0,157.5 267.0,180.9 262.0,185.9 238.0,185.9 233.0,180.9 233.0,157.5" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="250.0" y="173.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">H</text>
+<rect x="273.0" y="154.6" width="34.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="278.0,152.5 302.0,152.5 307.0,157.5 307.0,180.9 302.0,185.9 278.0,185.9 273.0,180.9 273.0,157.5" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="290.0" y="173.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">J</text>
+<rect x="313.0" y="154.6" width="34.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="318.0,152.5 342.0,152.5 347.0,157.5 347.0,180.9 342.0,185.9 318.0,185.9 313.0,180.9 313.0,157.5" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="330.0" y="173.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">K</text>
+<rect x="353.0" y="154.6" width="34.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="358.0,152.5 382.0,152.5 387.0,157.5 387.0,180.9 382.0,185.9 358.0,185.9 353.0,180.9 353.0,157.5" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="370.0" y="173.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">L</text>
+<rect x="33.0" y="196.1" width="48.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="38.0,194.0 76.0,194.0 81.0,199.0 81.0,222.3 76.0,227.3 38.0,227.3 33.0,222.3 33.0,199.0" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="57.0" y="215.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">⇧</text>
+<rect x="87.0" y="196.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="92.0,194.0 112.0,194.0 117.0,199.0 117.0,222.3 112.0,227.3 92.0,227.3 87.0,222.3 87.0,199.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="102.0" y="215.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">Z</text>
+<rect x="123.0" y="196.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="128.0,194.0 148.0,194.0 153.0,199.0 153.0,222.3 148.0,227.3 128.0,227.3 123.0,222.3 123.0,199.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="138.0" y="215.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">X</text>
+<rect x="159.0" y="196.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="164.0,194.0 184.0,194.0 189.0,199.0 189.0,222.3 184.0,227.3 164.0,227.3 159.0,222.3 159.0,199.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="174.0" y="215.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">C</text>
+<rect x="195.0" y="196.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="200.0,194.0 220.0,194.0 225.0,199.0 225.0,222.3 220.0,227.3 200.0,227.3 195.0,222.3 195.0,199.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="210.0" y="215.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">V</text>
+<rect x="231.0" y="196.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="236.0,194.0 256.0,194.0 261.0,199.0 261.0,222.3 256.0,227.3 236.0,227.3 231.0,222.3 231.0,199.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="246.0" y="215.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">B</text>
+<rect x="267.0" y="196.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="272.0,194.0 292.0,194.0 297.0,199.0 297.0,222.3 292.0,227.3 272.0,227.3 267.0,222.3 267.0,199.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="282.0" y="215.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">N</text>
+<rect x="303.0" y="196.1" width="30.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="308.0,194.0 328.0,194.0 333.0,199.0 333.0,222.3 328.0,227.3 308.0,227.3 303.0,222.3 303.0,199.0" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="318.0" y="215.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">M</text>
+<rect x="339.0" y="196.1" width="48.0" height="33.4" rx="4.5" fill="#07040E"/>
+<polygon points="344.0,194.0 382.0,194.0 387.0,199.0 387.0,222.3 382.0,227.3 344.0,227.3 339.0,222.3 339.0,199.0" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="363.0" y="215.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">⌫</text>
+<rect x="33.0" y="237.5" width="42.6" height="35.5" rx="4.5" fill="#07040E"/>
+<polygon points="38.0,235.4 70.6,235.4 75.6,240.4 75.6,265.9 70.6,270.9 38.0,270.9 33.0,265.9 33.0,240.4" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="54.3" y="257.7" fill="#F7F2FF" font-size="11" font-weight="600" text-anchor="middle">123</text>
+<rect x="81.6" y="237.5" width="30.0" height="35.5" rx="4.5" fill="#07040E"/>
+<polygon points="86.6,235.4 106.6,235.4 111.6,240.4 111.6,265.9 106.6,270.9 86.6,270.9 81.6,265.9 81.6,240.4" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="96.6" y="257.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">中</text>
+<rect x="117.6" y="237.5" width="30.0" height="35.5" rx="4.5" fill="#07040E"/>
+<polygon points="122.6,235.4 142.6,235.4 147.6,240.4 147.6,265.9 142.6,270.9 122.6,270.9 117.6,265.9 117.6,240.4" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="132.6" y="257.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">，</text>
+<rect x="153.6" y="237.5" width="136.2" height="35.5" rx="4.5" fill="#07040E"/>
+<polygon points="158.6,235.4 284.8,235.4 289.8,240.4 289.8,265.9 284.8,270.9 158.6,270.9 153.6,265.9 153.6,240.4" fill="#2B1E47" stroke="#B88928" stroke-width="0.9"/>
+<text x="221.7" y="257.7" fill="#F7F2FF" font-size="11" font-weight="600" text-anchor="middle">TypeFree</text>
+<rect x="295.8" y="237.5" width="30.0" height="35.5" rx="4.5" fill="#07040E"/>
+<polygon points="300.8,235.4 320.8,235.4 325.8,240.4 325.8,265.9 320.8,270.9 300.8,270.9 295.8,265.9 295.8,240.4" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="310.8" y="257.7" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">。</text>
+<rect x="331.8" y="237.5" width="55.2" height="35.5" rx="4.5" fill="#07040E"/>
+<polygon points="336.8,235.4 382.0,235.4 387.0,240.4 387.0,265.9 382.0,270.9 336.8,270.9 331.8,265.9 331.8,240.4" fill="#F5B82E" stroke="#B88928" stroke-width="0.9"/>
+<text x="359.4" y="257.7" fill="#1A1100" font-size="13.5" font-weight="600" text-anchor="middle">↵</text>
+<circle cx="195.1" cy="166.8" r="14" fill="none" stroke="#FACC15" stroke-width="1.6" stroke-dasharray="3,2" opacity="0.85"/>
+<text x="420" y="68" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">2. 紧凑 88% 极限高度 + 自由配列 (标准26键)</text>
+<rect x="420" y="76" width="372" height="172" rx="12" fill="url(#kbGrad)" stroke="#B88928" stroke-width="1"/>
+<rect x="430" y="81" width="66" height="20" rx="3.5" fill="#2D1F4A" stroke="#FACC15" stroke-width="1.3"/>
+<text x="463.0" y="95" fill="#FEF08A" font-size="11.5" font-weight="bold" text-anchor="middle">1. 客制化</text>
+<rect x="502" y="81" width="74" height="20" rx="3.5" fill="#19122B" stroke="#209488" stroke-width="1.3"/>
+<text x="539.0" y="95" fill="#E9DDFB" font-size="11.5" font-weight="normal" text-anchor="middle">2. 主题工坊</text>
+<rect x="582" y="81" width="74" height="20" rx="3.5" fill="#19122B" stroke="#209488" stroke-width="1.3"/>
+<text x="619.0" y="95" fill="#E9DDFB" font-size="11.5" font-weight="normal" text-anchor="middle">3. 声触联动</text>
+<rect x="708" y="81" width="74" height="18" rx="9" fill="#1B132E" stroke="#B88928" stroke-width="0.8"/>
+<text x="745" y="93" fill="#F7F2FF" font-size="9.5" text-anchor="middle" font-family="monospace">SYNC·128</text>
+<rect x="428.2" y="112.3" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="433.2,110.2 454.8,110.2 459.8,115.2 459.8,131.8 454.8,136.8 433.2,136.8 428.2,131.8 428.2,115.2" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="444.0" y="119.2" fill="#5EEAD4" font-size="8" text-anchor="middle">1</text>
+<text x="444.0" y="128.0" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">Q</text>
+<rect x="464.2" y="112.3" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="469.2,110.2 490.8,110.2 495.8,115.2 495.8,131.8 490.8,136.8 469.2,136.8 464.2,131.8 464.2,115.2" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="480.0" y="119.2" fill="#5EEAD4" font-size="8" text-anchor="middle">2</text>
+<text x="480.0" y="128.0" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">W</text>
+<rect x="500.2" y="112.3" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="505.2,110.2 526.8,110.2 531.8,115.2 531.8,131.8 526.8,136.8 505.2,136.8 500.2,131.8 500.2,115.2" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="516.0" y="119.2" fill="#5EEAD4" font-size="8" text-anchor="middle">3</text>
+<text x="516.0" y="128.0" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">E</text>
+<rect x="536.2" y="112.3" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="541.2,110.2 562.8,110.2 567.8,115.2 567.8,131.8 562.8,136.8 541.2,136.8 536.2,131.8 536.2,115.2" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="552.0" y="119.2" fill="#5EEAD4" font-size="8" text-anchor="middle">4</text>
+<text x="552.0" y="128.0" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">R</text>
+<rect x="572.2" y="112.3" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="577.2,110.2 598.8,110.2 603.8,115.2 603.8,131.8 598.8,136.8 577.2,136.8 572.2,131.8 572.2,115.2" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="588.0" y="119.2" fill="#5EEAD4" font-size="8" text-anchor="middle">5</text>
+<text x="588.0" y="128.0" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">T</text>
+<rect x="608.2" y="112.3" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="613.2,110.2 634.8,110.2 639.8,115.2 639.8,131.8 634.8,136.8 613.2,136.8 608.2,131.8 608.2,115.2" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="624.0" y="119.2" fill="#5EEAD4" font-size="8" text-anchor="middle">6</text>
+<text x="624.0" y="128.0" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">Y</text>
+<rect x="644.2" y="112.3" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="649.2,110.2 670.8,110.2 675.8,115.2 675.8,131.8 670.8,136.8 649.2,136.8 644.2,131.8 644.2,115.2" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="660.0" y="119.2" fill="#5EEAD4" font-size="8" text-anchor="middle">7</text>
+<text x="660.0" y="128.0" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">U</text>
+<rect x="680.2" y="112.3" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="685.2,110.2 706.8,110.2 711.8,115.2 711.8,131.8 706.8,136.8 685.2,136.8 680.2,131.8 680.2,115.2" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="696.0" y="119.2" fill="#5EEAD4" font-size="8" text-anchor="middle">8</text>
+<text x="696.0" y="128.0" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">I</text>
+<rect x="716.2" y="112.3" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="721.2,110.2 742.8,110.2 747.8,115.2 747.8,131.8 742.8,136.8 721.2,136.8 716.2,131.8 716.2,115.2" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="732.0" y="119.2" fill="#5EEAD4" font-size="8" text-anchor="middle">9</text>
+<text x="732.0" y="128.0" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">O</text>
+<rect x="752.2" y="112.3" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="757.2,110.2 778.8,110.2 783.8,115.2 783.8,131.8 778.8,136.8 757.2,136.8 752.2,131.8 752.2,115.2" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="768.0" y="119.2" fill="#5EEAD4" font-size="8" text-anchor="middle">0</text>
+<text x="768.0" y="128.0" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">P</text>
+<rect x="428.2" y="145.4" width="35.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="433.2,143.3 458.8,143.3 463.8,148.3 463.8,164.9 458.8,169.9 433.2,169.9 428.2,164.9 428.2,148.3" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="446.0" y="161.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">A</text>
+<rect x="468.2" y="145.4" width="35.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="473.2,143.3 498.8,143.3 503.8,148.3 503.8,164.9 498.8,169.9 473.2,169.9 468.2,164.9 468.2,148.3" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="486.0" y="161.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">S</text>
+<rect x="508.2" y="145.4" width="35.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="513.2,143.3 538.8,143.3 543.8,148.3 543.8,164.9 538.8,169.9 513.2,169.9 508.2,164.9 508.2,148.3" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="526.0" y="161.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">D</text>
+<rect x="548.2" y="145.4" width="35.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="553.2,143.3 578.8,143.3 583.8,148.3 583.8,164.9 578.8,169.9 553.2,169.9 548.2,164.9 548.2,148.3" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="566.0" y="161.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">F</text>
+<rect x="588.2" y="145.4" width="35.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="593.2,143.3 618.8,143.3 623.8,148.3 623.8,164.9 618.8,169.9 593.2,169.9 588.2,164.9 588.2,148.3" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="606.0" y="161.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">G</text>
+<rect x="628.2" y="145.4" width="35.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="633.2,143.3 658.8,143.3 663.8,148.3 663.8,164.9 658.8,169.9 633.2,169.9 628.2,164.9 628.2,148.3" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="646.0" y="161.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">H</text>
+<rect x="668.2" y="145.4" width="35.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="673.2,143.3 698.8,143.3 703.8,148.3 703.8,164.9 698.8,169.9 673.2,169.9 668.2,164.9 668.2,148.3" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="686.0" y="161.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">J</text>
+<rect x="708.2" y="145.4" width="35.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="713.2,143.3 738.8,143.3 743.8,148.3 743.8,164.9 738.8,169.9 713.2,169.9 708.2,164.9 708.2,148.3" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="726.0" y="161.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">K</text>
+<rect x="748.2" y="145.4" width="35.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="753.2,143.3 778.8,143.3 783.8,148.3 783.8,164.9 778.8,169.9 753.2,169.9 748.2,164.9 748.2,148.3" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="766.0" y="161.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">L</text>
+<rect x="428.2" y="178.5" width="49.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="433.2,176.4 472.8,176.4 477.8,181.4 477.8,198.0 472.8,203.0 433.2,203.0 428.2,198.0 428.2,181.4" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="453.0" y="194.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">⇧</text>
+<rect x="482.2" y="178.5" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="487.2,176.4 508.8,176.4 513.8,181.4 513.8,198.0 508.8,203.0 487.2,203.0 482.2,198.0 482.2,181.4" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="498.0" y="194.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">Z</text>
+<rect x="518.2" y="178.5" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="523.2,176.4 544.8,176.4 549.8,181.4 549.8,198.0 544.8,203.0 523.2,203.0 518.2,198.0 518.2,181.4" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="534.0" y="194.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">X</text>
+<rect x="554.2" y="178.5" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="559.2,176.4 580.8,176.4 585.8,181.4 585.8,198.0 580.8,203.0 559.2,203.0 554.2,198.0 554.2,181.4" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="570.0" y="194.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">C</text>
+<rect x="590.2" y="178.5" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="595.2,176.4 616.8,176.4 621.8,181.4 621.8,198.0 616.8,203.0 595.2,203.0 590.2,198.0 590.2,181.4" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="606.0" y="194.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">V</text>
+<rect x="626.2" y="178.5" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="631.2,176.4 652.8,176.4 657.8,181.4 657.8,198.0 652.8,203.0 631.2,203.0 626.2,198.0 626.2,181.4" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="642.0" y="194.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">B</text>
+<rect x="662.2" y="178.5" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="667.2,176.4 688.8,176.4 693.8,181.4 693.8,198.0 688.8,203.0 667.2,203.0 662.2,198.0 662.2,181.4" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="678.0" y="194.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">N</text>
+<rect x="698.2" y="178.5" width="31.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="703.2,176.4 724.8,176.4 729.8,181.4 729.8,198.0 724.8,203.0 703.2,203.0 698.2,198.0 698.2,181.4" fill="#221838" stroke="#B88928" stroke-width="0.9"/>
+<text x="714.0" y="194.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">M</text>
+<rect x="734.2" y="178.5" width="49.6" height="26.6" rx="4.5" fill="#07040E"/>
+<polygon points="739.2,176.4 778.8,176.4 783.8,181.4 783.8,198.0 778.8,203.0 739.2,203.0 734.2,198.0 734.2,181.4" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="759.0" y="194.2" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">⌫</text>
+<rect x="428.2" y="211.6" width="44.2" height="28.2" rx="4.5" fill="#07040E"/>
+<polygon points="433.2,209.5 467.4,209.5 472.4,214.5 472.4,232.7 467.4,237.7 433.2,237.7 428.2,232.7 428.2,214.5" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="450.3" y="228.1" fill="#F7F2FF" font-size="11" font-weight="600" text-anchor="middle">123</text>
+<rect x="476.8" y="211.6" width="31.6" height="28.2" rx="4.5" fill="#07040E"/>
+<polygon points="481.8,209.5 503.4,209.5 508.4,214.5 508.4,232.7 503.4,237.7 481.8,237.7 476.8,232.7 476.8,214.5" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="492.6" y="228.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">中</text>
+<rect x="512.8" y="211.6" width="31.6" height="28.2" rx="4.5" fill="#07040E"/>
+<polygon points="517.8,209.5 539.4,209.5 544.4,214.5 544.4,232.7 539.4,237.7 517.8,237.7 512.8,232.7 512.8,214.5" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="528.6" y="228.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">，</text>
+<rect x="548.8" y="211.6" width="137.8" height="28.2" rx="4.5" fill="#07040E"/>
+<polygon points="553.8,209.5 681.6,209.5 686.6,214.5 686.6,232.7 681.6,237.7 553.8,237.7 548.8,232.7 548.8,214.5" fill="#2B1E47" stroke="#B88928" stroke-width="0.9"/>
+<text x="617.7" y="228.1" fill="#F7F2FF" font-size="11" font-weight="600" text-anchor="middle">TypeFree</text>
+<rect x="691.0" y="211.6" width="31.6" height="28.2" rx="4.5" fill="#07040E"/>
+<polygon points="696.0,209.5 717.6,209.5 722.6,214.5 722.6,232.7 717.6,237.7 696.0,237.7 691.0,232.7 691.0,214.5" fill="#181129" stroke="#B88928" stroke-width="0.9"/>
+<text x="706.8" y="228.1" fill="#F7F2FF" font-size="13.5" font-weight="600" text-anchor="middle">。</text>
+<rect x="727.0" y="211.6" width="56.8" height="28.2" rx="4.5" fill="#07040E"/>
+<polygon points="732.0,209.5 778.8,209.5 783.8,214.5 783.8,232.7 778.8,237.7 732.0,237.7 727.0,232.7 727.0,214.5" fill="#F5B82E" stroke="#B88928" stroke-width="0.9"/>
+<text x="755.4" y="228.1" fill="#1A1100" font-size="13.5" font-weight="600" text-anchor="middle">↵</text>
+<circle cx="591.1" cy="154.9" r="14" fill="none" stroke="#FACC15" stroke-width="1.6" stroke-dasharray="3,2" opacity="0.85"/>
+<text x="24" y="306" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">3. 语音脉冲面板 + 报错红条可读性巡检</text>
+<rect x="24" y="314" width="372" height="196" rx="12" fill="url(#kbGrad)" stroke="#B88928"/>
+<rect x="36" y="324" width="348" height="26" rx="8" fill="#E11D48" fill-opacity="0.18" stroke="#FB7185" stroke-width="0.9"/>
+<text x="48" y="341" fill="#F7F2FF" font-size="11">⚠ 网络波动提示横幅可读性测试 · 点击重试</text>
+<circle cx="210" cy="422" r="38" fill="#2DD4BF" fill-opacity="0.24"/>
+<circle cx="210" cy="422" r="27" fill="#F5B82E"/>
+<text x="210" y="427" fill="#1A1100" font-size="12" font-weight="bold" text-anchor="middle">按住说</text>
+<text x="420" y="306" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">4. ✦ Jev 军师三策卡片同源材质巡检</text>
+<rect x="420" y="314" width="372" height="196" rx="12" fill="url(#kbGrad)" stroke="#B88928"/>
+<rect x="434" y="330" width="344" height="72" rx="10" fill="#1B132E" stroke="#F5B82E" stroke-width="1.2"/>
+<text x="446" y="350" fill="#F5B82E" font-size="11" font-weight="bold">✦ 上策 · 得体推进</text>
+<text x="446" y="370" fill="#F7F2FF" font-size="12">先确认关键边界，把选择权自然交还对方。</text>
+<text x="446" y="390" fill="#5EEAD4" font-size="10.5">子面板卡片、分割线与次级说明字色一致性正常</text>
+<rect x="434" y="412" width="344" height="58" rx="10" fill="#1B132E" stroke="#B88928" stroke-width="0.9"/>
+<text x="446" y="434" fill="#F7F2FF" font-size="12">中策 · 温和留白：收到，我稍后核对完回复你。</text>
+<text x="446" y="454" fill="#5EEAD4" font-size="10.5">URI 长度: 1331 bytes (可扫码唤醒真机)</text>
+</svg>
