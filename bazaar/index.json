@@ -1,0 +1,2048 @@
+{
+  "schema": "typefree.bazaar.index.v1",
+  "themeCount": 9,
+  "layoutCount": 5,
+  "themes": [
+    {
+      "schema": "typefree.theme.v1",
+      "id": "zelda-sheikah-slate",
+      "name": "希卡古石板 · 旷野符文",
+      "nameEn": "Sheikah Slate: Ancient Runes",
+      "author": "Hyrule Artisan",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-29",
+      "description": "致敬旷野希卡石板与古代神庙美学：深邃黑曜岩底、希卡符文青蓝发光边框与三角神力暖金回车，配清脆段落青轴",
+      "tags": [
+        "塞尔达",
+        "希卡石板",
+        "青蓝符文",
+        "切角石板",
+        "段落青轴"
+      ],
+      "shapeKind": "chamfered_mecha",
+      "cornerRadiusDp": 5.0,
+      "funcCornerRadiusDp": 5.5,
+      "bottomRimDp": 2.0,
+      "borderWidthDp": 0.95,
+      "pressDepthDp": 1.6,
+      "cornerSticker": "mecha_crosshair",
+      "fontKind": "default",
+      "badgeAlpha": 0.9,
+      "candidateStyle": "underline",
+      "candidateCornerDp": 4.5,
+      "candidateBorderWidthDp": 1.8,
+      "keyCapAlpha": 1.0,
+      "particleEffect": "star_sparks",
+      "particleColor": "#2EE6FF",
+      "maxParticles": 32,
+      "overhangMascot": "cyber_combo",
+      "soundPackId": "cherry_blue",
+      "hapticScale": 1.2,
+      "colors": {
+        "isDark": true,
+        "keyboardCanvas": "#101722",
+        "keyboardCanvasBottom": "#0A0F17",
+        "keyCapBg": "#1C2838",
+        "keyCapPressedBg": "#273C54",
+        "keyCapSecondaryBg": "#15202D",
+        "accentKeyBg": "#EAB338",
+        "accentKeyText": "#181204",
+        "spaceBarBg": "#1E3146",
+        "spaceBarText": "#7DF9FF",
+        "keyBorder": "#2589A6",
+        "keyTopHighlight": "#38BDF8",
+        "keyShadow": "#070B10",
+        "keyPopupBg": "#22344A",
+        "keyTextPrimary": "#ECF8FF",
+        "keyTextMuted": "#67D4F0",
+        "capsuleTrackBg": "#141E2B",
+        "capsuleSelectedBg": "#23384E",
+        "pulseHaloColor": "#2EE6FF",
+        "cardElevatedBg": "#182332",
+        "candidateHighlightBg": "#163045",
+        "candidateHighlightBorder": "#2EE6FF",
+        "candidateText": "#C8E6F5",
+        "candidateHighlightText": "#FFF3C4"
+      },
+      "path": "themes/zelda-sheikah-slate.tftheme.json",
+      "sha256": "f5379988cc1de70341a7ed1004a12a0c3170bd0b76f921c6a69683b9c9c201df"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "dunhuang-ochre-paper",
+      "name": "敦煌赭石泥金",
+      "nameEn": "Dunhuang Ochre Gold",
+      "author": "Oriental Ink",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-29",
+      "description": "宣纸泥金配石青与朱砂印章回车键，衬线字体配水墨晕开涟漪与静电容闷响",
+      "tags": [
+        "国风古籍",
+        "底栏候选",
+        "水墨涟漪",
+        "静电容"
+      ],
+      "shapeKind": "rounded",
+      "cornerRadiusDp": 8.5,
+      "funcCornerRadiusDp": 9.5,
+      "bottomRimDp": 1.9,
+      "borderWidthDp": 0.8,
+      "pressDepthDp": 1.4,
+      "cornerSticker": "leaf",
+      "fontKind": "serif",
+      "badgeAlpha": 0.85,
+      "candidateStyle": "underline",
+      "particleEffect": "ink_drop",
+      "particleColor": "#B45309",
+      "maxParticles": 24,
+      "overhangMascot": "zen_woodfish",
+      "soundPackId": "topre_silent",
+      "hapticScale": 0.95,
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#EFE7D6",
+        "keyboardCanvasBottom": "#E5DAC3",
+        "keyCapBg": "#FAF6ED",
+        "keyCapPressedBg": "#E6D8BE",
+        "keyCapSecondaryBg": "#E3D6BE",
+        "accentKeyBg": "#A63429",
+        "accentKeyText": "#FDF8F6",
+        "spaceBarBg": "#2E5968",
+        "spaceBarText": "#F4F7F8",
+        "keyBorder": "#D1C1A5",
+        "keyTopHighlight": "#FFFFFF",
+        "keyShadow": "#B5A282",
+        "keyPopupBg": "#FDFBF6",
+        "keyTextPrimary": "#2C221B",
+        "keyTextMuted": "#6E5A4B",
+        "capsuleTrackBg": "#F5EFE2",
+        "capsuleSelectedBg": "#DFD0B4",
+        "pulseHaloColor": "#A63429",
+        "cardElevatedBg": "#FAF6ED"
+      },
+      "path": "themes/dunhuang-ochre-paper.tftheme.json",
+      "sha256": "4b8a64e9adb26c2ae0cbbcd4a540bf2a957cde23bf72d26b71affd0d6e5ad8f3"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "eva-unit01-mecha",
+      "name": "初号机装甲同步",
+      "nameEn": "Mecha Unit-01",
+      "author": "NERV Forge",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-27",
+      "description": "八角斜切装甲键帽 + 暗紫荧光绿高反差 + 顶栏 SYNC 连击同步率计数",
+      "tags": [
+        "机甲切角",
+        "同步率挂件",
+        "高对比"
+      ],
+      "shapeKind": "chamfered_mecha",
+      "cornerRadiusDp": 5.5,
+      "funcCornerRadiusDp": 6.0,
+      "bottomRimDp": 2.2,
+      "borderWidthDp": 1.0,
+      "pressDepthDp": 1.8,
+      "cornerSticker": "mecha_crosshair",
+      "fontKind": "monospace",
+      "badgeAlpha": 0.92,
+      "particleEffect": "star_sparks",
+      "particleColor": "#A3E635",
+      "maxParticles": 40,
+      "overhangMascot": "cyber_combo",
+      "soundPackId": "cherry_blue",
+      "hapticScale": 1.3,
+      "colors": {
+        "isDark": true,
+        "keyboardCanvas": "#181024",
+        "keyboardCanvasBottom": "#100A19",
+        "keyCapBg": "#2A1C3D",
+        "keyCapPressedBg": "#3D2959",
+        "keyCapSecondaryBg": "#211530",
+        "accentKeyBg": "#84CC16",
+        "accentKeyText": "#111C04",
+        "spaceBarBg": "#36234F",
+        "spaceBarText": "#BEF264",
+        "keyBorder": "#65A30D",
+        "keyTopHighlight": "#A3E635",
+        "keyShadow": "#0A0610",
+        "keyPopupBg": "#35234D",
+        "keyTextPrimary": "#F3E8FF",
+        "keyTextMuted": "#BEF264",
+        "capsuleTrackBg": "#1F142E",
+        "capsuleSelectedBg": "#3B2757",
+        "pulseHaloColor": "#84CC16",
+        "cardElevatedBg": "#231734"
+      },
+      "path": "themes/eva-unit01-mecha.tftheme.json",
+      "sha256": "506ca267f9d3cbc8bbedc4737c3bf2fbc524d75b6e65f868c552953ce49184e3"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "gameboy-8bit-dmg",
+      "name": "8-Bit 复古掌机 DMG",
+      "nameEn": "8-Bit Handheld DMG",
+      "author": "Pixel Lab",
+      "version": "1.0.2",
+      "updatedAt": "2026-11-19",
+      "description": "像素阶梯锯齿键帽 + 复古灰白机身与紫红 A/B 键跳色 + 像素方块飞溅特效",
+      "tags": [
+        "像素阶梯键",
+        "掌机复古",
+        "像素粒子"
+      ],
+      "shapeKind": "pixel_step",
+      "cornerRadiusDp": 4.0,
+      "funcCornerRadiusDp": 4.0,
+      "bottomRimDp": 2.8,
+      "borderWidthDp": 1.1,
+      "pressDepthDp": 2.1,
+      "cornerSticker": "none",
+      "fontKind": "monospace",
+      "badgeAlpha": 0.9,
+      "particleEffect": "pixel_blocks",
+      "particleColor": "#9A2257",
+      "maxParticles": 36,
+      "overhangMascot": "pixel_cat",
+      "soundPackId": "cherry_blue",
+      "hapticScale": 1.25,
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#C4C1B7",
+        "keyboardCanvasBottom": "#B4B0A4",
+        "keyCapBg": "#DEDCD3",
+        "keyCapPressedBg": "#B8B5A9",
+        "keyCapSecondaryBg": "#9B988E",
+        "accentKeyBg": "#9A2257",
+        "accentKeyText": "#FAF7F9",
+        "spaceBarBg": "#5A5A66",
+        "spaceBarText": "#F0EFEA",
+        "keyBorder": "#8C897E",
+        "keyTopHighlight": "#F2F0E8",
+        "keyShadow": "#737066",
+        "keyPopupBg": "#ECEAE2",
+        "keyTextPrimary": "#1F2647",
+        "keyTextMuted": "#4D536E",
+        "capsuleTrackBg": "#8BAC0F",
+        "capsuleSelectedBg": "#9BBC0F",
+        "pulseHaloColor": "#9A2257",
+        "cardElevatedBg": "#D6D3C9"
+      },
+      "path": "themes/gameboy-8bit-dmg.tftheme.json",
+      "sha256": "838b411f95b963a37cdbcaa662ca11a2254e1c2b83f0b33790210fbc51052303"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "gmk-olivia-rose",
+      "name": "GMK Olivia 玫瑰金黑",
+      "nameEn": "GMK Olivia Rose Dark",
+      "author": "Keycap Artisan",
+      "version": "1.1.0",
+      "updatedAt": "2026-11-14",
+      "description": "经典客制化深暖炭灰键帽配玫瑰粉跳色空格与回车，内置 4 采样麻将音",
+      "tags": [
+        "GMK客制化",
+        "玫瑰金",
+        "麻将音"
+      ],
+      "shapeKind": "rounded",
+      "cornerRadiusDp": 6.0,
+      "funcCornerRadiusDp": 6.5,
+      "bottomRimDp": 2.3,
+      "borderWidthDp": 0.7,
+      "pressDepthDp": 1.7,
+      "cornerSticker": "star",
+      "fontKind": "default",
+      "badgeAlpha": 0.88,
+      "particleEffect": "star_sparks",
+      "particleColor": "#E8B4B8",
+      "maxParticles": 28,
+      "overhangMascot": "none",
+      "soundPackId": "hifi_thocky",
+      "hapticScale": 1.15,
+      "colors": {
+        "isDark": true,
+        "keyboardCanvas": "#1C1B1D",
+        "keyboardCanvasBottom": "#141315",
+        "keyCapBg": "#2B292C",
+        "keyCapPressedBg": "#3B373C",
+        "keyCapSecondaryBg": "#232124",
+        "accentKeyBg": "#E8B4B8",
+        "accentKeyText": "#24191B",
+        "spaceBarBg": "#E8B4B8",
+        "spaceBarText": "#24191B",
+        "keyBorder": "#3E3A40",
+        "keyTopHighlight": "#524C54",
+        "keyShadow": "#0B0A0C",
+        "keyPopupBg": "#363338",
+        "keyTextPrimary": "#F3E6E8",
+        "keyTextMuted": "#B89FA3",
+        "capsuleTrackBg": "#242226",
+        "capsuleSelectedBg": "#3A353C",
+        "pulseHaloColor": "#E8B4B8",
+        "cardElevatedBg": "#252327"
+      },
+      "path": "themes/gmk-olivia-rose.tftheme.json",
+      "sha256": "043023822ced96799a14fd7bb3e13229d5afea5c86f0fabb80cf3b3657633d8f"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "nordic-frost-ice",
+      "name": "北极冰川极光 (日夜双色)",
+      "nameEn": "Nordic Frost Dual",
+      "author": "Arctic UI",
+      "version": "1.2.0",
+      "updatedAt": "2026-11-28",
+      "description": "内置冰晶白昼与极夜深海两套色盘自动跟随系统，配极光扩散涟漪与水滴音",
+      "tags": [
+        "日夜双模",
+        "仅首选框",
+        "极光涟漪",
+        "水滴音"
+      ],
+      "shapeKind": "pill_capsule",
+      "cornerRadiusDp": 12.0,
+      "funcCornerRadiusDp": 13.0,
+      "bottomRimDp": 1.6,
+      "borderWidthDp": 0.75,
+      "pressDepthDp": 1.3,
+      "cornerSticker": "none",
+      "fontKind": "rounded",
+      "badgeAlpha": 0.86,
+      "candidateStyle": "first_only",
+      "candidateCornerDp": 14.0,
+      "particleEffect": "ripple_ring",
+      "particleColor": "#38BDF8",
+      "maxParticles": 26,
+      "overhangMascot": "none",
+      "soundPackId": "water_drop",
+      "hapticScale": 0.9,
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#E6EEF6",
+        "keyboardCanvasBottom": "#DAE6F2",
+        "keyCapBg": "#F8FBFF",
+        "keyCapPressedBg": "#CFE2F5",
+        "keyCapSecondaryBg": "#D5E3F2",
+        "accentKeyBg": "#0284C7",
+        "accentKeyText": "#F8FAFC",
+        "keyBorder": "#BFD3E8",
+        "keyTopHighlight": "#FFFFFF",
+        "keyShadow": "#9EB8D4",
+        "keyPopupBg": "#FFFFFF",
+        "keyTextPrimary": "#0F2942",
+        "keyTextMuted": "#4B6A88",
+        "capsuleTrackBg": "#F0F6FC",
+        "capsuleSelectedBg": "#D0E3F5",
+        "pulseHaloColor": "#38BDF8",
+        "cardElevatedBg": "#F8FBFF"
+      },
+      "darkColors": {
+        "isDark": true,
+        "keyboardCanvas": "#1D2430",
+        "keyboardCanvasBottom": "#161C26",
+        "keyCapBg": "#2E3440",
+        "keyCapPressedBg": "#3B4252",
+        "keyCapSecondaryBg": "#272D38",
+        "accentKeyBg": "#88C0D0",
+        "accentKeyText": "#132026",
+        "keyBorder": "#434C5E",
+        "keyTopHighlight": "#4C566A",
+        "keyShadow": "#0F131A",
+        "keyPopupBg": "#3B4252",
+        "keyTextPrimary": "#ECEFF4",
+        "keyTextMuted": "#9AA5B8",
+        "capsuleTrackBg": "#242933",
+        "capsuleSelectedBg": "#3B4252",
+        "pulseHaloColor": "#88C0D0",
+        "cardElevatedBg": "#262C37"
+      },
+      "path": "themes/nordic-frost-ice.tftheme.json",
+      "sha256": "4b6fd82a497793ddd26aca6184a525548dbd0826937b4ea1a5ca67640a3e6790"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "oled-zero-void",
+      "name": "极夜纯黑 OLED 零界悬浮",
+      "nameEn": "OLED Zero Void Floating",
+      "author": "Void Minimalist",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-29",
+      "description": "纯黑 #000000 像素全灭 OLED 画布，隐形无框悬浮字符与纯净无框候选栏，配微澜波纹与空灵水滴音",
+      "tags": [
+        "纯黑OLED",
+        "无框悬浮",
+        "极简省电",
+        "无框候选",
+        "水滴音"
+      ],
+      "shapeKind": "keyless_borderless",
+      "cornerRadiusDp": 8.0,
+      "funcCornerRadiusDp": 8.0,
+      "bottomRimDp": 0.0,
+      "borderWidthDp": 0.0,
+      "pressDepthDp": 0.6,
+      "cornerSticker": "none",
+      "fontKind": "monospace",
+      "badgeAlpha": 0.78,
+      "candidateStyle": "borderless",
+      "candidateCornerDp": 0.0,
+      "candidateBorderWidthDp": 0.0,
+      "keyCapAlpha": 0.0,
+      "particleEffect": "ripple_ring",
+      "particleColor": "#38BDF8",
+      "maxParticles": 18,
+      "overhangMascot": "none",
+      "soundPackId": "water_drop",
+      "hapticScale": 0.85,
+      "colors": {
+        "isDark": true,
+        "keyboardCanvas": "#000000",
+        "keyboardCanvasBottom": "#000000",
+        "keyCapBg": "#12161F",
+        "keyCapPressedBg": "#161D29",
+        "keyCapSecondaryBg": "#0A0D12",
+        "accentKeyBg": "#0369A1",
+        "accentKeyText": "#F0F9FF",
+        "spaceBarBg": "#0D1117",
+        "spaceBarText": "#94A3B8",
+        "keyBorder": "#1E293B",
+        "keyTopHighlight": "#334155",
+        "keyShadow": "#000000",
+        "keyPopupBg": "#111827",
+        "keyTextPrimary": "#E2E8F0",
+        "keyTextMuted": "#76879E",
+        "capsuleTrackBg": "#090D14",
+        "capsuleSelectedBg": "#162032",
+        "pulseHaloColor": "#38BDF8",
+        "cardElevatedBg": "#0B0F17",
+        "candidateText": "#94A3B8",
+        "candidateHighlightText": "#38BDF8"
+      },
+      "path": "themes/oled-zero-void.tftheme.json",
+      "sha256": "f9d2ff268591dfd6c36ccc300fcef0ec0b96b3b06e30879d64709a58df8b0ee5"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "sakura-neko-pbt",
+      "name": "樱粉猫爪热升华 PBT",
+      "nameEn": "Sakura Neko Paw PBT",
+      "author": "Neko KeyWorks",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-29",
+      "description": "猫耳异形热升华 PBT 键帽镶嵌肉垫猫爪贴纸，仅首词圆润胶囊框配落樱花瓣、像素猫挂件与软弹麻将音",
+      "tags": [
+        "猫耳键帽",
+        "樱粉猫爪",
+        "首词胶囊",
+        "落樱粒子",
+        "麻将音"
+      ],
+      "shapeKind": "cat_ear",
+      "cornerRadiusDp": 10.5,
+      "funcCornerRadiusDp": 11.5,
+      "bottomRimDp": 2.2,
+      "borderWidthDp": 0.85,
+      "pressDepthDp": 1.6,
+      "cornerSticker": "paw",
+      "fontKind": "rounded",
+      "badgeAlpha": 0.88,
+      "candidateStyle": "first_only",
+      "candidateCornerDp": 16.0,
+      "candidateBorderWidthDp": 1.2,
+      "keyCapAlpha": 1.0,
+      "particleEffect": "sakura_petals",
+      "particleColor": "#F472B6",
+      "maxParticles": 32,
+      "overhangMascot": "pixel_cat",
+      "soundPackId": "hifi_thocky",
+      "hapticScale": 1.08,
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#FCE7F3",
+        "keyboardCanvasBottom": "#F9D5E8",
+        "keyCapBg": "#FFF9FC",
+        "keyCapPressedBg": "#FBCFE8",
+        "keyCapSecondaryBg": "#F8D6E7",
+        "accentKeyBg": "#DB2777",
+        "accentKeyText": "#FFF8FB",
+        "spaceBarBg": "#F4B8D4",
+        "spaceBarText": "#4A1932",
+        "keyBorder": "#F2C2DA",
+        "keyTopHighlight": "#FFFFFF",
+        "keyShadow": "#D69BB8",
+        "keyPopupBg": "#FFFFFF",
+        "keyTextPrimary": "#4A1932",
+        "keyTextMuted": "#9D5377",
+        "capsuleTrackBg": "#FDF2F8",
+        "capsuleSelectedBg": "#FBCFE8",
+        "pulseHaloColor": "#EC4899",
+        "cardElevatedBg": "#FFF7FB",
+        "candidateHighlightBg": "#FCE7F3",
+        "candidateHighlightBorder": "#EC4899",
+        "candidateText": "#591C3B",
+        "candidateHighlightText": "#9D174D"
+      },
+      "path": "themes/sakura-neko-pbt.tftheme.json",
+      "sha256": "4faf46a627987e6fbe4281ef1ce7333c3de386f2180f1eb7b79ec269c02fa41c"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "xuan-paper-song-ink",
+      "name": "宋刻宣纸 · 松烟水墨",
+      "nameEn": "Xuan Paper & Song Ink",
+      "author": "Song Press Studio",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-29",
+      "description": "暖白熟宣纸底配宋刻衬线字与朱砂藏书印回车，纯净无框候选栏搭配松烟水墨滴落、功德木鱼与静电容闷响",
+      "tags": [
+        "东方水墨",
+        "宣纸浅色",
+        "宋刻衬线",
+        "无框候选",
+        "静电容"
+      ],
+      "shapeKind": "rounded",
+      "cornerRadiusDp": 5.5,
+      "funcCornerRadiusDp": 6.5,
+      "bottomRimDp": 1.35,
+      "borderWidthDp": 0.65,
+      "pressDepthDp": 1.15,
+      "cornerSticker": "leaf",
+      "fontKind": "serif",
+      "badgeAlpha": 0.85,
+      "candidateStyle": "borderless",
+      "candidateCornerDp": 6.0,
+      "candidateBorderWidthDp": 0.0,
+      "keyCapAlpha": 1.0,
+      "particleEffect": "ink_drop",
+      "particleColor": "#2B2D2A",
+      "maxParticles": 22,
+      "overhangMascot": "zen_woodfish",
+      "soundPackId": "topre_silent",
+      "hapticScale": 0.9,
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#F4F0E6",
+        "keyboardCanvasBottom": "#EAE3D2",
+        "keyCapBg": "#FCFBF7",
+        "keyCapPressedBg": "#E8E0CE",
+        "keyCapSecondaryBg": "#EAE4D6",
+        "accentKeyBg": "#9E2A2B",
+        "accentKeyText": "#FFFDF9",
+        "spaceBarBg": "#F7F4EC",
+        "spaceBarText": "#2B2B28",
+        "keyBorder": "#D8D0C0",
+        "keyTopHighlight": "#FFFFFF",
+        "keyShadow": "#BFB5A2",
+        "keyPopupBg": "#FFFFFF",
+        "keyTextPrimary": "#1F201E",
+        "keyTextMuted": "#62635D",
+        "capsuleTrackBg": "#ECE6D8",
+        "capsuleSelectedBg": "#DDD4C0",
+        "pulseHaloColor": "#9E2A2B",
+        "cardElevatedBg": "#FAF8F2",
+        "candidateText": "#363734",
+        "candidateHighlightText": "#9E2A2B"
+      },
+      "darkColors": {
+        "isDark": true,
+        "keyboardCanvas": "#161715",
+        "keyboardCanvasBottom": "#0F100E",
+        "keyCapBg": "#242623",
+        "keyCapPressedBg": "#343732",
+        "keyCapSecondaryBg": "#1D1F1C",
+        "accentKeyBg": "#B83B37",
+        "accentKeyText": "#FFFDFB",
+        "spaceBarBg": "#2A2C28",
+        "spaceBarText": "#E5E2D9",
+        "keyBorder": "#3B3E38",
+        "keyTopHighlight": "#4D5149",
+        "keyShadow": "#080908",
+        "keyPopupBg": "#2E302C",
+        "keyTextPrimary": "#ECE9DF",
+        "keyTextMuted": "#9E9B90",
+        "capsuleTrackBg": "#1C1E1B",
+        "capsuleSelectedBg": "#31342F",
+        "pulseHaloColor": "#B83B37",
+        "cardElevatedBg": "#20221F",
+        "candidateText": "#C7C3B7",
+        "candidateHighlightText": "#F08078"
+      },
+      "path": "themes/xuan-paper-song-ink.tftheme.json",
+      "sha256": "7f74a19dec6e184a1bdb53fe13de5efe6355366bab7eb41f7cbc554694e9fe2b"
+    }
+  ],
+  "layouts": [
+    {
+      "schema": "typefree.layout.v1",
+      "id": "dvorak-2d-thumb",
+      "name": "Dvorak + 跨两行大回车 (2D)",
+      "nameEn": "Dvorak 2D Tall Enter",
+      "author": "Ergo Lab",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-28",
+      "description": "经典 Dvorak 配列结合 2D 坐标竖向双行大回车，标点置于左上高频区",
+      "tags": [
+        "Dvorak",
+        "2D跨行坐标",
+        "人体工学"
+      ],
+      "gridCols": 10.5,
+      "gridRows": 4.0,
+      "positionedKeys": [
+        {
+          "role": "char",
+          "text": "'",
+          "swipeUpText": "\"",
+          "colX": 0.0,
+          "rowY": 0.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "comma_smart",
+          "colX": 1.0,
+          "rowY": 0.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "period_smart",
+          "colX": 2.0,
+          "rowY": 0.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "p",
+          "colX": 3.0,
+          "rowY": 0.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "y",
+          "colX": 4.05,
+          "rowY": 0.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "f",
+          "colX": 5.1,
+          "rowY": 0.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "g",
+          "colX": 6.15,
+          "rowY": 0.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "c",
+          "colX": 7.2,
+          "rowY": 0.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "r",
+          "colX": 8.25,
+          "rowY": 0.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "l",
+          "colX": 9.3,
+          "rowY": 0.0,
+          "colSpan": 1.2,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "a",
+          "colX": 0.0,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "o",
+          "colX": 1.05,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "e",
+          "colX": 2.1,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "u",
+          "colX": 3.15,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "i",
+          "colX": 4.2,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "d",
+          "colX": 5.25,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "h",
+          "colX": 6.3,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "t",
+          "colX": 7.35,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "n",
+          "colX": 8.4,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "s",
+          "colX": 9.45,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "shift_or_clear",
+          "colX": 0.0,
+          "rowY": 2.0,
+          "colSpan": 1.15,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "q",
+          "colX": 1.15,
+          "rowY": 2.0,
+          "colSpan": 0.96,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "j",
+          "colX": 2.11,
+          "rowY": 2.0,
+          "colSpan": 0.96,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "k",
+          "colX": 3.07,
+          "rowY": 2.0,
+          "colSpan": 0.96,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "x",
+          "colX": 4.03,
+          "rowY": 2.0,
+          "colSpan": 0.96,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "b",
+          "colX": 4.99,
+          "rowY": 2.0,
+          "colSpan": 0.96,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "m",
+          "colX": 5.95,
+          "rowY": 2.0,
+          "colSpan": 0.96,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "w",
+          "colX": 6.91,
+          "rowY": 2.0,
+          "colSpan": 0.96,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "v",
+          "colX": 7.87,
+          "rowY": 2.0,
+          "colSpan": 0.96,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "enter_smart",
+          "colX": 8.83,
+          "rowY": 2.0,
+          "colSpan": 1.67,
+          "rowSpan": 2.0,
+          "isAccent": true
+        },
+        {
+          "role": "layer_symbol_emoji",
+          "colX": 0.0,
+          "rowY": 3.0,
+          "colSpan": 1.35,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "language_toggle",
+          "colX": 1.35,
+          "rowY": 3.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "z",
+          "colX": 2.4,
+          "rowY": 3.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "space_smart",
+          "colX": 3.4,
+          "rowY": 3.0,
+          "colSpan": 4.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "backspace",
+          "colX": 7.4,
+          "rowY": 3.0,
+          "colSpan": 1.43,
+          "rowSpan": 1.0
+        }
+      ],
+      "path": "layouts/dvorak-2d-thumb.tflayout.json",
+      "sha256": "d61ed9af56968111b3b36c920ba91954a238dd753ac1ad95973fb59a2a43e9a8"
+    },
+    {
+      "schema": "typefree.layout.v1",
+      "id": "ergo-dual-space-center-bs",
+      "name": "分体双空格 · 中置跨行退格",
+      "nameEn": "Split Dual-Space Center BS (2D)",
+      "author": "Alice Ergo Studio",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-29",
+      "description": "致敬 Alice 分体客制化：左右对称双空格减轻小指负担，中轴配置跨两行大退格与语音快捷入口",
+      "tags": [
+        "分体工学",
+        "双空格",
+        "中置跨行退格",
+        "2D自由坐标"
+      ],
+      "gridCols": 11.4,
+      "gridRows": 4.0,
+      "positionedKeys": [
+        {
+          "role": "char",
+          "text": "q",
+          "swipeUpText": "1",
+          "colX": 0.0,
+          "rowY": 0.0,
+          "colSpan": 1.02,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "w",
+          "swipeUpText": "2",
+          "colX": 1.02,
+          "rowY": 0.0,
+          "colSpan": 1.02,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "e",
+          "swipeUpText": "3",
+          "colX": 2.04,
+          "rowY": 0.0,
+          "colSpan": 1.02,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "r",
+          "swipeUpText": "4",
+          "colX": 3.06,
+          "rowY": 0.0,
+          "colSpan": 1.02,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "t",
+          "swipeUpText": "5",
+          "colX": 4.08,
+          "rowY": 0.0,
+          "colSpan": 1.02,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "voice_panel_open",
+          "label": "🎙",
+          "colX": 5.1,
+          "rowY": 0.0,
+          "colSpan": 1.2,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "y",
+          "swipeUpText": "6",
+          "colX": 6.3,
+          "rowY": 0.0,
+          "colSpan": 1.02,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "u",
+          "swipeUpText": "7",
+          "colX": 7.32,
+          "rowY": 0.0,
+          "colSpan": 1.02,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "i",
+          "swipeUpText": "8",
+          "colX": 8.34,
+          "rowY": 0.0,
+          "colSpan": 1.02,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "o",
+          "swipeUpText": "9",
+          "colX": 9.36,
+          "rowY": 0.0,
+          "colSpan": 1.02,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "p",
+          "swipeUpText": "0",
+          "colX": 10.38,
+          "rowY": 0.0,
+          "colSpan": 1.02,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "a",
+          "colX": 0.1,
+          "rowY": 1.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "s",
+          "colX": 1.1,
+          "rowY": 1.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "d",
+          "colX": 2.1,
+          "rowY": 1.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "f",
+          "colX": 3.1,
+          "rowY": 1.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "g",
+          "colX": 4.1,
+          "rowY": 1.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "backspace",
+          "label": "⌫",
+          "colX": 5.1,
+          "rowY": 1.0,
+          "colSpan": 1.2,
+          "rowSpan": 2.0
+        },
+        {
+          "role": "char",
+          "text": "h",
+          "colX": 6.3,
+          "rowY": 1.0,
+          "colSpan": 1.25,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "j",
+          "colX": 7.55,
+          "rowY": 1.0,
+          "colSpan": 1.25,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "k",
+          "colX": 8.8,
+          "rowY": 1.0,
+          "colSpan": 1.25,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "l",
+          "colX": 10.05,
+          "rowY": 1.0,
+          "colSpan": 1.25,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "shift_or_clear",
+          "label": "⇧",
+          "colX": 0.0,
+          "rowY": 2.0,
+          "colSpan": 1.3,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "z",
+          "colX": 1.3,
+          "rowY": 2.0,
+          "colSpan": 0.95,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "x",
+          "colX": 2.25,
+          "rowY": 2.0,
+          "colSpan": 0.95,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "c",
+          "colX": 3.2,
+          "rowY": 2.0,
+          "colSpan": 0.95,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "v",
+          "colX": 4.15,
+          "rowY": 2.0,
+          "colSpan": 0.95,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "b",
+          "colX": 6.3,
+          "rowY": 2.0,
+          "colSpan": 1.15,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "n",
+          "colX": 7.45,
+          "rowY": 2.0,
+          "colSpan": 1.15,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "m",
+          "colX": 8.6,
+          "rowY": 2.0,
+          "colSpan": 1.15,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "undo_action",
+          "label": "撤回",
+          "colX": 9.75,
+          "rowY": 2.0,
+          "colSpan": 1.65,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "layer_symbol_emoji",
+          "label": "123",
+          "colX": 0.0,
+          "rowY": 3.0,
+          "colSpan": 1.25,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "language_toggle",
+          "label": "中/英",
+          "colX": 1.25,
+          "rowY": 3.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "space_smart",
+          "label": "空格",
+          "colX": 2.25,
+          "rowY": 3.0,
+          "colSpan": 2.5,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "comma_smart",
+          "label": "，",
+          "colX": 4.75,
+          "rowY": 3.0,
+          "colSpan": 0.95,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "period_smart",
+          "label": "。",
+          "colX": 5.7,
+          "rowY": 3.0,
+          "colSpan": 0.95,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "space_smart",
+          "label": "空格",
+          "colX": 6.65,
+          "rowY": 3.0,
+          "colSpan": 2.9,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "enter_smart",
+          "label": "↵",
+          "colX": 9.55,
+          "rowY": 3.0,
+          "colSpan": 1.85,
+          "rowSpan": 1.0,
+          "isAccent": true
+        }
+      ],
+      "path": "layouts/ergo-dual-space-center-bs.tflayout.json",
+      "sha256": "44336c9e4f5a1150895dd37bfc11a7c48bb51fe6b8c678452d2b35e3f9d3bf36"
+    },
+    {
+      "schema": "typefree.layout.v1",
+      "id": "left-thumb-onehand-2d",
+      "name": "单手左手拇指聚拢阵列 (2D)",
+      "nameEn": "Left-Thumb One-Handed 2D",
+      "author": "Thumb Ergonomics",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-29",
+      "description": "专为左手单手握持设计：26 字母向左侧拇指舒适扇区聚拢，右侧远端布置剪贴板、撤回与跨两行大回车",
+      "tags": [
+        "单手模式",
+        "左拇指",
+        "跨行大回车",
+        "2D自由坐标"
+      ],
+      "gridCols": 11.6,
+      "gridRows": 4.0,
+      "positionedKeys": [
+        {
+          "role": "char",
+          "text": "q",
+          "swipeUpText": "1",
+          "colX": 0.0,
+          "rowY": 0.0,
+          "colSpan": 0.98,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "w",
+          "swipeUpText": "2",
+          "colX": 0.98,
+          "rowY": 0.0,
+          "colSpan": 0.98,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "e",
+          "swipeUpText": "3",
+          "colX": 1.96,
+          "rowY": 0.0,
+          "colSpan": 0.98,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "r",
+          "swipeUpText": "4",
+          "colX": 2.94,
+          "rowY": 0.0,
+          "colSpan": 0.98,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "t",
+          "swipeUpText": "5",
+          "colX": 3.92,
+          "rowY": 0.0,
+          "colSpan": 0.98,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "y",
+          "swipeUpText": "6",
+          "colX": 4.9,
+          "rowY": 0.0,
+          "colSpan": 0.98,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "u",
+          "swipeUpText": "7",
+          "colX": 5.88,
+          "rowY": 0.0,
+          "colSpan": 0.98,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "i",
+          "swipeUpText": "8",
+          "colX": 6.86,
+          "rowY": 0.0,
+          "colSpan": 0.98,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "o",
+          "swipeUpText": "9",
+          "colX": 7.84,
+          "rowY": 0.0,
+          "colSpan": 0.98,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "p",
+          "swipeUpText": "0",
+          "colX": 8.82,
+          "rowY": 0.0,
+          "colSpan": 0.98,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "clipboard_open",
+          "label": "剪贴",
+          "colX": 9.8,
+          "rowY": 0.0,
+          "colSpan": 1.8,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "a",
+          "colX": 0.15,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "s",
+          "colX": 1.2,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "d",
+          "colX": 2.25,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "f",
+          "colX": 3.3,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "g",
+          "colX": 4.35,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "h",
+          "colX": 5.4,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "j",
+          "colX": 6.45,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "k",
+          "colX": 7.5,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "l",
+          "colX": 8.55,
+          "rowY": 1.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "undo_action",
+          "label": "撤回",
+          "colX": 9.8,
+          "rowY": 1.0,
+          "colSpan": 1.8,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "shift_or_clear",
+          "label": "⇧",
+          "colX": 0.0,
+          "rowY": 2.0,
+          "colSpan": 1.25,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "z",
+          "colX": 1.25,
+          "rowY": 2.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "x",
+          "colX": 2.25,
+          "rowY": 2.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "c",
+          "colX": 3.25,
+          "rowY": 2.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "v",
+          "colX": 4.25,
+          "rowY": 2.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "b",
+          "colX": 5.25,
+          "rowY": 2.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "n",
+          "colX": 6.25,
+          "rowY": 2.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "char",
+          "text": "m",
+          "colX": 7.25,
+          "rowY": 2.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "backspace",
+          "label": "⌫",
+          "colX": 8.25,
+          "rowY": 2.0,
+          "colSpan": 1.55,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "enter_smart",
+          "label": "↵",
+          "colX": 9.8,
+          "rowY": 2.0,
+          "colSpan": 1.8,
+          "rowSpan": 2.0,
+          "isAccent": true
+        },
+        {
+          "role": "layer_symbol_emoji",
+          "label": "123",
+          "colX": 0.0,
+          "rowY": 3.0,
+          "colSpan": 1.35,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "language_toggle",
+          "label": "中/英",
+          "colX": 1.35,
+          "rowY": 3.0,
+          "colSpan": 1.15,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "comma_smart",
+          "label": "，",
+          "colX": 2.5,
+          "rowY": 3.0,
+          "colSpan": 1.0,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "space_smart",
+          "label": "空格",
+          "colX": 3.5,
+          "rowY": 3.0,
+          "colSpan": 4.1,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "period_smart",
+          "label": "。",
+          "colX": 7.6,
+          "rowY": 3.0,
+          "colSpan": 1.05,
+          "rowSpan": 1.0
+        },
+        {
+          "role": "voice_panel_open",
+          "label": "🎙",
+          "colX": 8.65,
+          "rowY": 3.0,
+          "colSpan": 1.15,
+          "rowSpan": 1.0
+        }
+      ],
+      "path": "layouts/left-thumb-onehand-2d.tflayout.json",
+      "sha256": "07337e6bd8c4c9819d2c6f17487acb1ba76874302b7d24a012e05617d8e28ea7"
+    },
+    {
+      "schema": "typefree.layout.v1",
+      "id": "onehand-right-compact",
+      "name": "单手右手大屏偏置阵列",
+      "nameEn": "Right-Handed Offset Grid",
+      "author": "Thumb Ergonomics",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-21",
+      "description": "左侧预留 1.6 列单手握持盲区，全部按键压缩至右拇指扇形舒适区内",
+      "tags": [
+        "单手模式",
+        "右拇指",
+        "大屏优化"
+      ],
+      "rows": [
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "spacer",
+              "widthWeight": 1.6
+            },
+            {
+              "role": "char",
+              "text": "q"
+            },
+            {
+              "role": "char",
+              "text": "w"
+            },
+            {
+              "role": "char",
+              "text": "e"
+            },
+            {
+              "role": "char",
+              "text": "r"
+            },
+            {
+              "role": "char",
+              "text": "t"
+            },
+            {
+              "role": "char",
+              "text": "y"
+            },
+            {
+              "role": "char",
+              "text": "u"
+            },
+            {
+              "role": "char",
+              "text": "i"
+            },
+            {
+              "role": "char",
+              "text": "o"
+            },
+            {
+              "role": "char",
+              "text": "p"
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "spacer",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "a"
+            },
+            {
+              "role": "char",
+              "text": "s"
+            },
+            {
+              "role": "char",
+              "text": "d"
+            },
+            {
+              "role": "char",
+              "text": "f"
+            },
+            {
+              "role": "char",
+              "text": "g"
+            },
+            {
+              "role": "char",
+              "text": "h"
+            },
+            {
+              "role": "char",
+              "text": "j"
+            },
+            {
+              "role": "char",
+              "text": "k"
+            },
+            {
+              "role": "char",
+              "text": "l"
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "voice_panel_open",
+              "label": "🎙",
+              "widthWeight": 1.6,
+              "isAccent": true
+            },
+            {
+              "role": "shift_or_clear",
+              "widthWeight": 1.4
+            },
+            {
+              "role": "char",
+              "text": "z"
+            },
+            {
+              "role": "char",
+              "text": "x"
+            },
+            {
+              "role": "char",
+              "text": "c"
+            },
+            {
+              "role": "char",
+              "text": "v"
+            },
+            {
+              "role": "char",
+              "text": "b"
+            },
+            {
+              "role": "char",
+              "text": "n"
+            },
+            {
+              "role": "char",
+              "text": "m"
+            },
+            {
+              "role": "backspace",
+              "widthWeight": 1.6
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.05,
+          "keys": [
+            {
+              "role": "clipboard_open",
+              "label": "剪贴",
+              "widthWeight": 1.6
+            },
+            {
+              "role": "layer_symbol_emoji",
+              "widthWeight": 1.3
+            },
+            {
+              "role": "language_toggle",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "comma_smart",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "space_smart",
+              "widthWeight": 3.8
+            },
+            {
+              "role": "period_smart",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "enter_smart",
+              "widthWeight": 1.9,
+              "isAccent": true
+            }
+          ]
+        }
+      ],
+      "path": "layouts/onehand-right-compact.tflayout.json",
+      "sha256": "d5c6b59472a59aaf2c95af90d45e58e3cb75e1bc080ecfd18dc3e8cf538f5bb0"
+    },
+    {
+      "schema": "typefree.layout.v1",
+      "id": "programmer-5row-dev",
+      "name": "程序员五排极客直出阵列",
+      "nameEn": "Programmer 5-Row Dev Grid",
+      "author": "DevKey Lab",
+      "version": "1.0.0",
+      "updatedAt": "2026-11-29",
+      "description": "专为移动端终端与代码编辑打造的 5 行配列：顶排集成 Esc、Tab、成对代码括号与 Vim 序四向光标键",
+      "tags": [
+        "程序员",
+        "五排直出",
+        "Esc与Tab",
+        "方向键",
+        "极客"
+      ],
+      "rows": [
+        {
+          "rowWeight": 0.88,
+          "keys": [
+            {
+              "role": "escape",
+              "label": "Esc",
+              "widthWeight": 1.05
+            },
+            {
+              "role": "tab",
+              "label": "Tab",
+              "widthWeight": 1.05
+            },
+            {
+              "role": "char",
+              "text": "(",
+              "swipeUpText": ")",
+              "longPressText": "<",
+              "widthWeight": 0.95
+            },
+            {
+              "role": "char",
+              "text": "{",
+              "swipeUpText": "}",
+              "longPressText": "[",
+              "widthWeight": 0.95
+            },
+            {
+              "role": "char",
+              "text": "/",
+              "swipeUpText": "\\",
+              "longPressText": "|",
+              "widthWeight": 0.95
+            },
+            {
+              "role": "char",
+              "text": "-",
+              "swipeUpText": "_",
+              "longPressText": "=",
+              "widthWeight": 0.95
+            },
+            {
+              "role": "arrow_left",
+              "label": "←",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "arrow_down",
+              "label": "↓",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "arrow_up",
+              "label": "↑",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "arrow_right",
+              "label": "→",
+              "widthWeight": 1.1
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "char",
+              "text": "q",
+              "swipeUpText": "1",
+              "longPressText": "!",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "w",
+              "swipeUpText": "2",
+              "longPressText": "@",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "e",
+              "swipeUpText": "3",
+              "longPressText": "#",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "r",
+              "swipeUpText": "4",
+              "longPressText": "$",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "t",
+              "swipeUpText": "5",
+              "longPressText": "%",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "y",
+              "swipeUpText": "6",
+              "longPressText": "^",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "u",
+              "swipeUpText": "7",
+              "longPressText": "&",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "i",
+              "swipeUpText": "8",
+              "longPressText": "*",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "o",
+              "swipeUpText": "9",
+              "longPressText": "[",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "p",
+              "swipeUpText": "0",
+              "longPressText": "]",
+              "widthWeight": 1.0
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "char",
+              "text": "a",
+              "swipeUpText": "~",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "s",
+              "swipeUpText": "`",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "d",
+              "swipeUpText": "=",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "f",
+              "swipeUpText": "+",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "g",
+              "swipeUpText": "|",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "h",
+              "swipeUpText": "&",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "j",
+              "swipeUpText": "\"",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "k",
+              "swipeUpText": "'",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "l",
+              "swipeUpText": "\\",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": ";",
+              "swipeUpText": ":",
+              "widthWeight": 1.0
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "shift_or_clear",
+              "label": "⇧",
+              "widthWeight": 1.45
+            },
+            {
+              "role": "char",
+              "text": "z",
+              "swipeUpText": "<",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "x",
+              "swipeUpText": ">",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "c",
+              "swipeUpText": "?",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "v",
+              "swipeUpText": "!",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "b",
+              "swipeUpText": "@",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "n",
+              "swipeUpText": "#",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "char",
+              "text": "m",
+              "swipeUpText": "$",
+              "widthWeight": 1.0
+            },
+            {
+              "role": "backspace",
+              "label": "⌫",
+              "widthWeight": 1.55
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.06,
+          "keys": [
+            {
+              "role": "layer_symbol_emoji",
+              "label": "123",
+              "widthWeight": 1.25
+            },
+            {
+              "role": "language_toggle",
+              "label": "中/英",
+              "widthWeight": 1.05
+            },
+            {
+              "role": "clipboard_open",
+              "label": "剪贴",
+              "widthWeight": 1.05
+            },
+            {
+              "role": "comma_smart",
+              "label": "，",
+              "widthWeight": 0.95
+            },
+            {
+              "role": "space_smart",
+              "label": "Space",
+              "widthWeight": 3.2
+            },
+            {
+              "role": "period_smart",
+              "label": "。",
+              "widthWeight": 0.95
+            },
+            {
+              "role": "enter_smart",
+              "label": "↵",
+              "widthWeight": 1.55,
+              "isAccent": true
+            }
+          ]
+        }
+      ],
+      "path": "layouts/programmer-5row-dev.tflayout.json",
+      "sha256": "c8e942ac5b4cbef7ce4cde299de2f46a80058e56089a992d454d62402439772e"
+    }
+  ]
+}

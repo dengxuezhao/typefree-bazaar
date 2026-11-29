@@ -1,0 +1,90 @@
+{
+  "schema": "typefree.layout.v1",
+  "id": "programmer-5row-dev",
+  "name": "程序员五排极客直出阵列",
+  "nameEn": "Programmer 5-Row Dev Grid",
+  "author": "DevKey Lab",
+  "version": "1.0.0",
+  "updatedAt": "2026-11-29",
+  "description": "专为移动端终端与代码编辑打造的 5 行配列：顶排集成 Esc、Tab、成对代码括号与 Vim 序四向光标键",
+  "tags": [
+    "程序员",
+    "五排直出",
+    "Esc与Tab",
+    "方向键",
+    "极客"
+  ],
+  "rows": [
+    {
+      "rowWeight": 0.88,
+      "keys": [
+        {"role": "escape", "label": "Esc", "widthWeight": 1.05},
+        {"role": "tab", "label": "Tab", "widthWeight": 1.05},
+        {"role": "char", "text": "(", "swipeUpText": ")", "longPressText": "<", "widthWeight": 0.95},
+        {"role": "char", "text": "{", "swipeUpText": "}", "longPressText": "[", "widthWeight": 0.95},
+        {"role": "char", "text": "/", "swipeUpText": "\\", "longPressText": "|", "widthWeight": 0.95},
+        {"role": "char", "text": "-", "swipeUpText": "_", "longPressText": "=", "widthWeight": 0.95},
+        {"role": "arrow_left", "label": "←", "widthWeight": 1.0},
+        {"role": "arrow_down", "label": "↓", "widthWeight": 1.0},
+        {"role": "arrow_up", "label": "↑", "widthWeight": 1.0},
+        {"role": "arrow_right", "label": "→", "widthWeight": 1.1}
+      ]
+    },
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {"role": "char", "text": "q", "swipeUpText": "1", "longPressText": "!", "widthWeight": 1.0},
+        {"role": "char", "text": "w", "swipeUpText": "2", "longPressText": "@", "widthWeight": 1.0},
+        {"role": "char", "text": "e", "swipeUpText": "3", "longPressText": "#", "widthWeight": 1.0},
+        {"role": "char", "text": "r", "swipeUpText": "4", "longPressText": "$", "widthWeight": 1.0},
+        {"role": "char", "text": "t", "swipeUpText": "5", "longPressText": "%", "widthWeight": 1.0},
+        {"role": "char", "text": "y", "swipeUpText": "6", "longPressText": "^", "widthWeight": 1.0},
+        {"role": "char", "text": "u", "swipeUpText": "7", "longPressText": "&", "widthWeight": 1.0},
+        {"role": "char", "text": "i", "swipeUpText": "8", "longPressText": "*", "widthWeight": 1.0},
+        {"role": "char", "text": "o", "swipeUpText": "9", "longPressText": "[", "widthWeight": 1.0},
+        {"role": "char", "text": "p", "swipeUpText": "0", "longPressText": "]", "widthWeight": 1.0}
+      ]
+    },
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {"role": "char", "text": "a", "swipeUpText": "~", "widthWeight": 1.0},
+        {"role": "char", "text": "s", "swipeUpText": "`", "widthWeight": 1.0},
+        {"role": "char", "text": "d", "swipeUpText": "=", "widthWeight": 1.0},
+        {"role": "char", "text": "f", "swipeUpText": "+", "widthWeight": 1.0},
+        {"role": "char", "text": "g", "swipeUpText": "|", "widthWeight": 1.0},
+        {"role": "char", "text": "h", "swipeUpText": "&", "widthWeight": 1.0},
+        {"role": "char", "text": "j", "swipeUpText": "\"", "widthWeight": 1.0},
+        {"role": "char", "text": "k", "swipeUpText": "'", "widthWeight": 1.0},
+        {"role": "char", "text": "l", "swipeUpText": "\\", "widthWeight": 1.0},
+        {"role": "char", "text": ";", "swipeUpText": ":", "widthWeight": 1.0}
+      ]
+    },
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {"role": "shift_or_clear", "label": "⇧", "widthWeight": 1.45},
+        {"role": "char", "text": "z", "swipeUpText": "<", "widthWeight": 1.0},
+        {"role": "char", "text": "x", "swipeUpText": ">", "widthWeight": 1.0},
+        {"role": "char", "text": "c", "swipeUpText": "?", "widthWeight": 1.0},
+        {"role": "char", "text": "v", "swipeUpText": "!", "widthWeight": 1.0},
+        {"role": "char", "text": "b", "swipeUpText": "@", "widthWeight": 1.0},
+        {"role": "char", "text": "n", "swipeUpText": "#", "widthWeight": 1.0},
+        {"role": "char", "text": "m", "swipeUpText": "$", "widthWeight": 1.0},
+        {"role": "backspace", "label": "⌫", "widthWeight": 1.55}
+      ]
+    },
+    {
+      "rowWeight": 1.06,
+      "keys": [
+        {"role": "layer_symbol_emoji", "label": "123", "widthWeight": 1.25},
+        {"role": "language_toggle", "label": "中/英", "widthWeight": 1.05},
+        {"role": "clipboard_open", "label": "剪贴", "widthWeight": 1.05},
+        {"role": "comma_smart", "label": "，", "widthWeight": 0.95},
+        {"role": "space_smart", "label": "Space", "widthWeight": 3.2},
+        {"role": "period_smart", "label": "。", "widthWeight": 0.95},
+        {"role": "enter_smart", "label": "↵", "widthWeight": 1.55, "isAccent": true}
+      ]
+    }
+  ]
+}

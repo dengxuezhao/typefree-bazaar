@@ -1,0 +1,228 @@
+# TypeFree Theme & Layout AI Authoring Specification (`AI_SPEC.md`)
+
+This document is the authoritative, self-contained machine specification for AI assistants and Coding Agents authoring TypeFree IME visual themes (`typefree.theme.v1`) and custom keyboard layouts (`typefree.layout.v1`).
+
+- **Pure declarative data only**: Never output HTML tags (`<script>`, `<img>`, `<svg>`) or `javascript:` URLs in any string field. Maximum file size is `384 KB`.
+- **Decoupled architecture**: Visual themes (`.tftheme.json`) never alter key positions; layouts (`.tflayout.json`) never hardcode colors.
+
+---
+
+## 1. Visual & Acoustic Theme Schema (`typefree.theme.v1`)
+
+### 1.1 Top-Level Fields
+
+| Field | Type | Required | Allowed Values / Range | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `schema` | string | Yes | `"typefree.theme.v1"` | Fixed schema identifier |
+| `id` | string | Yes | `^[a-z0-9][a-z0-9_-]{2,48}$` | Unique kebab-case or snake_case ID |
+| `name` | string | Yes | 2–24 chars | Chinese / primary display name |
+| `nameEn` | string | No | 2–36 chars | English display name |
+| `author` | string | Yes | 2–32 chars | Creator or studio name |
+| `version` | string | Yes | SemVer, e.g. `"1.0.0"` | Theme version |
+| `updatedAt` | string | No | `"YYYY-MM-DD"` | Release / update date used for "Recently Updated" market sorting |
+| `description` | string | Yes | 4–100 chars | Concise aesthetic & switch description |
+| `tags` | string[] | Yes | 1–6 short strings | Filter/search tags (e.g. `["机甲", "段落轴"]`) |
+| `shapeKind` | string | Yes | `"rounded"` \| `"chamfered_mecha"` \| `"retro_round"` \| `"pill_capsule"` \| `"pixel_step"` \| `"cat_ear"` \| `"keyless_borderless"` | Vector keycap silhouette |
+| `cornerRadiusDp` | float | No | `0.0` .. `22.0` (default `6.5`) | Alpha key corner radius |
+| `funcCornerRadiusDp` | float | No | `0.0` .. `22.0` (default `7.5`) | Function key corner radius |
+| `bottomRimDp` | float | No | `0.0` .. `4.0` (default `1.25`) | 3D physical keycap bottom shadow rim thickness |
+| `borderWidthDp` | float | No | `0.0` .. `2.5` (default `0.65`) | Keycap outline stroke width |
+| `pressDepthDp` | float | No | `0.0` .. `3.0` (default `1.0`) | Keypress downward travel distance |
+| `cornerSticker` | string | No | `"none"` \| `"paw"` \| `"star"` \| `"mecha_crosshair"` \| `"leaf"` | Vector micro-badge inside keycaps |
+| `fontKind` | string | No | `"default"` \| `"monospace"` \| `"serif"` \| `"rounded"` | Keycap & candidate typography |
+| `badgeAlpha` | float | No | `0.35` .. `1.0` (default `0.85`) | Opacity of swipe-up / sub-legend badges |
+| `candidateStyle` | string | No | `"chip_all"` \| `"first_only"` \| `"borderless"` \| `"underline"` | Candidate bar framing mode |
+| `candidateCornerDp` | float | No | `0.0` .. `20.0` (default `8.0`) | Candidate frame corner radius |
+| `candidateBorderWidthDp` | float | No | `0.0` .. `3.0` (default `1.0`) | Candidate frame border width (`0` = borderless fill) |
+| `keyCapAlpha` | float | No | `0.0` .. `1.0` (default `1.0`) | Keycap surface opacity (`< 1.0` for glass/floating styles) |
+| `particleEffect` | string | No | `"none"` \| `"ripple_ring"` \| `"star_sparks"` \| `"pixel_blocks"` \| `"sakura_petals"` \| `"ink_drop"` | Touch particle burst |
+| `particleColor` | hex | No | `#RRGGBB` or `#AARRGGBB` | Particle tint (defaults to `accentKeyBg`) |
+| `maxParticles` | int | No | `0` .. `64` (default `28`) | Particle pool cap |
+| `overhangMascot` | string | No | `"none"` \| `"pixel_cat"` \| `"cyber_combo"` \| `"zen_woodfish"` | Interactive top-right mini widget |
+| `soundPackId` | string | No | `"system"` \| `"hifi_thocky"` \| `"cherry_blue"` \| `"topre_silent"` \| `"retro_typewriter"` \| `"water_drop"` | Synthesized mechanical switch audio |
+| `hapticScale` | float | No | `0.5` .. `1.5` (default `1.0`) | Haptic crispness multiplier |
+| `colors` | object | Yes | Palette object (see §1.2) | Primary color tokens |
+| `darkColors` | object | No | Palette object (see §1.2) | Optional dark-mode companion palette for dual-polarity themes |
+
+### 1.2 Palette Object (`colors` / `darkColors`) & Mandatory Contrast Rules
+
+All colors use `#RRGGBB` (recommended) or `#AARRGGBB`. Every **required** color must have alpha `>= 204` (`#CC......` or opaque `#RRGGBB`); use top-level `keyCapAlpha` instead of low-alpha hex codes when designing translucent keys.
+
+**Required palette keys:**
+- `isDark` (boolean): `true` for dark themes, `false` for light themes.
+- `keyboardCanvas`: Keyboard backdrop top color.
+- `keyCapBg`: Main letter/digit keycap face color (`eff_bg`; note: when `shapeKind == "keyless_borderless"`, `eff_bg` is `keyboardCanvas`).
+- `keyCapSecondaryBg`: Function keycap face color (`Shift`, `123`, `Backspace`).
+- `accentKeyBg`: Enter / primary action & voice button color.
+- `accentKeyText`: Label color on `accentKeyBg`.
+- `keyBorder`: Keycap stroke & divider color.
+- `keyShadow`: Bottom 3D rim color under each keycap.
+- `keyTextPrimary`: Primary letter & candidate label color.
+- `keyTextMuted`: Secondary swipe-up / Shuangpin hint & inactive icon color.
+
+**Optional palette keys (recommended for polished themes):**
+- `keyboardCanvasBottom` (bottom gradient stop), `keyCapPressedBg`, `spaceBarBg`, `spaceBarText`, `keyTopHighlight` (1px top bevel on dark themes), `keyPopupBg`, `capsuleTrackBg`, `capsuleSelectedBg`, `pulseHaloColor`, `cardElevatedBg`.
+- Candidate overrides: `candidateChipBg`, `candidateChipBorder`, `candidateHighlightBg` (1st candidate background), `candidateHighlightBorder` (1st candidate border or underline bar), `candidateText`, `candidateHighlightText`.
+
+**Hard WCAG Relative Luminance Contrast Gates (enforced by `tf-theme lint` & client auditor):**
+1. `contrast(keyTextPrimary, eff_bg) >= 4.2:1` (**ERROR** if below `4.2`).
+2. `contrast(accentKeyText, accentKeyBg) >= 3.2:1` (**ERROR** if below `3.2`; when `shapeKind == "keyless_borderless"`, `contrast(accentKeyText, keyboardCanvas) >= 3.2:1` is also required because the Enter key floats directly on the canvas).
+3. `contrast(keyTextMuted, eff_bg) >= 2.4:1` (**WARNING** if below `2.4`).
+4. `contrast(keyTextPrimary, keyboardCanvas) >= 3.0:1` (**WARNING** if below `3.0`).
+5. **Dark theme depth rule**: On dark canvases (`#0A0D14`..`#1A1F2B`), make `keyCapBg` noticeably lighter than `keyboardCanvas` and set `keyTopHighlight` + `keyBorder` so keys do not muddy into the background.
+
+### 1.3 Minimal Valid Theme Example (`.tftheme.json`)
+
+```json
+{
+  "schema": "typefree.theme.v1",
+  "id": "amber-terminal-crt",
+  "name": "琥珀终端 CRT",
+  "nameEn": "Amber Terminal CRT",
+  "author": "TypeFree Studio",
+  "version": "1.0.0",
+  "description": "复古单色琥珀荧光屏终端配色，搭配段落青轴声效与底栏高亮候选条",
+  "tags": ["复古", "终端", "青轴", "极客"],
+  "shapeKind": "chamfered_mecha",
+  "cornerRadiusDp": 4.0,
+  "funcCornerRadiusDp": 4.0,
+  "bottomRimDp": 1.6,
+  "borderWidthDp": 0.9,
+  "cornerSticker": "mecha_crosshair",
+  "fontKind": "monospace",
+  "candidateStyle": "underline",
+  "candidateCornerDp": 4.0,
+  "candidateBorderWidthDp": 1.2,
+  "particleEffect": "pixel_blocks",
+  "particleColor": "#FFB000",
+  "maxParticles": 24,
+  "overhangMascot": "cyber_combo",
+  "soundPackId": "cherry_blue",
+  "hapticScale": 1.15,
+  "colors": {
+    "isDark": true,
+    "keyboardCanvas": "#110D06",
+    "keyboardCanvasBottom": "#090703",
+    "keyCapBg": "#1F170A",
+    "keyCapPressedBg": "#33250F",
+    "keyCapSecondaryBg": "#181208",
+    "accentKeyBg": "#FFB000",
+    "accentKeyText": "#1A1100",
+    "keyBorder": "#664600",
+    "keyTopHighlight": "#805800",
+    "keyShadow": "#050300",
+    "keyPopupBg": "#291E0C",
+    "keyTextPrimary": "#FFC94D",
+    "keyTextMuted": "#BA8624",
+    "capsuleTrackBg": "#1A1308",
+    "capsuleSelectedBg": "#2E210D",
+    "pulseHaloColor": "#FFB000",
+    "cardElevatedBg": "#1A1308",
+    "candidateHighlightBorder": "#FFB000",
+    "candidateHighlightText": "#FFD875"
+  }
+}
+```
+
+---
+
+## 2. Custom Keyboard Layout Schema (`typefree.layout.v1`)
+
+A layout defines key geometry in **one** of two modes:
+- **Mode A — Weighted N-Row (`rows`)**: 3 to 7 rows; each row has `rowWeight` and `keys[]` (`role`, `text`, `label`, `swipeUpText`, `longPressText`, `widthWeight`, `isAccent`). Insert `{"role": "spacer", "widthWeight": 1.0}` to create split ergonomic gaps.
+- **Mode B — Arbitrary 2D Grid (`gridCols`, `gridRows`, `positionedKeys`)**: Exact `(colX, rowY, colSpan, rowSpan)` coordinates inside `[0, gridCols] x [0, gridRows]` (`gridCols` in `3..24`, `gridRows` in `2..8`). Supports multi-row vertical keys (such as a `rowSpan: 2.0` tall Enter or center thumb backspace).
+
+### 2.1 Allowed Key `role` Values (19 Roles)
+
+- `char`: Commits `text` (must set `"text": "q"` etc.; supports `swipeUpText` and `longPressText`).
+- `shift_or_clear`: Shift in English / clear composing code in Chinese.
+- `backspace`: Repeating delete + swipe-up undo/clear (**MANDATORY — every layout must have at least one `backspace`**).
+- `space_smart`: Commits 1st candidate / inserts space + horizontal cursor slide + hold-to-voice.
+- `enter_smart`: Context-aware Send / Search / Done / Return (`"isAccent": true` recommended).
+- `comma_smart` / `period_smart`: Chinese/English smart punctuation + 2nd/3rd candidate quick-select.
+- `layer_symbol_emoji`: Switches to 3×4 Nine-Grid Number Pad / 123 symbols (swipe-up opens Emoji).
+- `language_toggle`: Toggles Chinese / English (long-press opens system IME picker).
+- `tab`, `escape`, `arrow_left`, `arrow_right`, `arrow_up`, `arrow_down`: Developer navigation keys.
+- `clipboard_open`, `voice_panel_open`, `undo_action`: One-tap productivity action keys.
+- `spacer`: Invisible layout gap (consumes space without rendering a key).
+
+### 2.2 Hard Layout Safety Gates (enforced by `tf-theme lint` & `LayoutTopologyValidator`)
+
+1. **Mandatory keys**: At least `1` key with `"role": "backspace"` and at least `5` keys with `"role": "char"` (**ERROR** otherwise). Including `"space_smart"` and `"enter_smart"` is strongly recommended.
+2. **Bounds check**: Every 2D key must satisfy `colX >= 0`, `rowY >= 0`, `colSpan > 0.05`, `rowSpan > 0.05`, `colX + colSpan <= gridCols`, `rowY + rowSpan <= gridRows` (**ERROR** if out of bounds).
+3. **Zero hitbox collision**: No two non-spacer keys may overlap by more than `6%` of the smaller key's area (`interArea / min(areaA, areaB) <= 0.06`, **ERROR** on collision).
+4. **Ergonomic hit-target floor**: Keep individual key width `>= 4.5%` of keyboard width (e.g. `colSpan >= 0.55` on a 12-col grid, or `>= 0.8` on a 10-col grid) and height `>= 11%` (`rowSpan >= 0.6` on a 5-row grid) to avoid `[WARNING]` tiny-hitbox flags.
+
+### 2.3 Minimal Valid 2D Layout Example (`.tflayout.json`)
+
+```json
+{
+  "schema": "typefree.layout.v1",
+  "id": "ergo-center-backspace-2d",
+  "name": "中置退格双空格分裂配列",
+  "nameEn": "Split Dual-Space Center Backspace (2D)",
+  "author": "TypeFree Studio",
+  "version": "1.0.0",
+  "description": "借鉴客制化分体机械键盘，左右对称双空格，拇指中心直触跨行退格与回车",
+  "tags": ["分体", "双空格", "2D自由坐标", "人体工学"],
+  "gridCols": 11.0,
+  "gridRows": 4.0,
+  "positionedKeys": [
+    {"role": "char", "text": "q", "swipeUpText": "1", "colX": 0.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "w", "swipeUpText": "2", "colX": 1.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "e", "swipeUpText": "3", "colX": 2.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "r", "swipeUpText": "4", "colX": 3.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "t", "swipeUpText": "5", "colX": 4.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "backspace", "label": "⌫", "colX": 5.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 2.0},
+    {"role": "char", "text": "y", "swipeUpText": "6", "colX": 6.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "u", "swipeUpText": "7", "colX": 7.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "i", "swipeUpText": "8", "colX": 8.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "o", "swipeUpText": "9", "colX": 9.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "p", "swipeUpText": "0", "colX": 10.0, "rowY": 0.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "a", "colX": 0.25, "rowY": 1.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "s", "colX": 1.25, "rowY": 1.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "d", "colX": 2.25, "rowY": 1.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "f", "colX": 3.25, "rowY": 1.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "g", "colX": 4.25, "rowY": 1.0, "colSpan": 0.75, "rowSpan": 1.0},
+    {"role": "char", "text": "h", "colX": 6.0, "rowY": 1.0, "colSpan": 0.9, "rowSpan": 1.0},
+    {"role": "char", "text": "j", "colX": 6.9, "rowY": 1.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "k", "colX": 7.9, "rowY": 1.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "l", "colX": 8.9, "rowY": 1.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "shift_or_clear", "label": "⇧", "colX": 0.0, "rowY": 2.0, "colSpan": 1.5, "rowSpan": 1.0},
+    {"role": "char", "text": "z", "colX": 1.5, "rowY": 2.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "x", "colX": 2.5, "rowY": 2.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "c", "colX": 3.5, "rowY": 2.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "undo_action", "label": "撤回", "colX": 4.5, "rowY": 2.0, "colSpan": 2.0, "rowSpan": 1.0},
+    {"role": "char", "text": "v", "colX": 6.5, "rowY": 2.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "b", "colX": 7.5, "rowY": 2.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "n", "colX": 8.5, "rowY": 2.0, "colSpan": 1.0, "rowSpan": 1.0},
+    {"role": "char", "text": "m", "colX": 9.5, "rowY": 2.0, "colSpan": 1.5, "rowSpan": 1.0},
+    {"role": "layer_symbol_emoji", "label": "123", "colX": 0.0, "rowY": 3.0, "colSpan": 1.4, "rowSpan": 1.0},
+    {"role": "language_toggle", "label": "中/英", "colX": 1.4, "rowY": 3.0, "colSpan": 1.1, "rowSpan": 1.0},
+    {"role": "space_smart", "label": "空格", "colX": 2.5, "rowY": 3.0, "colSpan": 2.6, "rowSpan": 1.0},
+    {"role": "comma_smart", "label": "，", "colX": 5.1, "rowY": 3.0, "colSpan": 0.9, "rowSpan": 1.0},
+    {"role": "space_smart", "label": "空格", "colX": 6.0, "rowY": 3.0, "colSpan": 2.5, "rowSpan": 1.0},
+    {"role": "period_smart", "label": "。", "colX": 8.5, "rowY": 3.0, "colSpan": 0.9, "rowSpan": 1.0},
+    {"role": "enter_smart", "label": "↵", "colX": 9.4, "rowY": 3.0, "colSpan": 1.6, "rowSpan": 1.0, "isAccent": true}
+  ]
+}
+```
+
+### 2.4 Minimal Valid Weighted N-Row Example (`rows` Mode A)
+
+```json
+{
+  "schema": "typefree.layout.v1",
+  "id": "compact-weighted-rows-demo",
+  "name": "权重行模式示例",
+  "nameEn": "Weighted Rows Demo",
+  "author": "TypeFree Studio",
+  "version": "1.0.0",
+  "description": "使用 rows 与 widthWeight 定义按行自适应比例配列",
+  "tags": ["多行权重", "基础示例"],
+  "rows": [
+    {"rowWeight": 1.0, "keys": [{"role": "char", "text": "q", "widthWeight": 1.0}, {"role": "char", "text": "w", "widthWeight": 1.0}, {"role": "char", "text": "e", "widthWeight": 1.0}, {"role": "char", "text": "r", "widthWeight": 1.0}, {"role": "char", "text": "t", "widthWeight": 1.0}, {"role": "backspace", "label": "⌫", "widthWeight": 1.4}]},
+    {"rowWeight": 1.05, "keys": [{"role": "layer_symbol_emoji", "label": "123", "widthWeight": 1.3}, {"role": "language_toggle", "label": "中/英", "widthWeight": 1.0}, {"role": "space_smart", "label": "空格", "widthWeight": 4.0}, {"role": "enter_smart", "label": "↵", "widthWeight": 1.7, "isAccent": true}]}
+  ]
+}
+```

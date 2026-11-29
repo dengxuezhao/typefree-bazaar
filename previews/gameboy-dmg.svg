@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="540" viewBox="0 0 820 540">
+<defs>
+  <linearGradient id="kbGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C4C1B7"/><stop offset="100%" stop-color="#B4B0A4"/></linearGradient>
+</defs>
+<rect width="820" height="540" fill="#0B0D12"/>
+<text x="24" y="30" fill="#F8FAFC" font-size="16" font-family="sans-serif" font-weight="bold">TypeFree Local Stress-Matrix Preview · 8-Bit 复古掌机 DMG (gameboy-8bit-dmg)</text>
+<text x="24" y="48" fill="#10B981" font-size="12" font-family="monospace">Audit: PASS (0 Errors, 0 Warnings) | Shape: pixel_step | Sound: cherry_blue | Particle: pixel_blocks</text>
+<text x="24" y="68" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">1. 标准 100% 视口 + 气泡/挂件/粒子态</text>
+<rect x="24" y="76" width="372" height="206" rx="12" fill="url(#kbGrad)" stroke="#8C897E" stroke-width="1"/>
+<text x="36" y="95" fill="#9A2257" font-size="12" font-weight="bold">1. 客制化</text>
+<text x="106" y="95" fill="#1F2647" font-size="12">2. 主题工坊</text>
+<text x="186" y="95" fill="#4D536E" font-size="12">3. 声触联动</text>
+<rect x="312" y="81" width="74" height="18" rx="9" fill="#D6D3C9" stroke="#8C897E" stroke-width="0.8"/>
+<text x="349" y="93" fill="#1F2647" font-size="9.5" text-anchor="middle" font-family="monospace">ฅ^•ω•^_</text>
+<rect x="33.0" y="113.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="33.0" y="111.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="48.0" y="120.0" fill="#4D536E" font-size="8" text-anchor="middle">1</text>
+<text x="48.0" y="131.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">Q</text>
+<rect x="69.0" y="113.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="69.0" y="111.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="84.0" y="120.0" fill="#4D536E" font-size="8" text-anchor="middle">2</text>
+<text x="84.0" y="131.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">W</text>
+<rect x="105.0" y="113.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="105.0" y="111.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="120.0" y="120.0" fill="#4D536E" font-size="8" text-anchor="middle">3</text>
+<text x="120.0" y="131.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">E</text>
+<rect x="141.0" y="113.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="141.0" y="111.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="156.0" y="120.0" fill="#4D536E" font-size="8" text-anchor="middle">4</text>
+<text x="156.0" y="131.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">R</text>
+<rect x="177.0" y="113.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="177.0" y="111.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="192.0" y="120.0" fill="#4D536E" font-size="8" text-anchor="middle">5</text>
+<text x="192.0" y="131.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">T</text>
+<rect x="213.0" y="113.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="213.0" y="111.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="228.0" y="120.0" fill="#4D536E" font-size="8" text-anchor="middle">6</text>
+<text x="228.0" y="131.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">Y</text>
+<rect x="249.0" y="113.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="249.0" y="111.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="264.0" y="120.0" fill="#4D536E" font-size="8" text-anchor="middle">7</text>
+<text x="264.0" y="131.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">U</text>
+<rect x="285.0" y="113.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="285.0" y="111.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="300.0" y="120.0" fill="#4D536E" font-size="8" text-anchor="middle">8</text>
+<text x="300.0" y="131.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">I</text>
+<rect x="321.0" y="113.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="321.0" y="111.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="336.0" y="120.0" fill="#4D536E" font-size="8" text-anchor="middle">9</text>
+<text x="336.0" y="131.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">O</text>
+<rect x="357.0" y="113.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="357.0" y="111.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="372.0" y="120.0" fill="#4D536E" font-size="8" text-anchor="middle">0</text>
+<text x="372.0" y="131.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">P</text>
+<rect x="33.0" y="155.3" width="34.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="33.0" y="152.5" width="34.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="50.0" y="173.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">A</text>
+<rect x="73.0" y="155.3" width="34.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="73.0" y="152.5" width="34.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="90.0" y="173.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">S</text>
+<rect x="113.0" y="155.3" width="34.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="113.0" y="152.5" width="34.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="130.0" y="173.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">D</text>
+<rect x="153.0" y="155.3" width="34.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="153.0" y="152.5" width="34.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="170.0" y="173.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">F</text>
+<rect x="193.0" y="155.3" width="34.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="193.0" y="152.5" width="34.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="210.0" y="173.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">G</text>
+<rect x="233.0" y="155.3" width="34.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="233.0" y="152.5" width="34.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="250.0" y="173.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">H</text>
+<rect x="273.0" y="155.3" width="34.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="273.0" y="152.5" width="34.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="290.0" y="173.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">J</text>
+<rect x="313.0" y="155.3" width="34.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="313.0" y="152.5" width="34.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="330.0" y="173.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">K</text>
+<rect x="353.0" y="155.3" width="34.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="353.0" y="152.5" width="34.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="370.0" y="173.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">L</text>
+<rect x="33.0" y="196.8" width="48.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="33.0" y="194.0" width="48.0" height="32.7" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="57.0" y="214.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">⇧</text>
+<rect x="87.0" y="196.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="87.0" y="194.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="102.0" y="214.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">Z</text>
+<rect x="123.0" y="196.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="123.0" y="194.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="138.0" y="214.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">X</text>
+<rect x="159.0" y="196.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="159.0" y="194.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="174.0" y="214.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">C</text>
+<rect x="195.0" y="196.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="195.0" y="194.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="210.0" y="214.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">V</text>
+<rect x="231.0" y="196.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="231.0" y="194.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="246.0" y="214.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">B</text>
+<rect x="267.0" y="196.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="267.0" y="194.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="282.0" y="214.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">N</text>
+<rect x="303.0" y="196.8" width="30.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="303.0" y="194.0" width="30.0" height="32.7" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="318.0" y="214.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">M</text>
+<rect x="339.0" y="196.8" width="48.0" height="32.7" rx="4.0" fill="#737066"/>
+<rect x="339.0" y="194.0" width="48.0" height="32.7" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="363.0" y="214.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">⌫</text>
+<rect x="33.0" y="238.2" width="42.6" height="34.8" rx="4.0" fill="#737066"/>
+<rect x="33.0" y="235.4" width="42.6" height="34.8" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="54.3" y="257.3" fill="#1F2647" font-size="11" font-weight="600" text-anchor="middle">123</text>
+<rect x="81.6" y="238.2" width="30.0" height="34.8" rx="4.0" fill="#737066"/>
+<rect x="81.6" y="235.4" width="30.0" height="34.8" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="96.6" y="257.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">中</text>
+<rect x="117.6" y="238.2" width="30.0" height="34.8" rx="4.0" fill="#737066"/>
+<rect x="117.6" y="235.4" width="30.0" height="34.8" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="132.6" y="257.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">，</text>
+<rect x="153.6" y="238.2" width="136.2" height="34.8" rx="4.0" fill="#737066"/>
+<rect x="153.6" y="235.4" width="136.2" height="34.8" rx="4.0" fill="#5A5A66" stroke="#8C897E" stroke-width="0.7"/>
+<text x="221.7" y="257.3" fill="#1F2647" font-size="11" font-weight="600" text-anchor="middle">TypeFree</text>
+<rect x="295.8" y="238.2" width="30.0" height="34.8" rx="4.0" fill="#737066"/>
+<rect x="295.8" y="235.4" width="30.0" height="34.8" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="310.8" y="257.3" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">。</text>
+<rect x="331.8" y="238.2" width="55.2" height="34.8" rx="4.0" fill="#737066"/>
+<rect x="331.8" y="235.4" width="55.2" height="34.8" rx="4.0" fill="#9A2257" stroke="#8C897E" stroke-width="0.7"/>
+<text x="359.4" y="257.3" fill="#FAF7F9" font-size="13.5" font-weight="600" text-anchor="middle">↵</text>
+<circle cx="195.1" cy="166.8" r="14" fill="none" stroke="#9A2257" stroke-width="1.6" stroke-dasharray="3,2" opacity="0.85"/>
+<text x="420" y="68" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">2. 紧凑 88% 极限高度 + 自由配列 (单手右手大屏偏置阵列)</text>
+<rect x="420" y="76" width="372" height="172" rx="12" fill="url(#kbGrad)" stroke="#8C897E" stroke-width="1"/>
+<text x="432" y="95" fill="#9A2257" font-size="12" font-weight="bold">1. 客制化</text>
+<text x="502" y="95" fill="#1F2647" font-size="12">2. 主题工坊</text>
+<text x="582" y="95" fill="#4D536E" font-size="12">3. 声触联动</text>
+<rect x="708" y="81" width="74" height="18" rx="9" fill="#D6D3C9" stroke="#8C897E" stroke-width="0.8"/>
+<text x="745" y="93" fill="#1F2647" font-size="9.5" text-anchor="middle" font-family="monospace">ฅ^•ω•^_</text>
+<rect x="477.9" y="113.0" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="477.9" y="110.2" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="491.2" y="127.6" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">Q</text>
+<rect x="508.9" y="113.0" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="508.9" y="110.2" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="522.2" y="127.6" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">W</text>
+<rect x="539.9" y="113.0" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="539.9" y="110.2" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="553.2" y="127.6" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">E</text>
+<rect x="571.0" y="113.0" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="571.0" y="110.2" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="584.3" y="127.6" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">R</text>
+<rect x="602.0" y="113.0" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="602.0" y="110.2" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="615.3" y="127.6" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">T</text>
+<rect x="633.0" y="113.0" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="633.0" y="110.2" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="646.3" y="127.6" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">Y</text>
+<rect x="664.1" y="113.0" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="664.1" y="110.2" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="677.4" y="127.6" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">U</text>
+<rect x="695.1" y="113.0" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="695.1" y="110.2" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="708.4" y="127.6" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">I</text>
+<rect x="726.1" y="113.0" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="726.1" y="110.2" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="739.4" y="127.6" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">O</text>
+<rect x="757.2" y="113.0" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="757.2" y="110.2" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="770.5" y="127.6" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">P</text>
+<rect x="493.7" y="146.1" width="28.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="493.7" y="143.3" width="28.3" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="507.8" y="160.7" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">A</text>
+<rect x="526.4" y="146.1" width="28.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="526.4" y="143.3" width="28.3" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="540.5" y="160.7" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">S</text>
+<rect x="559.1" y="146.1" width="28.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="559.1" y="143.3" width="28.3" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="573.3" y="160.7" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">D</text>
+<rect x="591.8" y="146.1" width="28.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="591.8" y="143.3" width="28.3" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="606.0" y="160.7" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">F</text>
+<rect x="624.6" y="146.1" width="28.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="624.6" y="143.3" width="28.3" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="638.7" y="160.7" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">G</text>
+<rect x="657.3" y="146.1" width="28.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="657.3" y="143.3" width="28.3" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="671.5" y="160.7" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">H</text>
+<rect x="690.0" y="146.1" width="28.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="690.0" y="143.3" width="28.3" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="704.2" y="160.7" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">J</text>
+<rect x="722.7" y="146.1" width="28.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="722.7" y="143.3" width="28.3" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="736.9" y="160.7" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">K</text>
+<rect x="755.5" y="146.1" width="28.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="755.5" y="143.3" width="28.3" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="769.6" y="160.7" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">L</text>
+<rect x="428.2" y="179.2" width="45.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="428.2" y="176.4" width="45.3" height="25.9" rx="4.0" fill="#9A2257" stroke="#8C897E" stroke-width="0.7"/>
+<text x="450.8" y="193.8" fill="#FAF7F9" font-size="13.5" font-weight="600" text-anchor="middle">🎙</text>
+<rect x="477.9" y="179.2" width="39.0" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="477.9" y="176.4" width="39.0" height="25.9" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="497.4" y="193.8" fill="#1F2647" font-size="11" font-weight="600" text-anchor="middle">shift_or_clear</text>
+<rect x="521.3" y="179.2" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="521.3" y="176.4" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="534.6" y="193.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">Z</text>
+<rect x="552.3" y="179.2" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="552.3" y="176.4" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="565.7" y="193.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">X</text>
+<rect x="583.4" y="179.2" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="583.4" y="176.4" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="596.7" y="193.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">C</text>
+<rect x="614.4" y="179.2" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="614.4" y="176.4" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="627.7" y="193.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">V</text>
+<rect x="645.4" y="179.2" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="645.4" y="176.4" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="658.8" y="193.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">B</text>
+<rect x="676.5" y="179.2" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="676.5" y="176.4" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="689.8" y="193.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">N</text>
+<rect x="707.5" y="179.2" width="26.6" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="707.5" y="176.4" width="26.6" height="25.9" rx="4.0" fill="#DEDCD3" stroke="#8C897E" stroke-width="0.7"/>
+<text x="720.8" y="193.8" fill="#1F2647" font-size="13.5" font-weight="600" text-anchor="middle">M</text>
+<rect x="738.5" y="179.2" width="45.3" height="25.9" rx="4.0" fill="#737066"/>
+<rect x="738.5" y="176.4" width="45.3" height="25.9" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="761.2" y="193.8" fill="#1F2647" font-size="11" font-weight="600" text-anchor="middle">backspace</text>
+<rect x="428.2" y="212.3" width="45.3" height="27.5" rx="4.0" fill="#737066"/>
+<rect x="428.2" y="209.5" width="45.3" height="27.5" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="450.8" y="227.7" fill="#1F2647" font-size="11" font-weight="600" text-anchor="middle">剪贴</text>
+<rect x="477.9" y="212.3" width="35.9" height="27.5" rx="4.0" fill="#737066"/>
+<rect x="477.9" y="209.5" width="35.9" height="27.5" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="495.8" y="227.7" fill="#1F2647" font-size="11" font-weight="600" text-anchor="middle">layer_symbol_emoji</text>
+<rect x="518.2" y="212.3" width="26.6" height="27.5" rx="4.0" fill="#737066"/>
+<rect x="518.2" y="209.5" width="26.6" height="27.5" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="531.5" y="227.7" fill="#1F2647" font-size="11" font-weight="600" text-anchor="middle">language_toggle</text>
+<rect x="549.2" y="212.3" width="26.6" height="27.5" rx="4.0" fill="#737066"/>
+<rect x="549.2" y="209.5" width="26.6" height="27.5" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="562.6" y="227.7" fill="#1F2647" font-size="11" font-weight="600" text-anchor="middle">comma_smart</text>
+<rect x="580.3" y="212.3" width="113.5" height="27.5" rx="4.0" fill="#737066"/>
+<rect x="580.3" y="209.5" width="113.5" height="27.5" rx="4.0" fill="#5A5A66" stroke="#8C897E" stroke-width="0.7"/>
+<text x="637.0" y="227.7" fill="#1F2647" font-size="11" font-weight="600" text-anchor="middle">space_smart</text>
+<rect x="698.2" y="212.3" width="26.6" height="27.5" rx="4.0" fill="#737066"/>
+<rect x="698.2" y="209.5" width="26.6" height="27.5" rx="4.0" fill="#9B988E" stroke="#8C897E" stroke-width="0.7"/>
+<text x="711.5" y="227.7" fill="#1F2647" font-size="11" font-weight="600" text-anchor="middle">period_smart</text>
+<rect x="729.2" y="212.3" width="54.6" height="27.5" rx="4.0" fill="#737066"/>
+<rect x="729.2" y="209.5" width="54.6" height="27.5" rx="4.0" fill="#9A2257" stroke="#8C897E" stroke-width="0.7"/>
+<text x="756.5" y="227.7" fill="#FAF7F9" font-size="11" font-weight="600" text-anchor="middle">enter_smart</text>
+<circle cx="591.1" cy="154.9" r="14" fill="none" stroke="#9A2257" stroke-width="1.6" stroke-dasharray="3,2" opacity="0.85"/>
+<text x="24" y="306" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">3. 语音脉冲面板 + 报错红条可读性巡检</text>
+<rect x="24" y="314" width="372" height="196" rx="12" fill="url(#kbGrad)" stroke="#8C897E"/>
+<rect x="36" y="324" width="348" height="26" rx="8" fill="#E11D48" fill-opacity="0.18" stroke="#FB7185" stroke-width="0.9"/>
+<text x="48" y="341" fill="#1F2647" font-size="11">⚠ 网络波动提示横幅可读性测试 · 点击重试</text>
+<circle cx="210" cy="422" r="38" fill="#9A2257" fill-opacity="0.24"/>
+<circle cx="210" cy="422" r="27" fill="#9A2257"/>
+<text x="210" y="427" fill="#FAF7F9" font-size="12" font-weight="bold" text-anchor="middle">按住说</text>
+<text x="420" y="306" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">4. ✦ Jev 军师三策卡片同源材质巡检</text>
+<rect x="420" y="314" width="372" height="196" rx="12" fill="url(#kbGrad)" stroke="#8C897E"/>
+<rect x="434" y="330" width="344" height="72" rx="10" fill="#D6D3C9" stroke="#9A2257" stroke-width="1.2"/>
+<text x="446" y="350" fill="#9A2257" font-size="11" font-weight="bold">✦ 上策 · 得体推进</text>
+<text x="446" y="370" fill="#1F2647" font-size="12">先确认核心边界，把选择权自然交还对方。</text>
+<text x="446" y="390" fill="#4D536E" font-size="10.5">子面板卡片、分割线与次级说明字色一致性正常</text>
+<rect x="434" y="412" width="344" height="58" rx="10" fill="#D6D3C9" stroke="#8C897E" stroke-width="0.9"/>
+<text x="446" y="434" fill="#1F2647" font-size="12">中策 · 温和留白：收到，我稍后核对完回复你。</text>
+<text x="446" y="454" fill="#4D536E" font-size="10.5">URI 长度: 1035 bytes (可扫码唤醒真机)</text>
+</svg>

@@ -1,0 +1,51 @@
+name: Validate & Auto-Build TypeFree Bazaar Index
+
+on:
+  pull_request:
+    paths:
+      - "themes/**"
+      - "layouts/**"
+      - "tools/**"
+  push:
+    branches: [main]
+    paths:
+      - "themes/**"
+      - "layouts/**"
+      - "tools/**"
+
+permissions:
+  contents: write
+
+jobs:
+  lint-and-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Lint all themes and layouts
+        run: |
+          python3 tools/tf_theme.py lint themes/*.json layouts/*.json
+
+      - name: Dry-run Bazaar index on Pull Request
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 tools/tf_theme.py build-bazaar . --out /tmp/index.check.json
+
+      - name: Auto-rebuild and commit bazaar/index.json on push to main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          python3 tools/tf_theme.py build-bazaar . --out bazaar/index.json
+          if ! git diff --quiet bazaar/index.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bazaar/index.json
+            git commit -m "chore(bazaar): auto-rebuild index.json [skip ci]"
+            git push origin HEAD:main
+          fi
