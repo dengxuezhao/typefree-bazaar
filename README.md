@@ -3,6 +3,8 @@
 欢迎来到 TypeFree 官方外观与自由配列仓库。TypeFree 将**外观皮肤（配色、异形键帽、候选框、壁纸、粒子、机械轴音效）**与**物理配列（按键位置、几行几列、跨行大回车、分体拇指区）**拆开管理：换皮肤不会打乱你的打字肌肉记忆，换配列也不会影响你喜欢的配色和音效。
 
 > 如果你是 AI 助手或需要查阅完整 JSON 字段规范，请直接阅读 [AI_SPEC.md](./AI_SPEC.md) 或本地技能 [skills/typefree-theme-designer/SKILL.md](./skills/typefree-theme-designer/SKILL.md)。
+>
+> 📦 **配套工具一键下载（[GitHub Releases](https://github.com/dengxuezhao/typefree-bazaar/releases/latest)）**：提供打包好的零依赖 CLI 创作者套件 `typefree-theme-kit-*.zip`、可直接装入 Claude Code / Cursor / Codex / Antigravity 的独立技能包 `typefree-theme-designer-skill-*.zip` 以及单文件 `AI_SPEC.md`。
 
 ---
 

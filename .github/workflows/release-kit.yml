@@ -1,0 +1,99 @@
+name: Release TypeFree Theme CLI & AI Skill Kit
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release-kit:
+    name: Lint Bazaar & Package CLI + Skill Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run CLI lint & Bazaar index gate
+        run: |
+          python3 tools/tf_theme.py lint themes/*.json layouts/*.json
+          python3 tools/tf_theme.py build-bazaar . --out /tmp/index.check.json
+
+      - name: Package CLI & AI Skill bundles
+        id: pkg
+        env:
+          RAW_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG="$RAW_TAG"
+          mkdir -p dist-kit
+
+          # 1. Standalone Creator CLI + Dual-Manual Kit
+          KIT_DIR="/tmp/typefree-theme-kit-${TAG}"
+          rm -rf "$KIT_DIR"
+          mkdir -p "$KIT_DIR/tools" "$KIT_DIR/skills/typefree-theme-designer"
+          cp README.md AI_SPEC.md "$KIT_DIR/"
+          cp tools/tf-theme tools/tf_theme.py "$KIT_DIR/tools/"
+          chmod +x "$KIT_DIR/tools/tf-theme" "$KIT_DIR/tools/tf_theme.py"
+          cp skills/typefree-theme-designer/SKILL.md "$KIT_DIR/skills/typefree-theme-designer/"
+          (cd /tmp && zip -rq "$GITHUB_WORKSPACE/dist-kit/typefree-theme-kit-${TAG}.zip" "typefree-theme-kit-${TAG}")
+
+          # 2. Self-contained Agent Skill Pack (drop directly into ~/.claude/skills, ~/.agents/skills, or .gemini/skills)
+          SKILL_STAGE="/tmp/skill-stage"
+          rm -rf "$SKILL_STAGE"
+          mkdir -p "$SKILL_STAGE/typefree-theme-designer/scripts" "$SKILL_STAGE/typefree-theme-designer/references"
+          cp skills/typefree-theme-designer/SKILL.md "$SKILL_STAGE/typefree-theme-designer/"
+          cp AI_SPEC.md "$SKILL_STAGE/typefree-theme-designer/references/AI_SPEC.md"
+          cp tools/tf-theme tools/tf_theme.py "$SKILL_STAGE/typefree-theme-designer/scripts/"
+          chmod +x "$SKILL_STAGE/typefree-theme-designer/scripts/tf-theme" "$SKILL_STAGE/typefree-theme-designer/scripts/tf_theme.py"
+          (cd "$SKILL_STAGE" && zip -rq "$GITHUB_WORKSPACE/dist-kit/typefree-theme-designer-skill-${TAG}.zip" "typefree-theme-designer")
+
+          cp AI_SPEC.md "dist-kit/AI_SPEC.md"
+          (cd dist-kit && sha256sum * > SHA256SUMS.txt)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pkg.outputs.tag }}
+        run: |
+          set -euo pipefail
+          cat > /tmp/kit_notes.md << EOF
+          ### TypeFree 外观与自由配列创作者套件 \`${TAG}\`
+
+          面向创作者与 AI 编程助手的零依赖配套工具包（对应 TypeFree Android \`v3.9.4+\` 外观集市）：
+
+          1. **\`typefree-theme-kit-${TAG}.zip\`（完整创作者 CLI + 双说明书套件）**
+             - 内含零依赖命令行工具 \`tools/tf-theme\`（仅需系统 Python 3.8+，支持 \`init\` / \`lint\` 光学对比度与 2D 碰撞门禁 / \`render\` SVG 多工况预览卡与 WebAudio 机械轴网页试听 / \`uri\` 口令生成 / \`push\` ADB 真机热推）、用户指南 \`README.md\` 与 AI 规范 \`AI_SPEC.md\`。
+          2. **\`typefree-theme-designer-skill-${TAG}.zip\`（AI Agent 独立技能包）**
+             - 自包含 \`SKILL.md\`、\`references/AI_SPEC.md\` 与 \`scripts/tf-theme\`，可直接解压放入 Claude Code / Codex / Cursor / Antigravity 的 \`skills/\` 目录，一句话驱动 AI 完成皮肤或异形 2D 配列设计、自动体检与投稿。
+          3. **\`AI_SPEC.md\`（网页 AI 单文件喂入规范）**
+             - 无需安装任何环境，直接把 \`AI_SPEC.md\` 发给网页版 DeepSeek / 豆包 / Kimi / ChatGPT / Claude / Gemini，即可生成可直接粘贴导入 TypeFree 的 \`.tftheme.json\` 或 \`.tflayout.json\`。
+
+          #### SHA-256
+          \`\`\`text
+          $(cat dist-kit/SHA256SUMS.txt)
+          \`\`\`
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist-kit/* --clobber
+          else
+            gh release create "$TAG" dist-kit/* \
+              --title "TypeFree Theme & Layout Kit ${TAG}" \
+              --notes-file /tmp/kit_notes.md
+          fi
