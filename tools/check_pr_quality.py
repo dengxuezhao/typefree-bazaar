@@ -147,14 +147,10 @@ def main() -> int:
 
         if schema == "typefree.theme.v1" or tf.parent.name == "themes":
             traits = theme_sensory_traits(data)
-            if len(traits) < 2:
+            if len(traits) < 3:
                 item_errs.append(
-                    f"感官维度不足（仅 {len(traits)} 项：{', '.join(traits) or '无'}），"
-                    "拒绝纯换底色投稿；请至少协同设计 2–3 项（键帽外形/音效/粒子/挂件/候选样式/字体/日夜双色）"
-                )
-            elif len(traits) == 2:
-                item_warns.append(
-                    f"当前协同感官特性为 2 项（{', '.join(traits)}），首发共创活动建议达到 >=3 项更具辨识度"
+                    f"感官协同维度不足（当前仅 {len(traits)} 项：{', '.join(traits) or '无'}），"
+                    "拒绝纯换底色投稿；请至少协同设计 >=3 项（键帽外形/音效/粒子/挂件/候选样式/字体/角标/半透/日夜双色）"
                 )
 
             # Anti-clone distance check against all other themes

@@ -38,11 +38,31 @@ server {
         default_type application/json;
     }
 
-    # 真实下载计数与近 7 日热门统计接口
+    # 国内 AI 直连规范与 Skill 静态镜像（解决豆包/DeepSeek/Kimi 无法读取 raw.githubusercontent.com 问题）
+    location = /bazaar-spec/AI_SPEC.md {
+        alias /var/www/typefree-bazaar/AI_SPEC.md;
+        default_type text/plain;
+        charset utf-8;
+    }
+
+    location = /bazaar-spec/DICT_SPEC.md {
+        alias /var/www/typefree-bazaar/DICT_SPEC.md;
+        default_type text/plain;
+        charset utf-8;
+    }
+
+    location ^~ /bazaar-skills/ {
+        alias /var/www/typefree-bazaar/skills/;
+        default_type text/plain;
+        charset utf-8;
+    }
+
+    # 真实下载计数、防刷限流与社区排行榜接口（含单 IP 盐化哈希日限额与 14 日社区榜 /api/v1/bazaar/leaderboard）
     location /api/v1/bazaar/ {
         proxy_pass http://127.0.0.1:18921/api/v1/bazaar/;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
 }
 ```
