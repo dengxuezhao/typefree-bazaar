@@ -13,7 +13,11 @@ Never deliver an untested JSON file. Execute these steps in order:
 
 1. **Clarify Aesthetic & Ergonomic Goals (if unspecified)**:
    - If the user only pasted a generic starter prompt without describing a style yet, ask 2–3 concise questions (e.g., visual theme/IP inspiration, dark vs light polarity, preferred switch sound `hifi_thocky` / `cherry_blue` / `topre_silent` / `retro_typewriter` / `water_drop`, and whether they also want a custom 2D/split key layout).
-2. **Read [`AI_SPEC.md`](../../AI_SPEC.md)** to confirm valid enums (`shapeKind`, `candidateStyle`, `soundPackId`, `particleEffect`, `overhangMascot`, `role`) and numeric bounds. Remember `spaceBarText` sets spacebar label color when `spaceBarBg` has contrasting polarity.
+2. **Read [`AI_SPEC.md`](../../AI_SPEC.md)** to confirm valid enums (`shapeKind`, `candidateStyle`, `soundPackId`, `particleEffect`, `overhangMascot`, `backdropPattern`, `cornerSticker`, `role`) and universal customizer capabilities:
+   - **4-Zone Color Blocking & Novelty Keys**: Use `keyCapBg` (alpha), `keyCapSecondaryBg` + `keyCapSecondaryText` (modifiers), `spaceBarBg` + `spaceBarText` (spacebar), `accentKeyBg` + `accentKeyText` (Enter), plus optional `keyAccents` (`"esc"`, `"w"`, `"a"`, `"s"`, `"d"`, or `"row0"`..`"row3"` gradient rows) and `spaceBarLabel` / `spaceBarTicker` so themed keyboards never degenerate into flat recolors.
+   - **Custom AI Vector Backdrops & Corner Stickers**: Beyond built-in patterns/stickers, you can draw **any custom IP motif or pattern** with pure sandboxed SVG Path `d` commands (`M/L/H/V/C/S/Q/T/A/Z` + coordinates, zero XML tags):
+     - `customStickerPath` (`24×24` viewBox, `<= 280` chars) + `customStickerFill` for keycap corner badges;
+     - `customBackdropPath` (`<= 640` chars) + `customBackdropMode` (`"tile"` `32×32` seamless tile or `"cover"` `100×60` full-canvas emblem) + `customBackdropFill` for bespoke keyboard canvas engravings. All custom fields pack losslessly into `TF2:` offline QR codes!
 3. **Author or scaffold** the file under `themes/<id>.tftheme.json` or `layouts/<id>.tflayout.json` (run `./tools/tf-theme init <id> --kind theme|layout --out <path>` or write the JSON directly).
 4. **Run Deterministic Audit (`lint`)**:
    ```bash

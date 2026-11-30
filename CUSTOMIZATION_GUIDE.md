@@ -18,10 +18,11 @@ TypeFree 把定制能力拆成互不干扰的 **3 个独立模块**（换皮肤�
 
 ## 二、皮肤能改什么？（7 大视觉与感官维度详解）
 
-### 1. 25 个精细色彩槽位 + 毛玻璃壁纸
+### 1. 26 个精细色彩槽位 + 四区撞色与个性跳色键
 不只是“换个背景色”，键盘上几乎每一个部件都能单独调色：
 - **键盘底板上下渐变**：`keyboardCanvas`（顶）→ `keyboardCanvasBottom`（底），可做纯黑 OLED、宣纸米黄或深海渐变。
-- **三类键帽独立分层**：普通字母键（`keyCapBg` + 按下变色 `keyCapPressedBg`）、两侧功能键（`keyCapSecondaryBg`，如 Shift/退格/123）、右下角主强调键（`accentKeyBg` + 文字 `accentKeyText`，回车与语音共用）以及**独立空格键底色与文字色**（`spaceBarBg` / `spaceBarText`，例如浅色键盘配一块黑曜石空格键 + 白字）。
+- **四区键帽独立撞色**：普通字母键（`keyCapBg` + 文字 `keyTextPrimary` + 按下变色 `keyCapPressedBg`）、两侧功能键（`keyCapSecondaryBg` + **独立功能键文字色 `keyCapSecondaryText`**，例如象牙白字母键配深墨绿金字 Shift/退格）、右下角主强调键（`accentKeyBg` + 文字 `accentKeyText`）以及**独立空格键底色与文字色**（`spaceBarBg` / `spaceBarText`）。
+- **单键个性键帽与整行渐变（`keyAccents`）**：支持单独指定多达 12 枚个性跳色键（如 `"q"`、`"esc"`、`"shift"`、`"backspace"`）或按行渐变（`"row0"`..`"row3"` 四阶渐变色键帽）。
 - **物理光影三件套**：键帽外描边（`keyBorder`）、暗色键帽顶部的 `1px` 反光倒角线（`keyTopHighlight`）、键帽底部的立体阴影厚边（`keyShadow`）。
 - **候选词栏 6 项精调**：普通候选词胶囊背景/边框/文字（`candidateChipBg` / `candidateChipBorder` / `candidateText`）与**首选词独立背景/发光边框或底线/文字色**（`candidateHighlightBg` / `candidateHighlightBorder` / `candidateHighlightText`）。
 - **半透明毛玻璃键帽**：把 `keyCapAlpha` 设为 `0.35 ~ 0.75`（在手机「定制工坊」选一张相册照片做背景，调节 `wallpaperDimAlpha` 压暗度），即可做出相册壁纸透光毛玻璃效果。
@@ -66,10 +67,14 @@ TypeFree 把定制能力拆成互不干扰的 **3 个独立模块**（换皮肤�
 - `"underline"`：无背景框，**首选词底部亮起一条彩色发光横线**（由 `candidateHighlightBorder` 控制颜色，`candidateBorderWidthDp` 控制粗细）。
 - `"borderless"`：全无框纯文字排版，仅用首选文字色区分。
 
-### 4. 指尖粒子特效、微雕暗纹与互动挂件
-- **按键粒子（`particleEffect`）**：每次敲击按键时在指尖绽放轻量动效，可选 `"ripple_ring"`（能量涟漪波纹）、`"star_sparks"`（星火飞溅）、`"pixel_blocks"`（像素方块迸裂）、`"sakura_petals"`（樱花花瓣飘落）、`"ink_drop"`（水墨晕染）或 `"none"`（关闭），并可用 `particleColor` 指定任意发光色、`maxParticles` 控制浓密度。
-- **键帽微雕角标（`cornerSticker`）**：在字母键角落绘制半透明微雕暗纹，可选 `"leaf"`（自然叶片）、`"star"`（星芒）、`"paw"`（猫爪）、`"mecha_crosshair"`（机甲准星）或 `"none"`。
-- **键盘右上角互动小挂件（`overhangMascot`）**：随打字连击实时反馈的小摆件，可选 `"pixel_cat"`（像素小猫）、`"cyber_combo"`（赛博连击表）、`"zen_woodfish"`（电子木鱼）或 `"none"`。
+### 4. 底板纹理、自定义 AI 矢量底纹/角标、粒子与空格铭文
+- **底板纹理与 AI 自定义矢量底纹（`backdropPattern` / `customBackdropPath`）**：除了内置 `"zonai_rings"`（同心星轨）、`"mecha_hex"`（机甲斜甲）、`"dot_matrix"`、`"ink_waves"`、`"star_constellation"`、`"comic_slash"`、`"argyle_plaid"`、`"topo_contour"` 外，**AI 可直接用受控纯 SVG Path `d`（仅 `M/L/H/V/C/S/Q/T/A/Z` 与坐标）绘制任意专属主题底纹**——支持 `"tile"`（`32×32` 无缝平铺纹样）与 `"cover"`（`100×60` 全幅徽章构图），全部可无损压入 `TF2:` 离线二维码。
+- **键帽微雕角标与 AI 自定义角标（`cornerSticker` / `customStickerPath`）**：除内置 `"leaf"`、`"star"`、`"paw"`、`"mecha_crosshair"`、`"relic_spiral"`、`"heart"`、`"sparkle"` 外，同样支持用 `24×24` 纯 SVG Path `d`（`customStickerPath` + `customStickerFill`）绘制任意主题小徽标。
+- **按键粒子（`particleEffect`）**：每次敲击按键时在指尖绽放轻量动效，可选 `"ripple_ring"`、`"star_sparks"`、`"pixel_blocks"`、`"sakura_petals"`、`"ink_drop"` 或 `"none"`，并可用 `particleColor` 指定发光色。
+- **空格键无刻隐藏、专属多行铭文与互动挂件**：
+  - `hideSpaceBarText: true` 可彻底关闭原「中文/英文」默认字样，做出客制化纯无刻空白空格；
+  - `spaceBarLabel`（支持 `\n` 换行）、`spaceBarFontSizeSp`（`7.5 ~ 16.0` 自定义字号）与 `spaceBarMaxLines`（`1 ~ 3` 行）支持在空格键印制专属台词或双行铭牌，完全替换默认方案名；
+  - `overhangMascot` 可选 `"pixel_cat"`、`"cyber_combo"`、`"zen_woodfish"`、`"zonai_pulse"` 随打字连击实时跳字。
 
 ### 5. 机械轴体声音与震感（支持哪些？能否自定义任意轴体音？）
 TypeFree 内置了零延迟 `44.1kHz` 端侧声学合成引擎（无需附带音频文件，扫码即可还原声音）：

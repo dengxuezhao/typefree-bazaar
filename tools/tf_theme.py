@@ -15,6 +15,7 @@ import gzip
 import hashlib
 import html
 import json
+import math
 import os
 import re
 import struct
@@ -33,11 +34,22 @@ VALID_SHAPES = {
     "cat_ear",
     "keyless_borderless",
 }
-VALID_STICKERS = {"none", "paw", "star", "mecha_crosshair", "leaf"}
+VALID_STICKERS = {"none", "paw", "star", "mecha_crosshair", "leaf", "relic_spiral", "heart", "sparkle"}
 VALID_FONTS = {"default", "monospace", "serif", "rounded"}
 VALID_CANDIDATE_STYLES = {"chip_all", "first_only", "borderless", "underline"}
 VALID_PARTICLES = {"none", "ripple_ring", "star_sparks", "pixel_blocks", "sakura_petals", "ink_drop"}
-VALID_MASCOTS = {"none", "pixel_cat", "cyber_combo", "zen_woodfish"}
+VALID_MASCOTS = {"none", "pixel_cat", "cyber_combo", "zen_woodfish", "zonai_pulse"}
+VALID_BACKDROP_PATTERNS = {
+    "none",
+    "zonai_rings",
+    "mecha_hex",
+    "dot_matrix",
+    "ink_waves",
+    "star_constellation",
+    "comic_slash",
+    "argyle_plaid",
+    "topo_contour",
+}
 VALID_SOUNDS = {"system", "hifi_thocky", "cherry_blue", "topre_silent", "retro_typewriter", "water_drop"}
 VALID_ROLES = {
     "char",
@@ -63,6 +75,28 @@ VALID_ROLES = {
 
 HEX_RE = re.compile(r"^#?(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 SCRIPT_RE = re.compile(r"<[^>]+>|javascript:", re.IGNORECASE)
+SAFE_SVG_PATH_RE = re.compile(r"^[MmLlHhVvCcSsQqTtAaZz0-9.,\s+-]{4,640}$")
+SVG_CMD_RE = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]")
+
+
+def sanitize_svg_path(raw: Any, max_len: int, max_cmds: int) -> Tuple[str, Optional[str]]:
+    if raw is None or raw == "":
+        return "", None
+    if not isinstance(raw, str):
+        return "", "SVG Path 必须是字符串"
+    clean = re.sub(r"\s+", " ", raw.strip())
+    if not clean:
+        return "", None
+    if len(clean) > max_len:
+        return "", f"SVG Path 长度 ({len(clean)}) 超出安全上限 {max_len} 字符"
+    if not SAFE_SVG_PATH_RE.match(clean):
+        return "", "SVG Path 仅允许 M/L/H/V/C/S/Q/T/A/Z 与数字坐标，禁止包含 XML 标签或 URL"
+    if clean[0] not in ("M", "m"):
+        return "", "SVG Path 必须以 M 或 m 指令开头"
+    cmd_cnt = len(SVG_CMD_RE.findall(clean))
+    if not (2 <= cmd_cnt <= max_cmds):
+        return "", f"SVG Path 指令数 ({cmd_cnt}) 超出安全区间 [2, {max_cmds}]"
+    return clean, None
 
 
 def parse_hex_rgb(raw: Any) -> Optional[Tuple[int, int, int, int]]:
@@ -124,6 +158,7 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         ("candidateStyle", VALID_CANDIDATE_STYLES, "chip_all"),
         ("particleEffect", VALID_PARTICLES, "none"),
         ("overhangMascot", VALID_MASCOTS, "none"),
+        ("backdropPattern", VALID_BACKDROP_PATTERNS, "none"),
         ("soundPackId", VALID_SOUNDS, "system"),
     ]:
         v = str(data.get(enum_key, default_val)).lower()
@@ -157,6 +192,65 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
     if "particleColor" in data and data["particleColor"] is not None:
         if parse_hex_rgb(data["particleColor"]) is None:
             issues.append({"field": "particleColor", "severity": "ERROR", "message": f"particleColor 十六进制颜色格式非法: {data['particleColor']}"})
+    if "backdropPatternColor" in data and data["backdropPatternColor"] is not None:
+        if parse_hex_rgb(data["backdropPatternColor"]) is None:
+            issues.append({"field": "backdropPatternColor", "severity": "ERROR", "message": f"backdropPatternColor 十六进制颜色格式非法: {data['backdropPatternColor']}"})
+    if "backdropPatternAlpha" in data and data["backdropPatternAlpha"] is not None:
+        pat_alpha = float(data.get("backdropPatternAlpha", 0.22))
+        if not (0.03 <= pat_alpha <= 0.60):
+            issues.append({"field": "backdropPatternAlpha", "severity": "ERROR", "message": f"底纹透明度 {pat_alpha} 超出安全区间 [0.03, 0.60]"})
+
+    _, st_err = sanitize_svg_path(data.get("customStickerPath"), 280, 36)
+    if st_err:
+        issues.append({"field": "customStickerPath", "severity": "ERROR", "message": st_err})
+    _, bd_err = sanitize_svg_path(data.get("customBackdropPath"), 640, 72)
+    if bd_err:
+        issues.append({"field": "customBackdropPath", "severity": "ERROR", "message": bd_err})
+    if "customBackdropMode" in data and data["customBackdropMode"] is not None:
+        bd_mode = str(data.get("customBackdropMode", "tile")).strip().lower()
+        if bd_mode not in ("tile", "cover"):
+            issues.append({"field": "customBackdropMode", "severity": "ERROR", "message": f"customBackdropMode 仅允许 'tile' 或 'cover'，当前为 '{bd_mode}'"})
+    for sp_field, max_sp_len in (("spaceBarLabel", 56), ("spaceBarTicker", 14)):
+        sp_val = str(data.get(sp_field) or "")
+        if SCRIPT_RE.search(sp_val):
+            issues.append({"field": sp_field, "severity": "ERROR", "message": f"{sp_field} 包含不安全标签"})
+        elif len(sp_val.strip()) > max_sp_len:
+            issues.append({"field": sp_field, "severity": "WARNING", "message": f"{sp_field} 长度超过建议上限 {max_sp_len} 字符"})
+    if "spaceBarFontSizeSp" in data and data["spaceBarFontSizeSp"] is not None:
+        sp_fs = float(data.get("spaceBarFontSizeSp", 0.0))
+        if sp_fs > 0.0 and not (7.5 <= sp_fs <= 16.0):
+            issues.append({"field": "spaceBarFontSizeSp", "severity": "ERROR", "message": f"spaceBarFontSizeSp={sp_fs} 超出安全区间 [7.5, 16.0]"})
+    if "spaceBarMaxLines" in data and data["spaceBarMaxLines"] is not None:
+        sp_ml = int(data.get("spaceBarMaxLines", 1))
+        if not (1 <= sp_ml <= 3):
+            issues.append({"field": "spaceBarMaxLines", "severity": "ERROR", "message": f"spaceBarMaxLines={sp_ml} 超出安全区间 [1, 3]"})
+
+    raw_accents = data.get("keyAccents")
+    if raw_accents is not None:
+        if not isinstance(raw_accents, dict):
+            issues.append({"field": "keyAccents", "severity": "ERROR", "message": "keyAccents 必须是按键 ID 到颜色对象的映射"})
+        else:
+            if len(raw_accents) > 12:
+                issues.append({"field": "keyAccents", "severity": "WARNING", "message": f"keyAccents 条目数 ({len(raw_accents)}) 超过上限 12，超出部分将被截断"})
+            for ak, av in list(raw_accents.items())[:12]:
+                bg_hex = av if isinstance(av, str) else (av.get("bg") if isinstance(av, dict) else None)
+                fg_hex = av.get("fg") if isinstance(av, dict) else None
+                bg_rgba = parse_hex_rgb(bg_hex)
+                if bg_rgba is None:
+                    issues.append({"field": f"keyAccents.{ak}.bg", "severity": "ERROR", "message": f"跳色键 '{ak}' 的 bg 颜色格式非法: {bg_hex}"})
+                elif fg_hex is not None:
+                    fg_rgba = parse_hex_rgb(fg_hex)
+                    if fg_rgba is None:
+                        issues.append({"field": f"keyAccents.{ak}.fg", "severity": "ERROR", "message": f"跳色键 '{ak}' 的 fg 颜色格式非法: {fg_hex}"})
+                    else:
+                        ca = contrast_ratio(fg_rgba, bg_rgba)
+                        if ca < 3.2:
+                            issues.append({
+                                "field": f"keyAccents.{ak}",
+                                "severity": "ERROR",
+                                "contrast": round(ca, 2),
+                                "message": f"跳色键 '{ak}' 文字与底色对比度不足 ({ca:.2f}:1 < 3.20:1)",
+                            })
 
     def check_palette(prefix: str, pal: Any) -> None:
         if not isinstance(pal, dict):
@@ -176,6 +270,7 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         optional_colors = [
             "keyboardCanvasBottom",
             "keyCapPressedBg",
+            "keyCapSecondaryText",
             "spaceBarBg",
             "spaceBarText",
             "keyTopHighlight",
@@ -232,6 +327,17 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                     "contrast": round(c_accent, 2),
                     "message": f"回车/大键文字与跳色底色对比度不足 ({c_accent:.2f}:1 < 3.20:1)",
                 })
+            if shape != "keyless_borderless" and "keyCapSecondaryBg" in parsed:
+                sec_fg = parse_hex_rgb(pal.get("keyCapSecondaryText")) if pal.get("keyCapSecondaryText") else parsed["keyTextPrimary"]
+                if sec_fg is not None:
+                    c_sec = contrast_ratio(sec_fg, parsed["keyCapSecondaryBg"])
+                    if c_sec < 3.2:
+                        issues.append({
+                            "field": f"{prefix}.keyCapSecondaryText",
+                            "severity": "ERROR",
+                            "contrast": round(c_sec, 2),
+                            "message": f"功能键文字与功能键底色对比度不足 ({c_sec:.2f}:1 < 3.20:1)，可配置独立 keyCapSecondaryText",
+                        })
             if shape == "keyless_borderless":
                 c_accent_canvas = contrast_ratio(parsed["accentKeyText"], parsed["keyboardCanvas"])
                 if c_accent_canvas < 3.2:
@@ -314,6 +420,7 @@ def compile_layout_boxes(data: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Li
                     "label": label,
                     "swipe": k.get("swipeUpText"),
                     "isAccent": bool(k.get("isAccent", False)),
+                    "rowIdx": int(ry),
                     "x": cx / cols,
                     "y": ry / g_rows,
                     "w": cs / cols,
@@ -345,6 +452,7 @@ def compile_layout_boxes(data: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Li
                         "label": label,
                         "swipe": k.get("swipeUpText"),
                         "isAccent": bool(k.get("isAccent", False)),
+                        "rowIdx": r_idx,
                         "x": cx,
                         "y": cy,
                         "w": nw,
@@ -399,11 +507,15 @@ def encode_share_uri(data_dict: Dict[str, Any]) -> str:
 # ---------------------------------------------------------------------------
 
 QR_SHAPE_ORDER = ["rounded", "chamfered_mecha", "retro_round", "pill_capsule", "pixel_step", "cat_ear", "keyless_borderless"]
-QR_STICKER_ORDER = ["none", "paw", "star", "mecha_crosshair", "leaf"]
+QR_STICKER_ORDER = ["none", "paw", "star", "mecha_crosshair", "leaf", "relic_spiral", "heart", "sparkle"]
 QR_FONT_ORDER = ["default", "monospace", "serif", "rounded"]
 QR_CAND_ORDER = ["chip_all", "first_only", "borderless", "underline"]
 QR_PARTICLE_ORDER = ["none", "ripple_ring", "star_sparks", "pixel_blocks", "sakura_petals", "ink_drop"]
-QR_MASCOT_ORDER = ["none", "pixel_cat", "cyber_combo", "zen_woodfish"]
+QR_MASCOT_ORDER = ["none", "pixel_cat", "cyber_combo", "zen_woodfish", "zonai_pulse"]
+QR_BACKDROP_ORDER = [
+    "none", "zonai_rings", "mecha_hex", "dot_matrix", "ink_waves",
+    "star_constellation", "comic_slash", "argyle_plaid", "topo_contour",
+]
 QR_SOUND_ORDER = ["system", "hifi_thocky", "cherry_blue", "topre_silent", "retro_typewriter", "water_drop"]
 QR_ROLE_ORDER = [
     "char", "shift_or_clear", "backspace", "space_smart", "enter_smart",
@@ -418,6 +530,7 @@ QR_COLOR_SLOTS = [
     "keyTextMuted", "capsuleTrackBg", "capsuleSelectedBg", "pulseHaloColor",
     "cardElevatedBg", "candidateChipBg", "candidateChipBorder", "candidateHighlightBg",
     "candidateHighlightBorder", "candidateText", "candidateHighlightText",
+    "keyCapSecondaryText",
 ]
 
 
@@ -520,7 +633,42 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
     dark_c = t.get("darkColors") if isinstance(t.get("darkColors"), dict) else None
     p_col = _parse_argb32(t.get("particleColor"))
     rules = [(str(k).strip(), str(v).strip()) for k, v in (t.get("appPackageRules") or {}).items() if str(k).strip() and str(v).strip()][:16]
-    flags = (0x01 if t.get("isFreeTier") else 0) | (0x02 if dark_c else 0) | (0x04 if p_col != 0 else 0) | (0x08 if rules else 0)
+    pat_kind = str(t.get("backdropPattern", "none")).strip().lower()
+    clean_sticker_path, _ = sanitize_svg_path(t.get("customStickerPath"), 280, 36)
+    clean_backdrop_path, _ = sanitize_svg_path(t.get("customBackdropPath"), 640, 72)
+    raw_sp_label = re.sub(r"<[^>]*>", "", str(t.get("spaceBarLabel") or "").replace("\r\n", "\n").replace("\r", "\n"))
+    sp_lines = [ln.strip() for ln in raw_sp_label.split("\n")]
+    while sp_lines and not sp_lines[0]:
+        sp_lines.pop(0)
+    while sp_lines and not sp_lines[-1]:
+        sp_lines.pop()
+    clean_sp_label = "\n".join(sp_lines[:3])[:56]
+    clean_sp_ticker = re.sub(r"<[^>]*>", "", str(t.get("spaceBarTicker") or "")).strip()[:14]
+    hide_sp_text = bool(t.get("hideSpaceBarText", False))
+    sp_max_lines = max(1, min(3, int(t.get("spaceBarMaxLines", 1))))
+    sp_font_sp = float(t.get("spaceBarFontSizeSp", 0.0) or 0.0)
+    has_sp_ext = bool(clean_sp_label or clean_sp_ticker or hide_sp_text or sp_font_sp > 0.0 or sp_max_lines > 1)
+    clean_accents: List[Tuple[str, int, int]] = []
+    if isinstance(t.get("keyAccents"), dict):
+        for ak, av in list(t["keyAccents"].items())[:12]:
+            ck = re.sub(r"[^a-z0-9_]", "", str(ak).strip().lower())[:16]
+            if not ck:
+                continue
+            bg_u = _parse_argb32(av if isinstance(av, str) else (av.get("bg") if isinstance(av, dict) else None))
+            fg_u = _parse_argb32(av.get("fg") if isinstance(av, dict) else None)
+            if bg_u != 0:
+                clean_accents.append((ck, 0xFF000000 | (bg_u & 0xFFFFFF), (0xFF000000 | (fg_u & 0xFFFFFF)) if fg_u != 0 else 0))
+
+    has_backdrop = (pat_kind in QR_BACKDROP_ORDER and pat_kind != "none") or bool(clean_backdrop_path)
+    has_universal_ext = bool(clean_sticker_path or clean_backdrop_path or has_sp_ext or clean_accents)
+    flags = (
+        (0x01 if t.get("isFreeTier") else 0)
+        | (0x02 if dark_c else 0)
+        | (0x04 if p_col != 0 else 0)
+        | (0x08 if rules else 0)
+        | (0x10 if has_backdrop else 0)
+        | (0x20 if has_universal_ext else 0)
+    )
     buf.append(flags)
 
     buf.append(_idx_or_zero(QR_SHAPE_ORDER, t.get("shapeKind", "rounded")))
@@ -554,6 +702,45 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
         for rk, rv in rules:
             _pack_u8_utf8(buf, rk, 64)
             _pack_u8_utf8(buf, rv, 64)
+    if has_backdrop:
+        buf.append(_idx_or_zero(QR_BACKDROP_ORDER, pat_kind))
+        buf.append(max(0, min(200, int(round(float(t.get("backdropPatternAlpha", 0.22)) * 200.0)))))
+        pat_col = _parse_argb32(t.get("backdropPatternColor"))
+        buf.append(1 if pat_col != 0 else 0)
+        if pat_col != 0:
+            buf.extend(struct.pack(">I", pat_col & 0xFFFFFFFF))
+    if has_universal_ext:
+        ext_flags = (
+            (0x01 if clean_sticker_path else 0)
+            | (0x02 if clean_backdrop_path else 0)
+            | (0x04 if has_sp_ext else 0)
+            | (0x08 if clean_accents else 0)
+        )
+        buf.append(ext_flags)
+        if ext_flags & 0x01:
+            _pack_u16_utf8(buf, clean_sticker_path, 280)
+            buf.append(1 if bool(t.get("customStickerFill", False)) else 0)
+        if ext_flags & 0x02:
+            _pack_u16_utf8(buf, clean_backdrop_path, 640)
+            mode_bits = (1 if str(t.get("customBackdropMode", "tile")).strip().lower() == "cover" else 0) | (
+                2 if bool(t.get("customBackdropFill", False)) else 0
+            )
+            buf.append(mode_bits)
+        if ext_flags & 0x04:
+            _pack_u8_utf8(buf, clean_sp_label, 56)
+            _pack_u8_utf8(buf, clean_sp_ticker, 14)
+            sp_style = (0x80 if hide_sp_text else 0) | (sp_max_lines & 0x07)
+            buf.append(sp_style)
+            sp_font_byte = 0 if sp_font_sp <= 0.0 else max(75, min(160, int(round(max(7.5, min(16.0, sp_font_sp)) * 10.0))))
+            buf.append(sp_font_byte)
+        if ext_flags & 0x08:
+            buf.append(len(clean_accents))
+            for ak, bg_u, fg_u in clean_accents:
+                _pack_u8_utf8(buf, ak, 16)
+                buf.extend(struct.pack(">I", bg_u & 0xFFFFFFFF))
+                buf.append(1 if fg_u != 0 else 0)
+                if fg_u != 0:
+                    buf.extend(struct.pack(">I", fg_u & 0xFFFFFFFF))
 
     _pack_color_tokens(buf, t.get("colors") or {})
     if dark_c:
@@ -962,28 +1149,178 @@ def render_qr_svg_group(qr_payload: str, x: float, y: float, size_px: float) -> 
     return f'<g transform="translate({x:.1f},{y:.1f}) scale({scale:.4f})" shape-rendering="crispEdges">{"".join(rects)}</g>'
 
 
+def render_backdrop_pattern_svg(
+    pat_kind: str,
+    ox: float,
+    oy: float,
+    kw: float,
+    kh: float,
+    clip_id: str,
+    pri_col: str,
+    sec_col: str,
+    alpha: float,
+    custom_path: str = "",
+    custom_mode: str = "tile",
+    custom_fill: bool = False,
+) -> str:
+    clean_custom, _ = sanitize_svg_path(custom_path, 640, 72)
+    if not clean_custom and pat_kind == "none":
+        return ""
+    a1 = max(0.04, min(0.65, alpha))
+    a2 = max(0.04, min(0.55, alpha * 0.82))
+    elems: List[str] = []
+    if clean_custom:
+        if str(custom_mode).strip().lower() == "cover":
+            sx, sy = kw / 100.0, kh / 60.0
+            paint = f'fill="{pri_col}"' if custom_fill else f'fill="none" stroke="{pri_col}" stroke-width="1.15"'
+            elems.append(
+                f'<g transform="translate({ox:.1f},{oy:.1f}) scale({sx:.3f},{sy:.3f})" opacity="{a1:.2f}"><path d="{html.escape(clean_custom)}" {paint}/></g>'
+            )
+        else:
+            cell = 36.0
+            sc = cell / 32.0
+            cols = min(16, int(kw / cell) + 2)
+            rows = min(10, int(kh / cell) + 2)
+            for r in range(rows):
+                for c_idx in range(cols):
+                    col = pri_col if (r + c_idx) % 2 == 0 else sec_col
+                    op = a1 if (r + c_idx) % 2 == 0 else a2
+                    paint = f'fill="{col}"' if custom_fill else f'fill="none" stroke="{col}" stroke-width="1.25"'
+                    tx, ty = ox + c_idx * cell, oy + r * cell
+                    elems.append(
+                        f'<g transform="translate({tx:.1f},{ty:.1f}) scale({sc:.3f},{sc:.3f})" opacity="{op:.2f}"><path d="{html.escape(clean_custom)}" {paint}/></g>'
+                    )
+        return f'<g clip-path="url(#{clip_id})">{"".join(elems)}</g>'
+
+    if pat_kind == "zonai_rings":
+        c1x, c1y = ox + kw * 0.16, oy + kh * 0.82
+        for idx, r in enumerate([kh * 0.24, kh * 0.42, kh * 0.62, kh * 0.84]):
+            if idx % 2 == 0:
+                elems.append(f'<circle cx="{c1x:.1f}" cy="{c1y:.1f}" r="{r:.1f}" fill="none" stroke="{pri_col}" stroke-width="1.2" opacity="{a1:.2f}"/>')
+                rr = r + 3.5
+                elems.append(
+                    f'<path d="M {c1x + rr * 0.26:.1f} {c1y - rr * 0.96:.1f} A {rr:.1f} {rr:.1f} 0 0 1 {c1x + rr * 0.94:.1f} {c1y + rr * 0.34:.1f}" '
+                    f'fill="none" stroke="{sec_col}" stroke-width="2.0" opacity="{a2:.2f}"/>'
+                )
+            else:
+                elems.append(f'<circle cx="{c1x:.1f}" cy="{c1y:.1f}" r="{r:.1f}" fill="none" stroke="{sec_col}" stroke-width="1.15" stroke-dasharray="5,3.5" opacity="{a2:.2f}"/>')
+        c2x, c2y = ox + kw * 0.86, oy + kh * 0.18
+        for idx, r in enumerate([kh * 0.28, kh * 0.50, kh * 0.74]):
+            col = sec_col if idx == 1 else pri_col
+            sw = 1.9 if idx == 0 else 1.15
+            elems.append(
+                f'<path d="M {c2x - r * 0.09:.1f} {c2y + r * 0.99:.1f} A {r:.1f} {r:.1f} 0 0 1 {c2x - r * 0.82:.1f} {c2y - r * 0.57:.1f}" '
+                f'fill="none" stroke="{col}" stroke-width="{sw}" opacity="{a1:.2f}"/>'
+            )
+        elems.append(f'<line x1="{c1x:.1f}" y1="{c1y:.1f}" x2="{c2x:.1f}" y2="{c2y:.1f}" stroke="{pri_col}" stroke-width="1.0" stroke-dasharray="4,4" opacity="{a1 * 0.65:.2f}"/>')
+        for nx, ny in [(c1x, c1y), (ox + kw * 0.52, oy + kh * 0.48), (c2x, c2y)]:
+            dr = 4.6
+            elems.append(
+                f'<polygon points="{nx:.1f},{ny - dr:.1f} {nx + dr:.1f},{ny:.1f} {nx:.1f},{ny + dr:.1f} {nx - dr:.1f},{ny:.1f}" '
+                f'fill="none" stroke="{sec_col}" stroke-width="1.2" opacity="{a2:.2f}"/>'
+            )
+    elif pat_kind == "mecha_hex":
+        x = ox - kh
+        while x < ox + kw + kh:
+            elems.append(f'<line x1="{x:.1f}" y1="{oy + kh:.1f}" x2="{x + kh * 0.65:.1f}" y2="{oy:.1f}" stroke="{pri_col}" stroke-width="1.0" opacity="{a1:.2f}"/>')
+            x += 28.0
+        elems.append(f'<line x1="{ox:.1f}" y1="{oy + kh * 0.22:.1f}" x2="{ox + kw:.1f}" y2="{oy + kh * 0.22:.1f}" stroke="{sec_col}" stroke-width="1.4" opacity="{a2:.2f}"/>')
+    elif pat_kind == "dot_matrix":
+        y = oy + 6.0
+        while y < oy + kh:
+            x = ox + 6.0
+            while x < ox + kw:
+                elems.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.2" fill="{pri_col}" opacity="{a1:.2f}"/>')
+                x += 12.0
+            y += 12.0
+    elif pat_kind == "ink_waves":
+        for row in range(4):
+            by = oy + kh * (0.24 + row * 0.22)
+            ww = kw / 3.0
+            col = pri_col if row % 2 == 0 else sec_col
+            d = f"M {ox:.1f} {by:.1f} " + " ".join(
+                f"C {ox + i*ww + ww*0.35:.1f} {by - 12:.1f}, {ox + i*ww + ww*0.65:.1f} {by + 12:.1f}, {ox + (i+1)*ww:.1f} {by:.1f}"
+                for i in range(3)
+            )
+            elems.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="1.2" opacity="{a1:.2f}"/>')
+    elif pat_kind == "star_constellation":
+        pts = [(ox + kw * 0.12, oy + kh * 0.24), (ox + kw * 0.28, oy + kh * 0.62), (ox + kw * 0.48, oy + kh * 0.30), (ox + kw * 0.68, oy + kh * 0.72), (ox + kw * 0.88, oy + kh * 0.28)]
+        for i in range(len(pts) - 1):
+            elems.append(f'<line x1="{pts[i][0]:.1f}" y1="{pts[i][1]:.1f}" x2="{pts[i+1][0]:.1f}" y2="{pts[i+1][1]:.1f}" stroke="{pri_col}" stroke-width="1.0" opacity="{a1:.2f}"/>')
+        for px, py in pts:
+            elems.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.4" fill="{sec_col}" opacity="{a2:.2f}"/>')
+    elif pat_kind == "comic_slash":
+        orig_x, orig_y = ox + kw * 0.12, oy + kh * 0.92
+        for i in range(7):
+            ang = (-12.0 - i * 13.0) * (math.pi / 180.0)
+            ln = kw * 1.25
+            ex, ey = orig_x + math.cos(ang) * ln, orig_y + math.sin(ang) * ln
+            col = pri_col if i % 2 == 0 else sec_col
+            sw = 2.1 if i % 3 == 0 else 1.1
+            elems.append(f'<line x1="{orig_x:.1f}" y1="{orig_y:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{col}" stroke-width="{sw}" opacity="{a1:.2f}"/>')
+    elif pat_kind == "argyle_plaid":
+        step = 34.0
+        x = ox - kh
+        while x < ox + kw + kh:
+            elems.append(f'<line x1="{x:.1f}" y1="{oy:.1f}" x2="{x + kh:.1f}" y2="{oy + kh:.1f}" stroke="{pri_col}" stroke-width="1.0" opacity="{a1:.2f}"/>')
+            elems.append(f'<line x1="{x + kh:.1f}" y1="{oy:.1f}" x2="{x:.1f}" y2="{oy + kh:.1f}" stroke="{sec_col}" stroke-width="1.0" stroke-dasharray="4,3" opacity="{a2:.2f}"/>')
+            x += step
+    elif pat_kind == "topo_contour":
+        for idx in range(5):
+            by = oy + kh * (0.16 + idx * 0.18)
+            col = pri_col if idx % 2 == 0 else sec_col
+            d = (
+                f"M {ox:.1f} {by:.1f} "
+                f"C {ox + kw*0.28:.1f} {by - 16 + idx*3:.1f}, {ox + kw*0.46:.1f} {by + 18 - idx*2:.1f}, {ox + kw*0.68:.1f} {by - 6:.1f} "
+                f"S {ox + kw*0.88:.1f} {by + 12:.1f}, {ox + kw:.1f} {by - 4:.1f}"
+            )
+            elems.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="1.15" opacity="{a1:.2f}"/>')
+    return f'<g clip-path="url(#{clip_id})">{"".join(elems)}</g>'
+
+
 def render_stress_matrix_svg(
     theme: Dict[str, Any],
     layout: Optional[Dict[str, Any]] = None,
     qr_payload_override: Optional[str] = None,
 ) -> str:
     c = theme.get("colors", {})
+    dark_c = theme.get("darkColors") if isinstance(theme.get("darkColors"), dict) else None
     canvas_top = c.get("keyboardCanvas", "#141519")
     canvas_bot = c.get("keyboardCanvasBottom", canvas_top)
     cap_bg = c.get("keyCapBg", "#262830")
     sec_bg = c.get("keyCapSecondaryBg", "#31333E")
     acc_bg = c.get("accentKeyBg", "#10B981")
     acc_fg = c.get("accentKeyText", "#FFFFFF")
-    space_bg = c.get("spaceBarBg") or cap_bg
-    space_fg = c.get("spaceBarText") or c.get("keyTextPrimary", "#F4F4F6")
     border_col = c.get("keyBorder", "#383A46")
-    shadow_col = c.get("keyShadow", "#090A0D")
     txt_pri = c.get("keyTextPrimary", "#F4F4F6")
     txt_mut = c.get("keyTextMuted", "#9A9AA2")
     card_bg = c.get("cardElevatedBg", cap_bg)
     halo_col = c.get("pulseHaloColor", acc_bg)
 
     shape_kind = str(theme.get("shapeKind", "rounded")).lower()
+    sticker_kind = str(theme.get("cornerSticker", "none")).lower()
+    custom_sticker_path, _ = sanitize_svg_path(theme.get("customStickerPath"), 280, 36)
+    custom_sticker_fill = bool(theme.get("customStickerFill", False))
+    pat_kind = str(theme.get("backdropPattern", "none")).lower()
+    pat_alpha = float(theme.get("backdropPatternAlpha", 0.22))
+    pat_override = theme.get("backdropPatternColor")
+    custom_bd_path, _ = sanitize_svg_path(theme.get("customBackdropPath"), 640, 72)
+    custom_bd_mode = str(theme.get("customBackdropMode", "tile")).strip().lower()
+    custom_bd_fill = bool(theme.get("customBackdropFill", False))
+    sp_hide_default = bool(theme.get("hideSpaceBarText", False))
+    sp_custom_label = str(theme.get("spaceBarLabel") or "").replace("\r\n", "\n").strip()[:56]
+    sp_custom_ticker = str(theme.get("spaceBarTicker") or "").strip()[:14]
+    sp_font_sp = float(theme.get("spaceBarFontSizeSp", 0.0) or 0.0)
+    sp_max_lines = max(1, min(3, int(theme.get("spaceBarMaxLines", 1))))
+    raw_accents = theme.get("keyAccents") if isinstance(theme.get("keyAccents"), dict) else {}
+    accent_map: Dict[str, Tuple[str, Optional[str]]] = {}
+    for ak, av in list(raw_accents.items())[:12]:
+        ck = str(ak).strip().lower()
+        bg_s = av if isinstance(av, str) else (av.get("bg") if isinstance(av, dict) else None)
+        fg_s = av.get("fg") if isinstance(av, dict) else None
+        if bg_s and parse_hex_rgb(bg_s) is not None:
+            accent_map[ck] = (str(bg_s), str(fg_s) if (fg_s and parse_hex_rgb(fg_s)) else None)
+
     rx = 18.0 if shape_kind == "retro_round" else (14.0 if shape_kind == "pill_capsule" else float(theme.get("cornerRadiusDp", 6.5)))
     rim = 0.0 if shape_kind == "keyless_borderless" else float(theme.get("bottomRimDp", 1.5))
     mascot = str(theme.get("overhangMascot", "none"))
@@ -1016,21 +1353,77 @@ def render_stress_matrix_svg(
     boxes_std, _ = compile_layout_boxes(default_layout)
     boxes_custom, _ = compile_layout_boxes(layout) if layout else (boxes_std, [])
 
-    def draw_keybed(ox: float, oy: float, kw: float, kh: float, boxes: List[Dict[str, Any]], title: str, compact_squeeze: bool = False) -> str:
+    def resolve_key_accent(b: Dict[str, Any], default_fg: str) -> Optional[Tuple[str, str]]:
+        if not accent_map:
+            return None
+        role = b["role"]
+        role_alias = {
+            "shift_or_clear": "shift",
+            "backspace": "backspace",
+            "space_smart": "space",
+            "enter_smart": "enter",
+            "layer_symbol_emoji": "123",
+            "language_toggle": "lang",
+            "escape": "esc",
+            "tab": "tab",
+            "comma_smart": ",",
+            "period_smart": ".",
+        }
+        key_id = b.get("text", "").lower() if role == "char" else role_alias.get(role, role)
+        ov = accent_map.get(key_id) or accent_map.get(f"row{b.get('rowIdx', -1)}")
+        if not ov:
+            return None
+        ov_bg, ov_fg = ov
+        if ov_fg:
+            return ov_bg, ov_fg
+        bg_rgba = parse_hex_rgb(ov_bg) or (255, 40, 40, 40)
+        def_rgba = parse_hex_rgb(default_fg) or (255, 240, 240, 240)
+        if contrast_ratio(def_rgba, bg_rgba) >= 3.4:
+            return ov_bg, default_fg
+        return ov_bg, ("#141519" if rel_luminance(bg_rgba) > 0.36 else "#F8FAFC")
+
+    def draw_keybed(
+        ox: float,
+        oy: float,
+        kw: float,
+        kh: float,
+        boxes: List[Dict[str, Any]],
+        title: str,
+        pal: Dict[str, Any],
+        grad_id: str,
+        clip_id: str,
+        compact_squeeze: bool = False,
+    ) -> str:
+        p_cap_bg = pal.get("keyCapBg", "#262830")
+        p_sec_bg = pal.get("keyCapSecondaryBg", "#31333E")
+        p_acc_bg = pal.get("accentKeyBg", "#10B981")
+        p_acc_fg = pal.get("accentKeyText", "#FFFFFF")
+        p_space_bg = pal.get("spaceBarBg") or p_cap_bg
+        p_txt_pri = pal.get("keyTextPrimary", "#F4F4F6")
+        p_txt_mut = pal.get("keyTextMuted", "#9A9AA2")
+        p_sec_fg = pal.get("keyCapSecondaryText") or p_txt_pri
+        p_space_fg = pal.get("spaceBarText") or p_txt_pri
+        p_border = pal.get("keyBorder", "#383A46")
+        p_top_hi = pal.get("keyTopHighlight")
+        p_shadow = pal.get("keyShadow", "#090A0D")
+        p_halo = pal.get("pulseHaloColor", p_acc_bg)
+        pat_pri = (pat_override if (pat_override and pal is c) else None) or p_acc_bg
+
         parts = [
             f'<text x="{ox}" y="{oy - 8}" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">{html.escape(title)}</text>',
-            f'<rect x="{ox}" y="{oy}" width="{kw}" height="{kh}" rx="12" fill="url(#kbGrad)" stroke="{border_col}" stroke-width="1"/>',
+            f'<rect x="{ox}" y="{oy}" width="{kw}" height="{kh}" rx="12" fill="url(#{grad_id})" stroke="{p_border}" stroke-width="1"/>',
+            render_backdrop_pattern_svg(pat_kind, ox, oy, kw, kh, clip_id, pat_pri, p_halo, pat_alpha, custom_bd_path, custom_bd_mode, custom_bd_fill),
         ]
         top_h = 28.0
         cand_style = str(theme.get("candidateStyle", "chip_all")).lower()
         cand_rx = float(theme.get("candidateCornerDp", 8.0))
         cand_bw = float(theme.get("candidateBorderWidthDp", 1.0))
-        cand_chip_bg = c.get("candidateChipBg") or cap_bg
-        cand_chip_bd = c.get("candidateChipBorder") or border_col
-        cand_hi_bg = c.get("candidateHighlightBg") or sec_bg
-        cand_hi_bd = c.get("candidateHighlightBorder") or acc_bg
-        cand_txt = c.get("candidateText") or txt_pri
-        cand_hi_txt = c.get("candidateHighlightText") or (cand_hi_bd if cand_style in ("borderless", "underline") else txt_pri)
+        cand_chip_bg = pal.get("candidateChipBg") or p_cap_bg
+        cand_chip_bd = pal.get("candidateChipBorder") or p_border
+        cand_hi_bg = pal.get("candidateHighlightBg") or p_sec_bg
+        cand_hi_bd = pal.get("candidateHighlightBorder") or p_acc_bg
+        cand_txt = pal.get("candidateText") or p_txt_pri
+        cand_hi_txt = pal.get("candidateHighlightText") or (cand_hi_bd if cand_style in ("borderless", "underline") else p_txt_pri)
         cand_items = [(ox + 10, 66, "1. 客制化", True), (ox + 82, 74, "2. 主题工坊", False), (ox + 162, 74, "3. 声触联动", False)]
         for cx_p, cw_p, c_lbl, is_1st in cand_items:
             show_box = cand_style == "chip_all" or (cand_style == "first_only" and is_1st)
@@ -1040,19 +1433,21 @@ def render_stress_matrix_svg(
                 stroke_attr = f' stroke="{bd_c}" stroke-width="{cand_bw:.1f}"' if cand_bw > 0.05 else ""
                 parts.append(f'<rect x="{cx_p}" y="{oy + 5}" width="{cw_p}" height="20" rx="{cand_rx:.1f}" fill="{bg_c}"{stroke_attr}/>')
             elif is_1st and cand_style == "underline":
-                parts.append(f'<rect x="{cx_p + 12}" y="{oy + 24}" width="{cw_p - 24}" height="2.4" rx="1.2" fill="{cand_hi_bd}"/>')
+                parts.append(f'<rect x="{cx_p + 10}" y="{oy + 23.5}" width="{cw_p - 20}" height="2.6" rx="1.3" fill="{cand_hi_bd}"/>')
             fg_c = cand_hi_txt if is_1st else cand_txt
             parts.append(f'<text x="{cx_p + cw_p/2:.1f}" y="{oy + 19}" fill="{fg_c}" font-size="11.5" font-weight="{"bold" if is_1st else "normal"}" text-anchor="middle">{c_lbl}</text>')
-        if mascot != "none":
-            m_txt = "ฅ^•ω•^_" if mascot == "pixel_cat" else ("SYNC·128" if mascot == "cyber_combo" else "◉ 功德+1")
-            parts.append(f'<rect x="{ox + kw - 84}" y="{oy + 5}" width="74" height="18" rx="9" fill="{card_bg}" stroke="{border_col}" stroke-width="0.8"/>')
-            parts.append(f'<text x="{ox + kw - 47}" y="{oy + 17}" fill="{txt_pri}" font-size="9.5" text-anchor="middle" font-family="monospace">{m_txt}</text>')
 
         grid_y = oy + top_h + 4
         grid_h = kh - top_h - 10
         pad = 2.2 if compact_squeeze else 3.0
         key_alpha = float(theme.get("keyCapAlpha", 1.0))
         op_attr = f' fill-opacity="{key_alpha:.2f}"' if key_alpha < 0.99 else ""
+        font_kind = str(theme.get("fontKind", "default")).lower()
+        font_attr = (
+            ' font-family="Georgia, \'Noto Serif SC\', serif"'
+            if font_kind == "serif"
+            else (' font-family="monospace"' if font_kind == "monospace" else "")
+        )
         for b in boxes:
             bx = ox + 6 + b["x"] * (kw - 12) + pad
             by = grid_y + b["y"] * grid_h + pad
@@ -1060,27 +1455,95 @@ def render_stress_matrix_svg(
             bh = max(6.0, b["h"] * grid_h - pad * 2)
             role = b["role"]
             is_acc = b.get("isAccent") or role == "enter_smart"
-            is_func = role not in ("char",)
-            fill = acc_bg if is_acc else (space_bg if role == "space_smart" else (sec_bg if is_func else cap_bg))
-            fg = acc_fg if is_acc else (space_fg if role == "space_smart" else txt_pri)
+            is_punct_char = role in ("comma_smart", "period_smart")
+            is_func = role not in ("char",) and not is_punct_char
+            k_ov = resolve_key_accent(b, p_txt_pri) if pal is c else None
+            if k_ov and not is_acc:
+                fill, fg = k_ov
+            else:
+                fill = p_acc_bg if is_acc else (p_space_bg if role == "space_smart" else (p_sec_bg if is_func else p_cap_bg))
+                fg = p_acc_fg if is_acc else (p_space_fg if role == "space_smart" else (p_sec_fg if is_func else p_txt_pri))
 
             if shape_kind != "keyless_borderless":
                 if rim > 0 and key_alpha > 0.25:
-                    parts.append(f'<rect x="{bx:.1f}" y="{by + rim:.1f}" width="{bw:.1f}" height="{bh - rim:.1f}" rx="{rx:.1f}" fill="{shadow_col}"{op_attr}/>')
+                    if shape_kind == "chamfered_mecha":
+                        c_cut = min(5.0, bw * 0.22, bh * 0.22)
+                        s_pts = f"{bx+c_cut:.1f},{by+rim:.1f} {bx+bw-c_cut:.1f},{by+rim:.1f} {bx+bw:.1f},{by+rim+c_cut:.1f} {bx+bw:.1f},{by+bh-c_cut:.1f} {bx+bw-c_cut:.1f},{by+bh:.1f} {bx+c_cut:.1f},{by+bh:.1f} {bx:.1f},{by+bh-c_cut:.1f} {bx:.1f},{by+rim+c_cut:.1f}"
+                        parts.append(f'<polygon points="{s_pts}" fill="{p_shadow}"{op_attr}/>')
+                    else:
+                        parts.append(f'<rect x="{bx:.1f}" y="{by + rim:.1f}" width="{bw:.1f}" height="{bh - rim:.1f}" rx="{rx:.1f}" fill="{p_shadow}"{op_attr}/>')
                 if shape_kind == "chamfered_mecha":
                     c_cut = min(5.0, bw * 0.22, bh * 0.22)
                     pts = f"{bx+c_cut:.1f},{by:.1f} {bx+bw-c_cut:.1f},{by:.1f} {bx+bw:.1f},{by+c_cut:.1f} {bx+bw:.1f},{by+bh-rim-c_cut:.1f} {bx+bw-c_cut:.1f},{by+bh-rim:.1f} {bx+c_cut:.1f},{by+bh-rim:.1f} {bx:.1f},{by+bh-rim-c_cut:.1f} {bx:.1f},{by+c_cut:.1f}"
-                    parts.append(f'<polygon points="{pts}" fill="{fill}"{op_attr} stroke="{border_col}" stroke-width="0.9"/>')
+                    parts.append(f'<polygon points="{pts}" fill="{fill}"{op_attr} stroke="{p_border}" stroke-width="0.95"/>')
                 else:
-                    parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh - rim:.1f}" rx="{rx:.1f}" fill="{fill}"{op_attr} stroke="{border_col}" stroke-width="0.7"/>')
+                    parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh - rim:.1f}" rx="{rx:.1f}" fill="{fill}"{op_attr} stroke="{p_border}" stroke-width="0.75"/>')
+                if p_top_hi and not is_acc:
+                    parts.append(f'<line x1="{bx + bw*0.18:.1f}" y1="{by + 1.2:.1f}" x2="{bx + bw*0.82:.1f}" y2="{by + 1.2:.1f}" stroke="{p_top_hi}" stroke-width="0.9" opacity="0.5"/>')
+
+            if role == "char" and (custom_sticker_path or sticker_kind != "none") and not compact_squeeze:
+                if custom_sticker_path:
+                    st_paint = f'fill="{fg}" opacity="0.42"' if custom_sticker_fill else f'fill="none" stroke="{fg}" stroke-width="2.1" opacity="0.46"'
+                    st_sc = 6.8 / 24.0
+                    parts.append(
+                        f'<g transform="translate({bx + bw - 9.4:.1f},{by + (bh - rim) - 9.4:.1f}) scale({st_sc:.3f},{st_sc:.3f})"><path d="{html.escape(custom_sticker_path)}" {st_paint}/></g>'
+                    )
+                else:
+                    sx, sy = bx + bw - 5.2, by + (bh - rim) - 5.2
+                    if sticker_kind == "relic_spiral":
+                        parts.append(f'<polygon points="{sx:.1f},{sy-2.6:.1f} {sx+2.6:.1f},{sy:.1f} {sx:.1f},{sy+2.6:.1f} {sx-2.6:.1f},{sy:.1f}" fill="none" stroke="{p_txt_mut}" stroke-width="0.85" opacity="0.55"/>')
+                        parts.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="0.85" fill="{p_txt_mut}" opacity="0.65"/>')
+                    elif sticker_kind == "star":
+                        parts.append(f'<line x1="{sx-2.4:.1f}" y1="{sy:.1f}" x2="{sx+2.4:.1f}" y2="{sy:.1f}" stroke="{p_txt_mut}" stroke-width="0.9" opacity="0.5"/>')
+                        parts.append(f'<line x1="{sx:.1f}" y1="{sy-2.4:.1f}" x2="{sx:.1f}" y2="{sy+2.4:.1f}" stroke="{p_txt_mut}" stroke-width="0.9" opacity="0.5"/>')
+                    elif sticker_kind == "heart":
+                        parts.append(f'<path d="M {sx:.1f} {sy+2.3:.1f} C {sx-3.2:.1f} {sy+0.2:.1f}, {sx-2.6:.1f} {sy-2.3:.1f}, {sx:.1f} {sy-0.6:.1f} C {sx+2.6:.1f} {sy-2.3:.1f}, {sx+3.2:.1f} {sy+0.2:.1f}, {sx:.1f} {sy+2.3:.1f} Z" fill="{fg}" opacity="0.38"/>')
+                    elif sticker_kind == "sparkle":
+                        parts.append(f'<polygon points="{sx:.1f},{sy-2.7:.1f} {sx+0.8:.1f},{sy-0.8:.1f} {sx+2.7:.1f},{sy:.1f} {sx+0.8:.1f},{sy+0.8:.1f} {sx:.1f},{sy+2.7:.1f} {sx-0.8:.1f},{sy+0.8:.1f} {sx-2.7:.1f},{sy:.1f} {sx-0.8:.1f},{sy-0.8:.1f}" fill="{fg}" opacity="0.42"/>')
 
             lbl = b["label"].upper() if (role == "char" and len(b["label"]) == 1) else b["label"]
+            if role == "space_smart":
+                m_map = {
+                    "pixel_cat": "ฅ^•ﻌ•^ฅ",
+                    "cyber_combo": "⚡SYNC",
+                    "zen_woodfish": "◉",
+                    "zonai_pulse": "◈ ZONAI",
+                }
+                if sp_custom_label:
+                    lbl = sp_custom_label
+                    if sp_custom_ticker and "\n" not in lbl:
+                        if sp_max_lines >= 2 and len(lbl) >= 12:
+                            lbl = f"{lbl}\n{sp_custom_ticker}"
+                        elif len(lbl) <= 14 and bw >= 76:
+                            lbl = f"{lbl} · {sp_custom_ticker}"
+                else:
+                    base_sp = "" if sp_hide_default else lbl
+                    m_idle = sp_custom_ticker if sp_custom_ticker else (m_map.get(mascot, "◈") if mascot != "none" else "")
+                    if not base_sp:
+                        lbl = m_idle
+                    elif m_idle and bw >= 76:
+                        lbl = f"{base_sp} · {m_idle}"
+                    else:
+                        lbl = base_sp
             if b.get("swipe"):
-                parts.append(f'<text x="{bx + bw/2:.1f}" y="{by + 9:.1f}" fill="{txt_mut}" font-size="8" text-anchor="middle">{html.escape(str(b["swipe"]))}</text>')
-            parts.append(f'<text x="{bx + bw/2:.1f}" y="{by + (bh - rim)/2 + 4.5:.1f}" fill="{fg}" font-size="{11 if len(lbl) > 1 else 13.5}" font-weight="600" text-anchor="middle">{html.escape(lbl)}</text>')
+                parts.append(f'<text x="{bx + bw/2:.1f}" y="{by + 9:.1f}" fill="{p_txt_mut}" font-size="8" text-anchor="middle">{html.escape(str(b["swipe"]))}</text>')
+            if role == "space_smart" and "\n" in lbl:
+                sp_lns = lbl.split("\n")[:3]
+                f_sz = sp_font_sp if sp_font_sp >= 7.5 else (8.0 if len(sp_lns) >= 3 else 8.8)
+                line_gap = f_sz * 1.15
+                start_y = by + (bh - rim) / 2.0 - ((len(sp_lns) - 1) * line_gap) / 2.0 + f_sz * 0.36
+                for li, ln_txt in enumerate(sp_lns):
+                    parts.append(f'<text x="{bx + bw/2:.1f}" y="{start_y + li * line_gap:.1f}" fill="{fg}"{font_attr} font-size="{f_sz:.1f}" font-weight="600" text-anchor="middle">{html.escape(ln_txt)}</text>')
+            elif lbl:
+                f_sz = (
+                    sp_font_sp
+                    if (role == "space_smart" and sp_font_sp >= 7.5)
+                    else (8.2 if (role == "space_smart" and len(lbl) > 18) else (9.4 if (role == "space_smart" and len(lbl) > 10) else (11 if len(lbl) > 1 else 13.5)))
+                )
+                parts.append(f'<text x="{bx + bw/2:.1f}" y="{by + (bh - rim)/2 + 4.2:.1f}" fill="{fg}"{font_attr} font-size="{f_sz}" font-weight="600" text-anchor="middle">{html.escape(lbl)}</text>')
 
         if particle != "none":
-            p_col = theme.get("particleColor") or acc_bg
+            p_col = (theme.get("particleColor") if pal is c else None) or p_halo
             parts.append(f'<circle cx="{ox + kw * 0.46:.1f}" cy="{grid_y + grid_h * 0.35:.1f}" r="14" fill="none" stroke="{p_col}" stroke-width="1.6" stroke-dasharray="3,2" opacity="0.85"/>')
         return "\n".join(parts)
 
@@ -1090,28 +1553,48 @@ def render_stress_matrix_svg(
     status_col = "#10B981" if err_cnt == 0 else "#FB7185"
     status_txt = f"PASS (0 Errors, {warn_cnt} Warnings)" if err_cnt == 0 else f"FAIL ({err_cnt} Errors, {warn_cnt} Warnings)"
     cand_mode = str(theme.get("candidateStyle", "chip_all"))
+    pat_badge = f"custom:{custom_bd_mode}" if custom_bd_path else pat_kind
     qr_code = qr_payload_override or encode_offline_qr_payload(theme)
     qr_svg_block = render_qr_svg_group(qr_code, 620.0, 326.0, 160.0)
+
+    panel2_pal = dark_c if (dark_c and layout is None) else c
+    panel2_grad_id = "kbGradDark" if (dark_c and layout is None) else "kbGrad"
+    panel2_title = (
+        "2. 夜间双模伴侣盘 (darkColors) + 底纹巡检"
+        if (dark_c and layout is None)
+        else f"2. 紧凑 88% 极限高度 + 自由配列 ({layout.get('name', '标准') if layout else '标准26键'})"
+    )
+    panel2_h = 206 if (dark_c and layout is None) else 172
+    d_top = panel2_pal.get("keyboardCanvas", canvas_top)
+    d_bot = panel2_pal.get("keyboardCanvasBottom", d_top)
+    pat_pri_main = pat_override or acc_bg
 
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560">',
         "<defs>",
         f'  <linearGradient id="kbGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="{canvas_top}"/><stop offset="100%" stop-color="{canvas_bot}"/></linearGradient>',
+        f'  <linearGradient id="kbGradDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="{d_top}"/><stop offset="100%" stop-color="{d_bot}"/></linearGradient>',
+        '  <clipPath id="clipP1"><rect x="24" y="76" width="372" height="206" rx="12"/></clipPath>',
+        f'  <clipPath id="clipP2"><rect x="420" y="76" width="372" height="{panel2_h}" rx="12"/></clipPath>',
+        '  <clipPath id="clipP3"><rect x="24" y="314" width="372" height="222" rx="12"/></clipPath>',
+        '  <clipPath id="clipP4"><rect x="420" y="314" width="372" height="222" rx="12"/></clipPath>',
         "</defs>",
         '<rect width="820" height="560" fill="#0B0D12"/>',
         f'<text x="24" y="30" fill="#F8FAFC" font-size="16" font-family="sans-serif" font-weight="bold">TypeFree Local Stress-Matrix Preview · {html.escape(str(theme.get("name", "")))} ({html.escape(str(theme.get("id", "")))})</text>',
-        f'<text x="24" y="48" fill="{status_col}" font-size="12" font-family="monospace">Audit: {status_txt} | Shape: {shape_kind} | Cand: {cand_mode} | Sound: {sound_pack}</text>',
-        draw_keybed(24, 76, 372, 206, boxes_std, "1. 标准 100% 视口 + 候选框/挂件/粒子态"),
-        draw_keybed(420, 76, 372, 172, boxes_custom, f"2. 紧凑 88% 极限高度 + 自由配列 ({layout.get('name', '标准') if layout else '标准26键'})", compact_squeeze=True),
-        '<text x="24" y="306" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">3. 语音脉冲面板 + 报错红条可读性巡检</text>',
+        f'<text x="24" y="48" fill="{status_col}" font-size="11" font-family="monospace">Audit: {status_txt} | Shape: {shape_kind} | Pattern: {pat_badge} | Cand: {cand_mode} | Sound: {sound_pack}</text>',
+        draw_keybed(24, 76, 372, 206, boxes_std, "1. 主色盘 100% 视口 + 四色撞色/底纹/挂件态", c, "kbGrad", "clipP1"),
+        draw_keybed(420, 76, 372, panel2_h, boxes_custom, panel2_title, panel2_pal, panel2_grad_id, "clipP2", compact_squeeze=(not (dark_c and layout is None))),
+        '<text x="24" y="306" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">3. 语音脉冲面板 + 底纹显影 &amp; 报错横幅可读性巡检</text>',
         f'<rect x="24" y="314" width="372" height="222" rx="12" fill="url(#kbGrad)" stroke="{border_col}"/>',
-        f'<rect x="36" y="326" width="348" height="28" rx="8" fill="#E11D48" fill-opacity="0.18" stroke="#FB7185" stroke-width="0.9"/>',
+        render_backdrop_pattern_svg(pat_kind, 24, 314, 372, 222, "clipP3", pat_pri_main, halo_col, pat_alpha * 1.15, custom_bd_path, custom_bd_mode, custom_bd_fill),
+        f'<rect x="36" y="326" width="348" height="28" rx="8" fill="#E11D48" fill-opacity="0.16" stroke="#E11D48" stroke-width="0.9"/>',
         f'<text x="48" y="344" fill="{txt_pri}" font-size="11">⚠ 网络波动提示横幅可读性测试 · 点击重试</text>',
         f'<circle cx="210" cy="436" r="40" fill="{halo_col}" fill-opacity="0.24"/>',
         f'<circle cx="210" cy="436" r="28" fill="{acc_bg}"/>',
         f'<text x="210" y="441" fill="{acc_fg}" font-size="12" font-weight="bold" text-anchor="middle">按住说</text>',
         '<text x="420" y="306" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">4. ✦ 子面板材质 &amp; 离线无损二维码 (扫码直装)</text>',
         f'<rect x="420" y="314" width="372" height="222" rx="12" fill="url(#kbGrad)" stroke="{border_col}"/>',
+        render_backdrop_pattern_svg(pat_kind, 420, 314, 372, 222, "clipP4", pat_pri_main, halo_col, pat_alpha, custom_bd_path, custom_bd_mode, custom_bd_fill),
         f'<rect x="432" y="326" width="176" height="96" rx="10" fill="{card_bg}" stroke="{acc_bg}" stroke-width="1.2"/>',
         f'<text x="442" y="346" fill="{acc_bg}" font-size="11" font-weight="bold">✦ 上策 · 得体推进</text>',
         f'<text x="442" y="366" fill="{txt_pri}" font-size="11.5">确认关键边界，把选择权</text>',

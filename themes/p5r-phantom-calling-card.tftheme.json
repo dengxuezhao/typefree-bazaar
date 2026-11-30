@@ -1,0 +1,90 @@
+{
+  "schema": "typefree.theme.v1",
+  "id": "p5r-phantom-calling-card",
+  "name": "怪盗预告信 · 心之怪盗团",
+  "nameEn": "Phantom Calling Card (Custom SVG)",
+  "author": "TypeFree Studio",
+  "version": "1.0.0",
+  "updatedAt": "2026-11-30",
+  "description": "AI 纯矢量绘制 100x60 怪盗预告信斜切星芒底纹与 24x24 怪盗星角标，黑红白三极撞色配段落青轴",
+  "tags": [
+    "P5R风格",
+    "自定义底纹",
+    "自定义角标",
+    "三极撞色"
+  ],
+  "shapeKind": "chamfered_mecha",
+  "cornerRadiusDp": 3.2,
+  "funcCornerRadiusDp": 3.8,
+  "bottomRimDp": 2.2,
+  "borderWidthDp": 1.15,
+  "pressDepthDp": 1.6,
+  "customStickerPath": "M 12 1 L 14.8 8.6 L 23 7.5 L 16.4 13.2 L 19.5 22 L 12 16.8 L 4.5 22 L 7.6 13.2 L 1 7.5 L 9.2 8.6 Z",
+  "customStickerFill": true,
+  "fontKind": "default",
+  "badgeAlpha": 0.92,
+  "candidateStyle": "first_only",
+  "candidateCornerDp": 4.0,
+  "candidateBorderWidthDp": 1.5,
+  "backdropPatternColor": "#E60012",
+  "backdropPatternAlpha": 0.38,
+  "customBackdropPath": "M 4 54 L 38 6 L 30 56 Z M 52 8 L 96 4 L 68 56 Z M 78 14 L 82 25 L 94 24 L 84 31 L 88 43 L 78 35 L 68 43 L 72 31 L 62 24 L 74 25 Z M 10 18 L 92 48",
+  "customBackdropMode": "cover",
+  "customBackdropFill": false,
+  "particleEffect": "star_sparks",
+  "particleColor": "#E60012",
+  "maxParticles": 34,
+  "spaceBarLabel": "TAKE YOUR HEART\n★ PHANTOM THIEVES",
+  "spaceBarTicker": "★ PHANTOM",
+  "spaceBarFontSizeSp": 9.2,
+  "spaceBarMaxLines": 2,
+  "keyAccents": {
+    "row1": {
+      "bg": "#F8FAFC",
+      "fg": "#111114"
+    },
+    "q": {
+      "bg": "#E60012",
+      "fg": "#FFFFFF"
+    },
+    "p": {
+      "bg": "#E60012",
+      "fg": "#FFFFFF"
+    },
+    "backspace": {
+      "bg": "#E60012",
+      "fg": "#FFFFFF"
+    }
+  },
+  "soundPackId": "cherry_blue",
+  "hapticScale": 1.2,
+  "colors": {
+    "isDark": true,
+    "keyboardCanvas": "#0B0B0E",
+    "keyboardCanvasBottom": "#190508",
+    "keyCapBg": "#1C1C22",
+    "keyCapPressedBg": "#2E2E38",
+    "keyCapSecondaryBg": "#111115",
+    "keyCapSecondaryText": "#FACC15",
+    "accentKeyBg": "#E60012",
+    "accentKeyText": "#FFFFFF",
+    "spaceBarBg": "#F8FAFC",
+    "spaceBarText": "#111114",
+    "keyBorder": "#3F3F46",
+    "keyTopHighlight": "#E60012",
+    "keyShadow": "#7F000A",
+    "keyPopupBg": "#E60012",
+    "keyTextPrimary": "#F8FAFC",
+    "keyTextMuted": "#A1A1AA",
+    "capsuleTrackBg": "#16161C",
+    "capsuleSelectedBg": "#E60012",
+    "pulseHaloColor": "#FACC15",
+    "cardElevatedBg": "#16161D",
+    "candidateChipBg": "#181820",
+    "candidateChipBorder": "#3F3F46",
+    "candidateHighlightBg": "#E60012",
+    "candidateHighlightBorder": "#F8FAFC",
+    "candidateText": "#F8FAFC",
+    "candidateHighlightText": "#FFFFFF"
+  }
+}

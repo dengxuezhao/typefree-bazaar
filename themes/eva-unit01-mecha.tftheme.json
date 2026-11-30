@@ -6,7 +6,7 @@
   "author": "NERV Forge",
   "version": "1.0.0",
   "updatedAt": "2026-11-27",
-  "description": "八角斜切装甲键帽 + 暗紫荧光绿高反差 + 顶栏 SYNC 连击同步率计数",
+  "description": "八角斜切装甲键帽 + 暗紫荧光绿高反差 + 空格键 SYNC 连击同步率计数",
   "tags": ["机甲切角", "同步率挂件", "高对比"],
   "shapeKind": "chamfered_mecha",
   "cornerRadiusDp": 5.5,

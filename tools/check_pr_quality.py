@@ -81,6 +81,16 @@ def theme_sensory_traits(data: Dict[str, Any]) -> List[str]:
         traits.append(f"fontKind={data.get('fontKind')}")
     if str(data.get("cornerSticker", "none")).lower() != "none":
         traits.append(f"cornerSticker={data.get('cornerSticker')}")
+    if str(data.get("customStickerPath") or "").strip():
+        traits.append("customStickerPath(svg)")
+    if str(data.get("backdropPattern", "none")).lower() != "none":
+        traits.append(f"backdropPattern={data.get('backdropPattern')}")
+    if str(data.get("customBackdropPath") or "").strip():
+        traits.append(f"customBackdropPath({data.get('customBackdropMode', 'tile')})")
+    if str(data.get("spaceBarLabel") or "").strip() or str(data.get("spaceBarTicker") or "").strip():
+        traits.append("spaceBarInscription")
+    if isinstance(data.get("keyAccents"), dict) and data["keyAccents"]:
+        traits.append(f"keyAccents({len(data['keyAccents'])})")
     if isinstance(data.get("darkColors"), dict) and data["darkColors"]:
         traits.append("dualMode(darkColors)")
     key_alpha = data.get("keyCapAlpha")

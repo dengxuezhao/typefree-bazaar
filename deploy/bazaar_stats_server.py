@@ -50,6 +50,8 @@ OFFICIAL_STARTER_IDS: Set[str] = {
     "yugioh-millennium-duel",
     "zelda-tears-zonai",
     "zelda-sheikah-slate",
+    "p5r-phantom-calling-card",
+    "kuromi-argyle-ombre",
     # 11 built-in APK theme presets (BuiltinThemeCatalog)
     "system_auto",
     "classic_light",

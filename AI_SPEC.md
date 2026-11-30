@@ -28,17 +28,31 @@ This document is the authoritative, self-contained machine specification for AI 
 | `bottomRimDp` | float | No | `0.0` .. `4.0` (default `1.25`) | 3D physical keycap bottom shadow rim thickness |
 | `borderWidthDp` | float | No | `0.0` .. `2.5` (default `0.65`) | Keycap outline stroke width |
 | `pressDepthDp` | float | No | `0.0` .. `3.0` (default `1.0`) | Keypress downward travel distance |
-| `cornerSticker` | string | No | `"none"` \| `"paw"` \| `"star"` \| `"mecha_crosshair"` \| `"leaf"` | Vector micro-badge inside keycaps |
+| `cornerSticker` | string | No | `"none"` \| `"paw"` \| `"star"` \| `"mecha_crosshair"` \| `"leaf"` \| `"relic_spiral"` \| `"heart"` \| `"sparkle"` | Built-in vector micro-badge inside keycaps |
+| `customStickerPath` | string | No | Safe SVG Path `d` (`<= 280` chars, `24×24` viewBox) | Custom AI-drawn keycap corner badge (overrides `cornerSticker`; only `M/L/H/V/C/S/Q/T/A/Z` + coords, 2..36 cmds) |
+| `customStickerFill` | boolean | No | `false` (stroke, default) \| `true` (solid fill) | Whether `customStickerPath` renders as filled silhouette or crisp line art |
 | `fontKind` | string | No | `"default"` \| `"monospace"` \| `"serif"` \| `"rounded"` | Keycap & candidate typography |
 | `badgeAlpha` | float | No | `0.35` .. `1.0` (default `0.85`) | Opacity of swipe-up / sub-legend badges |
 | `candidateStyle` | string | No | `"chip_all"` \| `"first_only"` \| `"borderless"` \| `"underline"` | Candidate bar framing mode |
 | `candidateCornerDp` | float | No | `0.0` .. `20.0` (default `8.0`) | Candidate frame corner radius |
 | `candidateBorderWidthDp` | float | No | `0.0` .. `3.0` (default `1.0`) | Candidate frame border width (`0` = borderless fill) |
 | `keyCapAlpha` | float | No | `0.0` .. `1.0` (default `1.0`) | Keycap surface opacity (`< 1.0` for glass/floating styles) |
+| `backdropPattern` | string | No | `"none"` \| `"zonai_rings"` \| `"mecha_hex"` \| `"dot_matrix"` \| `"ink_waves"` \| `"star_constellation"` \| `"comic_slash"` \| `"argyle_plaid"` \| `"topo_contour"` | Built-in procedural vector canvas engraving |
+| `backdropPatternColor` | hex | No | `#RRGGBB` | Primary engraving tint (defaults to `accentKeyBg`) |
+| `backdropPatternAlpha` | float | No | `0.03` .. `0.60` (default `0.22`) | Engraving stroke/fill opacity |
+| `customBackdropPath` | string | No | Safe SVG Path `d` (`<= 640` chars) | Custom AI-drawn vector backdrop engraving (overrides `backdropPattern`; only `M/L/H/V/C/S/Q/T/A/Z` + coords, 2..72 cmds) |
+| `customBackdropMode` | string | No | `"tile"` (`32×32` seamless tile, default) \| `"cover"` (`100×60` full-canvas emblem) | Coordinate space & layout mode for `customBackdropPath` |
+| `customBackdropFill` | boolean | No | `false` (stroke, default) \| `true` (solid fill) | Whether `customBackdropPath` uses fill or stroke |
 | `particleEffect` | string | No | `"none"` \| `"ripple_ring"` \| `"star_sparks"` \| `"pixel_blocks"` \| `"sakura_petals"` \| `"ink_drop"` | Touch particle burst |
 | `particleColor` | hex | No | `#RRGGBB` or `#AARRGGBB` | Particle tint (defaults to `accentKeyBg`) |
 | `maxParticles` | int | No | `0` .. `64` (default `28`) | Particle pool cap |
-| `overhangMascot` | string | No | `"none"` \| `"pixel_cat"` \| `"cyber_combo"` \| `"zen_woodfish"` | Interactive top-right mini widget |
+| `overhangMascot` | string | No | `"none"` \| `"pixel_cat"` \| `"cyber_combo"` \| `"zen_woodfish"` \| `"zonai_pulse"` | Interactive spacebar mascot / ticker |
+| `hideSpaceBarText` | boolean | No | `false` (default) \| `true` | Hides the default scheme/language label (`"中文"` / `"English"`), leaving a minimalist blank spacebar (or showing only `overhangMascot` / `spaceBarLabel`) |
+| `spaceBarLabel` | string | No | `<= 56` plain chars (supports `\n` up to 3 lines) | Custom spacebar legend inscription that **replaces** the default scheme label (e.g. `"TAKE YOUR HEART\n★ PHANTOM THIEVES"`, `"KUROMI ♡"`) |
+| `spaceBarTicker` | string | No | `<= 14` plain chars | Custom mini ticker badge during active typing (e.g. `"★ PHANTOM"`, `"◈ NERV"`) |
+| `spaceBarFontSizeSp` | float | No | `0.0` (auto, default) or `7.5` .. `16.0` | Explicit spacebar text font size in `sp` |
+| `spaceBarMaxLines` | int | No | `1` .. `3` (default `1`, auto-expands on `\n`) | Maximum lines on spacebar (enables multi-line wrap without `...` truncation) |
+| `keyAccents` | object | No | Up to `12` entries `{ "<target>": { "bg": "#RRGGBB", "fg": "#RRGGBB" } }` | Per-key novelty keycaps (`"q"`, `"w"`, `"a"`, `"s"`, `"d"`, `"esc"`, `"shift"`, `"backspace"`, `"123"`) or per-row gradient overrides (`"row0"`..`"row3"`). Must keep `contrast(fg, bg) >= 3.2:1`. |
 | `soundPackId` | string | No | `"system"` \| `"hifi_thocky"` \| `"cherry_blue"` \| `"topre_silent"` \| `"retro_typewriter"` \| `"water_drop"` | Synthesized mechanical switch audio |
 | `hapticScale` | float | No | `0.5` .. `1.5` (default `1.0`) | Haptic crispness multiplier |
 | `colors` | object | Yes | Palette object (see §1.2) | Primary color tokens |
@@ -61,7 +75,7 @@ All colors use `#RRGGBB` (recommended) or `#AARRGGBB`. Every **required** color 
 - `keyTextMuted`: Secondary swipe-up / Shuangpin hint & inactive icon color.
 
 **Optional palette keys (recommended for polished themes):**
-- `keyboardCanvasBottom` (bottom gradient stop), `keyCapPressedBg`, `spaceBarBg`, `spaceBarText`, `keyTopHighlight` (1px top bevel on dark themes), `keyPopupBg`, `capsuleTrackBg`, `capsuleSelectedBg`, `pulseHaloColor`, `cardElevatedBg`.
+- `keyCapSecondaryText` (independent glyph color on `keyCapSecondaryBg` modifier keys — enables high-contrast 4-color keycap blocking such as ivory alpha keys with dark emerald modifier keys!), `keyboardCanvasBottom` (bottom gradient stop), `keyCapPressedBg`, `spaceBarBg`, `spaceBarText`, `keyTopHighlight` (1px top bevel on dark themes), `keyPopupBg`, `capsuleTrackBg`, `capsuleSelectedBg`, `pulseHaloColor`, `cardElevatedBg`.
 - Candidate overrides: `candidateChipBg`, `candidateChipBorder`, `candidateHighlightBg` (1st candidate background), `candidateHighlightBorder` (1st candidate border or underline bar), `candidateText`, `candidateHighlightText`.
 
 **Hard WCAG Relative Luminance Contrast Gates (enforced by `tf-theme lint` & client auditor):**
