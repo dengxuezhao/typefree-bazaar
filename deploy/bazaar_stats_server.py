@@ -38,7 +38,7 @@ SAFE_ANON_TOKEN_RE = re.compile(r"^[a-zA-Z0-9._:-]{8,128}$")
 LOOPBACK_HOSTS: Set[str] = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
 
 OFFICIAL_STARTER_IDS: Set[str] = {
-    # 10 official launch themes
+    # 10 official Bazaar launch themes (+ v3.9.4 legacy zelda id)
     "dunhuang-ochre-paper",
     "eva-unit01-mecha",
     "gameboy-8bit-dmg",
@@ -49,12 +49,32 @@ OFFICIAL_STARTER_IDS: Set[str] = {
     "xuan-paper-song-ink",
     "yugioh-millennium-duel",
     "zelda-tears-zonai",
-    # 5 official launch 2D/ergo layouts
+    "zelda-sheikah-slate",
+    # 11 built-in APK theme presets (BuiltinThemeCatalog)
+    "system_auto",
+    "classic_light",
+    "obsidian_dark",
+    "material_you",
+    "gmk-9009-retro",
+    "mecha-cyber-edgerunner",
+    "sakura-cat-paw",
+    "brass-steampunk-typewriter",
+    "oled-void-keyless",
+    "kyoto-matcha-ink",
+    "rime-ink-underline",
+    # 5 official Bazaar launch 2D/ergo layouts + 6 built-in APK layout presets
     "dvorak-2d-thumb",
     "ergo-dual-space-center-bs",
     "left-thumb-onehand-2d",
     "onehand-right-compact",
     "programmer-5row-dev",
+    "default",
+    "standard-26-template",
+    "lang-left-standard",
+    "ergo-split-ortho",
+    "iso-tall-enter-2d",
+    "hacker-5row-vim",
+    "colemak-dh-matrix",
 }
 
 
