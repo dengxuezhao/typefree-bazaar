@@ -226,3 +226,18 @@ A layout defines key geometry in **one** of two modes:
   ]
 }
 ```
+
+---
+
+## 3. Phone Delivery, Lossless Offline QR (`TF2:` / `TFL2:`) & Unified Import
+
+When delivering a completed `.tftheme.json` or `.tflayout.json` to a human user, provide clean, accurate loading instructions:
+
+1. **Zero-Server Lossless QR Scan (Desktop -> Phone)**:
+   - If you have shell access to `./tools/tf-theme`, run `./tools/tf-theme render <file> --out previews/<id>.svg` (which embeds a scannable `TF2:`/`TFL2:` QR code directly in Panel 4) or `./tools/tf-theme qr <file> --out previews/<id>-qr.svg`.
+   - The `TF2:` (theme) and `TFL2:` (layout) offline payloads preserve **100% of visual, audio, coordinate, `#AARRGGBB` alpha, `darkColors`, and metadata (`id`, `name`, `author`, `tags`, `description`) fields** with zero server relay.
+   - Instruct the user: *"Open **TypeFree → 键盘 → 外观集市 → 📷 扫码/导入** and choose Camera Scan or Pick Photo QR to auto-fill the live sandbox."*
+2. **Phone Clipboard 1-Tap Auto-Detect (Mobile AI Chat -> Keyboard Top Bar)**:
+   - When the user copies your JSON block (even inside ```` ```json ```` fences) or `TF2:`/`TFL2:` string on their phone and pops up the TypeFree keyboard in any app, the keyboard top bar automatically shows **`🎨 发现皮肤「Name」· [一键试戴]`** (or **`⌨️ 发现配列「Name」· [一键启用]`**) for 1-tap activation without opening Settings.
+3. **Unified Clipboard Paste & Deep-Link (`📷 扫码/导入`)**:
+   - In **TypeFree → 键盘 → 外观集市 → `📷 扫码/导入`**, tapping **Paste Clipboard Code / JSON** (or expanding manual input) accepts **BOTH `.tftheme.json` themes and `.tflayout.json` layouts**, as well as `TF2:`/`TFL2:` strings and `typefree://theme-preview?t=...` / `typefree://theme-preview?l=...` URIs.

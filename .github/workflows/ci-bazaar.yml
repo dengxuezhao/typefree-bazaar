@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   lint-and-index:
@@ -32,6 +33,77 @@ jobs:
       - name: Lint all themes and layouts
         run: |
           python3 tools/tf_theme.py lint themes/*.json layouts/*.json
+
+      - name: Run PR quality & anti-clone gate
+        if: github.event_name == 'pull_request'
+        id: quality_gate
+        continue-on-error: true
+        run: |
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'themes/*.json' 'layouts/*.json' || true)
+          if [ -n "$CHANGED" ]; then
+            python3 tools/check_pr_quality.py --repo-root . --targets $CHANGED --markdown-out /tmp/pr_audit.md
+          else
+            python3 tools/check_pr_quality.py --repo-root . --all --markdown-out /tmp/pr_audit.md
+          fi
+
+      - name: Render 6-panel SVG previews for changed PR items
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p /tmp/pr-previews
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'themes/*.json' 'layouts/*.json' || true)
+          for f in $CHANGED; do
+            if [ -f "$f" ]; then
+              base=$(basename "$f" .json)
+              python3 tools/tf_theme.py render "$f" --out "/tmp/pr-previews/${base}.svg" || true
+            fi
+          done
+
+      - name: Upload PR preview SVGs
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-preview-svgs
+          path: /tmp/pr-previews/*.svg
+          if-no-files-found: ignore
+
+      - name: Comment PR quality report
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const reportPath = '/tmp/pr_audit.md';
+            if (!fs.existsSync(reportPath)) return;
+            const body = fs.readFileSync(reportPath, 'utf8');
+            const marker = '<!-- typefree-bazaar-audit -->';
+            const fullBody = `${marker}\n${body}`;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body: fullBody,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: fullBody,
+              });
+            }
+
+      - name: Enforce PR quality gate result
+        if: github.event_name == 'pull_request' && steps.quality_gate.outcome == 'failure'
+        run: |
+          echo "PR quality & anti-clone gate failed. See PR comment for details."
+          exit 1
 
       - name: Dry-run Bazaar index on Pull Request
         if: github.event_name == 'pull_request'
