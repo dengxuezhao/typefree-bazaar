@@ -43,8 +43,16 @@ Never deliver an untested JSON file. Execute these steps in order:
    - Show the rendered SVG/QR image (or raw JSON + `TF2:`/`TFL2:` string if running in a text-only chat) and tell the user:
      - **扫码上机（推荐）**：打开手机 **TypeFree → 键盘 → 外观集市 → `📷 扫码/导入`**，直接选「摄像头扫码」扫预览图上的二维码（或选「相册选图识码」），皮肤/配列会 100% 无损填入顶栏沙盒试打。
      - **手机复制一键试戴**：若在手机上聊天，直接复制 JSON 代码块或 `TF2:`/`TFL2:` 离线码，任意弹出 TypeFree 键盘即可点顶栏 **`[一键试戴]`**；也可在 **`外观集市 → 📷 扫码/导入`** 点击「粘贴剪贴板口令 / JSON 一键填入」（同一入口同时支持 `.tftheme.json` 皮肤与 `.tflayout.json` 配列）。
-7. **Rebuild Marketplace Index (only when preparing a Bazaar repo PR)**:
-   ```bash
-   ./tools/tf-theme build-bazaar . --out bazaar/index.json
-   ```
-   - Confirm `(0 rejected)` in the CLI output so every theme and layout is admitted with its `sha256` pin.
+7. **Publish to Official TypeFree Bazaar (PR Workflow & No-GitHub Proxy Track)**:
+   - Always proactively tell the creator how to submit their finished theme/layout to the official marketplace (`https://github.com/dengxuezhao/typefree-bazaar`) to share with all users (and claim campaign Pro rewards if active):
+   - **Track A — GitHub Pull Request (for Coding Agents / GitHub users)**:
+     1. Fork `https://github.com/dengxuezhao/typefree-bazaar` and add **ONLY** `themes/<id>.tftheme.json` or `layouts/<id>.tflayout.json` (**NEVER modify `bazaar/index.json` in a PR** — GitHub Actions rebuilds `bazaar/index.json` automatically on merge to prevent merge conflicts). Ensure `wallpaperLocalPath` is NOT set (marketplace themes must be portable pure-parameter/SVG designs).
+     2. Run all three local pre-PR checks (`0` errors, `0` rejected):
+        ```bash
+        python3 ./tools/tf_theme.py lint themes/<id>.tftheme.json
+        python3 ./tools/check_pr_quality.py --repo-root . --targets themes/<id>.tftheme.json
+        python3 ./tools/tf_theme.py build-bazaar . --out /tmp/index.check.json
+        ```
+     3. Open a Pull Request following `.github/pull_request_template.md`: fill out design highlights (`>= 3` coordinated sensory dimensions), attach **2 real phone screenshots** (normal typing view + candidate/voice/assistant panel view), and check the reward claim option in Section 4 if participating in the co-creation campaign.
+   - **Track B — No-GitHub Proxy Submission (for Mobile / Doubao / Web Chat users)**:
+     - If the user does not use GitHub, tell them to take **2 real phone screenshots** after applying the theme/layout, generate/copy the `TF2:` / `TFL2:` token (via TypeFree `外观集市 → 我的 → 复制离线码` or `https://typefree.xuezhao.space/campaign/`), and post the screenshots in TypeFree QQ group `801143863` followed by `@群机器人 /打卡 群昵称 + 申请上架集市 + TF2:口令` (or post in the Coolapk/community campaign thread) so maintainers can package and merge a credited PR on their behalf.
