@@ -1,0 +1,19 @@
+{
+  "schema": "typefree.schema.v1",
+  "id": "quick5",
+  "name": "速成五代（简易仓颉）",
+  "nameEn": "Quick 5 (Simplified Cangjie)",
+  "nameHant": "速成五代（簡易倉頡）",
+  "license": "LGPL-3.0",
+  "archetypeLabel": "首尾双码连打 (SENTENCE_PINYIN)",
+  "archetypeLabelEn": "2-Code Continuous",
+  "archetypeLabelHant": "首尾雙碼連打",
+  "description": "取仓颉首尾两码的经典速成五代方案（含速成增补字表），支持词句连打与简繁切换。",
+  "descriptionEn": "Classic Quick 5 input taking the first and last Cangjie radicals, supporting phrase input and Traditional/Simplified toggle.",
+  "descriptionHant": "取倉頡首尾兩碼的經典速成五代方案（含速成增補字表），支援詞句連打與簡繁切換。",
+  "zipFile": "quick5.zip",
+  "updatedAt": "2026-11-30",
+  "sizeBytes": 201579,
+  "sha256": "4c2e32848a2e4a64141a8f3226a23df72a350be608c7102bcca6c1df1e1d0392",
+  "url": "https://github.com/dengxuezhao/typefree-bazaar/releases/download/schemas-v1/quick5.zip"
+}

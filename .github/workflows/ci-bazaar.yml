@@ -5,12 +5,14 @@ on:
     paths:
       - "themes/**"
       - "layouts/**"
+      - "schemas/**"
       - "tools/**"
   push:
     branches: [main]
     paths:
       - "themes/**"
       - "layouts/**"
+      - "schemas/**"
       - "tools/**"
 
 permissions:

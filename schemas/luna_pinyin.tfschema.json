@@ -1,0 +1,19 @@
+{
+  "schema": "typefree.schema.v1",
+  "id": "luna_pinyin",
+  "name": "朙月拼音",
+  "nameEn": "Luna Pinyin (Traditional/Simplified)",
+  "nameHant": "朙月拼音",
+  "license": "LGPL-3.0",
+  "archetypeLabel": "正体/简体全拼 (SENTENCE_PINYIN)",
+  "archetypeLabelEn": "Trad/Simp Full Pinyin",
+  "archetypeLabelHant": "正體/簡體全拼",
+  "description": "Rime 官方经典全拼方案（融合 CC-CEDICT 与萌典 7 万词条），原生传统汉字词频并支持一键切换简化字。",
+  "descriptionEn": "Official Rime classic Pinyin schema (70k entries from CC-CEDICT & Moedict) tailored for Traditional & Simplified Chinese.",
+  "descriptionHant": "Rime 官方經典全拼方案（融合 CC-CEDICT 與萌典 7 萬詞條），原生傳統漢字詞頻並支援一鍵切換簡化字。",
+  "zipFile": "luna_pinyin.zip",
+  "updatedAt": "2026-11-30",
+  "sizeBytes": 2054677,
+  "sha256": "6e9e47e05ebba66fc359ad33923b728c73903258e1681a21b5e5ac734f2fa554",
+  "url": "https://github.com/dengxuezhao/typefree-bazaar/releases/download/schemas-v1/luna_pinyin.zip"
+}

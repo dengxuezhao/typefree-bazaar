@@ -1,0 +1,19 @@
+{
+  "schema": "typefree.schema.v1",
+  "id": "cangjie5",
+  "name": "仓颉五代",
+  "nameEn": "Cangjie 5",
+  "nameHant": "倉頡五代",
+  "license": "LGPL-3.0",
+  "archetypeLabel": "纯形定长 (FIXED_SHAPECODE)",
+  "archetypeLabelEn": "Fixed Shape Code",
+  "archetypeLabelHant": "純形定長 (FIXED_SHAPECODE)",
+  "description": "Rime 官方五代仓颉世纪版（7.6 万字词），26 键盲打，候选实时提示仓颉字根，最大 5 码。",
+  "descriptionEn": "Official Rime 5th-gen Cangjie shape-code table (76k entries) with live radical hints and 5-key max code length.",
+  "descriptionHant": "Rime 官方五代倉頡世紀版（7.6 萬字詞），26 鍵盲打，候選即時提示倉頡字根，最大 5 碼。",
+  "zipFile": "cangjie5.zip",
+  "updatedAt": "2026-11-30",
+  "sizeBytes": 396432,
+  "sha256": "a143446b76e712915e8152b237b9a44852fe29479a2b057ad5761593e50f47cf",
+  "url": "https://github.com/dengxuezhao/typefree-bazaar/releases/download/schemas-v1/cangjie5.zip"
+}

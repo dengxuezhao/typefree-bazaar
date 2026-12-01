@@ -1,0 +1,19 @@
+{
+  "schema": "typefree.schema.v1",
+  "id": "pinyin_simp",
+  "name": "袖珍简化字拼音",
+  "nameEn": "Pocket Simplified Pinyin",
+  "nameHant": "袖珍簡化字拼音",
+  "license": "Apache-2.0",
+  "archetypeLabel": "轻量整句拼音 (SENTENCE_PINYIN)",
+  "archetypeLabelEn": "Lightweight Pinyin",
+  "archetypeLabelHant": "輕量整句拼音",
+  "description": "源自 Android 开源项目的精简现代汉语拼音词库（4.6 万精选字词），体积小、部署快、低内存占用。",
+  "descriptionEn": "Compact Simplified Chinese Pinyin dictionary from AOSP (46k curated entries) with fast deployment and minimal memory footprint.",
+  "descriptionHant": "源自 Android 開源專案的精簡現代漢語拼音詞庫（4.6 萬精選字詞），體積小、部署快、低記憶體佔用。",
+  "zipFile": "pinyin_simp.zip",
+  "updatedAt": "2026-11-30",
+  "sizeBytes": 544841,
+  "sha256": "351677ccabef0be5e82b596a7ae3fdc46ae5d71387a649daaecde33ab3dac84b",
+  "url": "https://github.com/dengxuezhao/typefree-bazaar/releases/download/schemas-v1/pinyin_simp.zip"
+}

@@ -1997,6 +1997,7 @@ def cmd_build_bazaar(args: argparse.Namespace) -> int:
     src_dir = Path(args.dir)
     themes_out: List[Dict[str, Any]] = []
     layouts_out: List[Dict[str, Any]] = []
+    schemas_out: List[Dict[str, Any]] = []
     rejected: List[str] = []
     ignored_dirs = {"bazaar", "chaos-invalid", "tests", "deploy", ".github", "node_modules"}
 
@@ -2012,9 +2013,36 @@ def cmd_build_bazaar(args: argparse.Namespace) -> int:
             continue
         if not isinstance(data, dict):
             continue
+        rel = fp.relative_to(src_dir).as_posix()
+        if data.get("schema") == "typefree.schema.v1" or fp.name.endswith(".tfschema.json"):
+            sid = str(data.get("id") or "").strip()
+            sname = str(data.get("name") or "").strip()
+            zip_name = str(data.get("zipFile") or f"{sid}.zip").strip()
+            zip_path = fp.parent / zip_name
+            pinned_url = str(data.get("url") or "").strip()
+            pinned_sha = str(data.get("sha256") or "").strip().lower()
+            pinned_size = int(data.get("sizeBytes") or 0)
+            if not sid or not sname:
+                rejected.append(f"{rel}: missing id or name")
+                continue
+            entry = dict(data)
+            if zip_path.is_file():
+                zip_bytes = zip_path.read_bytes()
+                if not pinned_url:
+                    entry["path"] = zip_path.relative_to(src_dir).as_posix()
+                entry["sizeBytes"] = len(zip_bytes)
+                entry["sha256"] = hashlib.sha256(zip_bytes).hexdigest()
+            elif pinned_url.startswith("https://") and len(pinned_sha) == 64 and pinned_size > 0:
+                entry["url"] = pinned_url
+                entry["sizeBytes"] = pinned_size
+                entry["sha256"] = pinned_sha
+            else:
+                rejected.append(f"{rel}: missing local {zip_name} or pinned (url, sha256, sizeBytes)")
+                continue
+            schemas_out.append(entry)
+            continue
         is_layout = _is_layout_dict(data)
         sha = hashlib.sha256(raw_bytes).hexdigest()
-        rel = fp.relative_to(src_dir).as_posix()
         if is_layout:
             _, issues = compile_layout_boxes(data)
             errs = [i for i in issues if i["severity"] == "ERROR"]
@@ -2037,18 +2065,25 @@ def cmd_build_bazaar(args: argparse.Namespace) -> int:
             themes_out.append(entry)
 
     themes_out.sort(key=lambda t: (0 if t.get("id") == "zelda-sheikah-slate" else 1, str(t.get("id", ""))))
+    schema_order = {"cangjie5": 0, "quick5": 1, "pinyin_simp": 2, "luna_pinyin": 3, "terra_pinyin": 4}
+    schemas_out.sort(key=lambda s: (schema_order.get(str(s.get("id", "")), 99), str(s.get("id", ""))))
 
     index_obj = {
         "schema": "typefree.bazaar.index.v1",
         "themeCount": len(themes_out),
         "layoutCount": len(layouts_out),
+        "schemaCount": len(schemas_out),
         "themes": themes_out,
         "layouts": layouts_out,
+        "schemas": schemas_out,
     }
     out_file = Path(args.out)
     out_file.parent.mkdir(parents=True, exist_ok=True)
     out_file.write_text(json.dumps(index_obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"✓ Built Bazaar index at {out_file}: {len(themes_out)} themes, {len(layouts_out)} layouts ({len(rejected)} rejected)")
+    print(
+        f"✓ Built Bazaar index at {out_file}: {len(themes_out)} themes, "
+        f"{len(layouts_out)} layouts, {len(schemas_out)} schemas ({len(rejected)} rejected)"
+    )
     for r in rejected:
         print(f"  [rejected] {r}")
     return 0
