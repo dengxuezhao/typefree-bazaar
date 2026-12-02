@@ -18,9 +18,11 @@ import json
 import math
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
+import zipfile
 import zlib
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -51,6 +53,14 @@ VALID_BACKDROP_PATTERNS = {
     "topo_contour",
 }
 VALID_SOUNDS = {"system", "hifi_thocky", "cherry_blue", "topre_silent", "retro_typewriter", "water_drop"}
+VALID_SHADOW_STYLES = {"hard_rim", "soft_elevation"}
+VALID_ASPECT_MODES = {"meet", "slice", "stretch"}
+VALID_SHADER_EFFECTS = {"none", "frosted_refraction", "gyro_holo_foil"}
+TFPACK_ALLOWED_EXTS = {".json", ".webp", ".png", ".ogg", ".wav"}
+TFPACK_MAX_ARCHIVE_BYTES = 1_572_864
+TFPACK_MAX_UNCOMPRESSED_BYTES = 4_194_304
+TFPACK_MAX_ENTRIES = 24
+TFPACK_MAX_AUDIO_BYTES = 49_152
 VALID_ROLES = {
     "char",
     "shift_or_clear",
@@ -160,6 +170,9 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         ("overhangMascot", VALID_MASCOTS, "none"),
         ("backdropPattern", VALID_BACKDROP_PATTERNS, "none"),
         ("soundPackId", VALID_SOUNDS, "system"),
+        ("shadowStyle", VALID_SHADOW_STYLES, "hard_rim"),
+        ("aspectMode", VALID_ASPECT_MODES, "meet"),
+        ("shaderEffect", VALID_SHADER_EFFECTS, "none"),
     ]:
         v = str(data.get(enum_key, default_val)).lower()
         if v not in allowed:
@@ -225,6 +238,55 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         if not (1 <= sp_ml <= 3):
             issues.append({"field": "spaceBarMaxLines", "severity": "ERROR", "message": f"spaceBarMaxLines={sp_ml} 超出安全区间 [1, 3]"})
 
+    if "soundPitch" in data and data["soundPitch"] is not None:
+        s_pitch = float(data.get("soundPitch", 1.0))
+        if not (0.75 <= s_pitch <= 1.35):
+            issues.append({"field": "soundPitch", "severity": "ERROR", "message": f"soundPitch={s_pitch} 超出安全区间 [0.75, 1.35]"})
+    if "soundBrightness" in data and data["soundBrightness"] is not None:
+        s_bright = float(data.get("soundBrightness", 1.0))
+        if not (0.60 <= s_bright <= 1.40):
+            issues.append({"field": "soundBrightness", "severity": "ERROR", "message": f"soundBrightness={s_bright} 超出安全区间 [0.60, 1.40]"})
+    if "stickerColor" in data and data["stickerColor"] is not None:
+        if parse_hex_rgb(data["stickerColor"]) is None:
+            issues.append({"field": "stickerColor", "severity": "ERROR", "message": f"stickerColor 十六进制颜色格式非法: {data['stickerColor']}"})
+
+    def _audit_svg_layers(field_name: str, raw_layers: Any, max_cnt: int, max_len: int, max_cmds: int) -> None:
+        if raw_layers is None:
+            return
+        if not isinstance(raw_layers, list):
+            issues.append({"field": field_name, "severity": "ERROR", "message": f"{field_name} 必须是图层数组"})
+            return
+        if len(raw_layers) > max_cnt:
+            issues.append({"field": field_name, "severity": "WARNING", "message": f"{field_name} 图层数 ({len(raw_layers)}) 超出上限 {max_cnt}"})
+        for idx_l, item in enumerate(raw_layers[:max_cnt]):
+            if not isinstance(item, dict):
+                issues.append({"field": f"{field_name}[{idx_l}]", "severity": "ERROR", "message": "SVG 图层必须是对象"})
+                continue
+            _, p_err = sanitize_svg_path(item.get("path"), max_len, max_cmds)
+            if p_err:
+                issues.append({"field": f"{field_name}[{idx_l}].path", "severity": "ERROR", "message": p_err})
+            if item.get("color") is not None and item.get("color") != "" and parse_hex_rgb(item.get("color")) is None:
+                issues.append({"field": f"{field_name}[{idx_l}].color", "severity": "ERROR", "message": f"图层颜色格式非法: {item.get('color')}"})
+
+    _audit_svg_layers("backdropLayers", data.get("backdropLayers"), 4, 640, 72)
+    _audit_svg_layers("spaceBarLayers", data.get("spaceBarLayers"), 5, 480, 56)
+    _audit_svg_layers("enterKeyLayers", data.get("enterKeyLayers"), 4, 480, 56)
+    _audit_svg_layers("topOverhangLayers", data.get("topOverhangLayers"), 4, 480, 56)
+
+    pack_assets = data.get("packAssets")
+    if pack_assets is not None:
+        if not isinstance(pack_assets, dict):
+            issues.append({"field": "packAssets", "severity": "ERROR", "message": "packAssets 必须是对象"})
+        else:
+            for pk_field in (
+                "backdropImage", "spaceBarImage", "spaceBarPressedImage", "enterKeyImage",
+                "overhangIdleImage", "overhangLeftImage", "overhangRightImage",
+                "audioTap1", "audioTap2", "audioSpace", "audioEnter",
+            ):
+                pv = str(pack_assets.get(pk_field) or "").strip()
+                if pv and (".." in pv or pv.startswith("/") or ":" in pv or "\\" in pv):
+                    issues.append({"field": f"packAssets.{pk_field}", "severity": "ERROR", "message": f"资源相对路径包含非法越界字符: {pv}"})
+
     raw_accents = data.get("keyAccents")
     if raw_accents is not None:
         if not isinstance(raw_accents, dict):
@@ -251,6 +313,11 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                                 "contrast": round(ca, 2),
                                 "message": f"跳色键 '{ak}' 文字与底色对比度不足 ({ca:.2f}:1 < 3.20:1)",
                             })
+                if isinstance(av, dict):
+                    for opt_ak in ("bgBottom", "border", "shadow", "subFg"):
+                        if av.get(opt_ak) is not None and parse_hex_rgb(av.get(opt_ak)) is None:
+                            issues.append({"field": f"keyAccents.{ak}.{opt_ak}", "severity": "ERROR", "message": f"颜色格式非法: {av.get(opt_ak)}"})
+                    _audit_svg_layers(f"keyAccents.{ak}.iconLayers", av.get("iconLayers"), 3, 320, 40)
 
     def check_palette(prefix: str, pal: Any) -> None:
         if not isinstance(pal, dict):
@@ -285,6 +352,10 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
             "candidateHighlightBorder",
             "candidateText",
             "candidateHighlightText",
+            "keyCapBgBottom",
+            "keyCapSecondaryBgBottom",
+            "spaceBarBgBottom",
+            "accentKeyBgBottom",
         ]
         parsed: Dict[str, Tuple[int, int, int, int]] = {}
         for ck in required_colors:
@@ -517,6 +588,9 @@ QR_BACKDROP_ORDER = [
     "star_constellation", "comic_slash", "argyle_plaid", "topo_contour",
 ]
 QR_SOUND_ORDER = ["system", "hifi_thocky", "cherry_blue", "topre_silent", "retro_typewriter", "water_drop"]
+QR_SHADOW_STYLE_ORDER = ["hard_rim", "soft_elevation"]
+QR_ASPECT_MODE_ORDER = ["meet", "slice", "stretch"]
+QR_SHADER_EFFECT_ORDER = ["none", "frosted_refraction", "gyro_holo_foil"]
 QR_ROLE_ORDER = [
     "char", "shift_or_clear", "backspace", "space_smart", "enter_smart",
     "comma_smart", "period_smart", "layer_symbol_emoji", "language_toggle",
@@ -613,6 +687,187 @@ def encode_offline_qr_payload(data: Dict[str, Any]) -> str:
     return encoded
 
 
+def _pack_bottom_gradients(buf: bytearray, c: Dict[str, Any]) -> None:
+    slots = [
+        _parse_argb32(c.get("keyCapBgBottom")),
+        _parse_argb32(c.get("keyCapSecondaryBgBottom")),
+        _parse_argb32(c.get("spaceBarBgBottom")),
+        _parse_argb32(c.get("accentKeyBgBottom")),
+    ]
+    mask = 0
+    for i, u in enumerate(slots):
+        if u != 0:
+            mask |= (1 << i)
+    buf.append(mask)
+    for i, u in enumerate(slots):
+        if (mask & (1 << i)) != 0:
+            buf.extend(struct.pack(">I", u & 0xFFFFFFFF))
+
+
+def _sanitize_svg_layer_list(raw_list: Any, max_cnt: int, max_len: int, max_cmds: int) -> List[Dict[str, Any]]:
+    if not isinstance(raw_list, list):
+        return []
+    out: List[Dict[str, Any]] = []
+    for item in raw_list[:max_cnt]:
+        if not isinstance(item, dict):
+            continue
+        p, err = sanitize_svg_path(item.get("path"), max_len, max_cmds)
+        if err or not p:
+            continue
+        col = _parse_argb32(item.get("color"))
+        fill = bool(item.get("fill", True))
+        sw = max(0.2, min(12.0, float(item.get("strokeWidth", 1.4))))
+        alpha = max(0.05, min(1.0, float(item.get("alpha", 1.0))))
+        out.append({"path": p, "color": col, "fill": fill, "strokeWidth": sw, "alpha": alpha})
+    return out
+
+
+def _pack_svg_layers(buf: bytearray, layers: List[Dict[str, Any]]) -> None:
+    buf.append(len(layers))
+    for l in layers:
+        _pack_u16_utf8(buf, l["path"], 640)
+        buf.extend(struct.pack(">I", l["color"] & 0xFFFFFFFF))
+        sw_quant = max(2, min(120, int(round(l["strokeWidth"] * 10.0))))
+        buf.append((0x80 if l["fill"] else 0) | (sw_quant & 0x7F))
+        buf.append(max(10, min(200, int(round(l["alpha"] * 200.0)))))
+
+
+def _has_bottom_gradient(c: Optional[Dict[str, Any]]) -> bool:
+    if not isinstance(c, dict):
+        return False
+    return any(_parse_argb32(c.get(k)) != 0 for k in ("keyCapBgBottom", "keyCapSecondaryBgBottom", "spaceBarBgBottom", "accentKeyBgBottom"))
+
+
+def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dict[str, Any]]) -> bytes:
+    colors_c = t.get("colors") if isinstance(t.get("colors"), dict) else {}
+    dark_c = t.get("darkColors") if isinstance(t.get("darkColors"), dict) else None
+    has_colors_bottom = _has_bottom_gradient(colors_c)
+    has_dark_bottom = _has_bottom_gradient(dark_c)
+
+    shadow_style = str(t.get("shadowStyle", "hard_rim")).strip().lower()
+    aspect_mode = str(t.get("aspectMode", "meet")).strip().lower()
+    shader_effect = str(t.get("shaderEffect", "none")).strip().lower()
+    s_pitch = float(t.get("soundPitch", 1.0) if t.get("soundPitch") is not None else 1.0)
+    s_bright = float(t.get("soundBrightness", 1.0) if t.get("soundBrightness") is not None else 1.0)
+    has_style_audio = (
+        (shadow_style in QR_SHADOW_STYLE_ORDER and shadow_style != "hard_rim")
+        or (aspect_mode in QR_ASPECT_MODE_ORDER and aspect_mode != "meet")
+        or (shader_effect in QR_SHADER_EFFECT_ORDER and shader_effect != "none")
+        or abs(s_pitch - 1.0) > 0.005
+        or abs(s_bright - 1.0) > 0.005
+    )
+
+    sticker_col = _parse_argb32(t.get("stickerColor"))
+    clean_targets = [str(x).strip().lower()[:16] for x in (t.get("stickerTargets") or []) if str(x).strip()][:16]
+    has_sticker_v2 = sticker_col != 0 or len(clean_targets) > 0
+
+    bd_layers = _sanitize_svg_layer_list(t.get("backdropLayers"), 4, 640, 72)
+    sp_layers = _sanitize_svg_layer_list(t.get("spaceBarLayers"), 5, 480, 56)
+    ent_layers = _sanitize_svg_layer_list(t.get("enterKeyLayers"), 4, 480, 56)
+    ovh_layers = _sanitize_svg_layer_list(t.get("topOverhangLayers"), 4, 480, 56)
+
+    accent_v2_list: List[Tuple[str, Dict[str, Any]]] = []
+    if isinstance(raw_accents_dict, dict):
+        for ak, av in list(raw_accents_dict.items())[:12]:
+            ck = re.sub(r"[^a-z0-9_]", "", str(ak).strip().lower())[:16]
+            if not ck or not isinstance(av, dict) or _parse_argb32(av.get("bg")) == 0:
+                continue
+            bg_b = _parse_argb32(av.get("bgBottom"))
+            brd = _parse_argb32(av.get("border"))
+            shd = _parse_argb32(av.get("shadow"))
+            sub_fg = _parse_argb32(av.get("subFg"))
+            c_lbl = re.sub(r"<[^>]*>", "", str(av.get("cornerLabel") or "")).strip()[:4]
+            icons = _sanitize_svg_layer_list(av.get("iconLayers"), 3, 320, 40)
+            rep_leg = bool(av.get("iconReplaceLegend", True))
+            if bg_b != 0 or brd != 0 or shd != 0 or sub_fg != 0 or c_lbl or icons or (not rep_leg):
+                accent_v2_list.append((ck, {
+                    "bgBottom": bg_b,
+                    "border": brd,
+                    "shadow": shd,
+                    "subFg": sub_fg,
+                    "cornerLabel": c_lbl,
+                    "iconLayers": icons,
+                    "iconReplaceLegend": rep_leg,
+                }))
+
+    v2_flags = (
+        (0x0001 if has_colors_bottom else 0)
+        | (0x0002 if has_dark_bottom else 0)
+        | (0x0004 if has_style_audio else 0)
+        | (0x0008 if has_sticker_v2 else 0)
+        | (0x0010 if bd_layers else 0)
+        | (0x0020 if sp_layers else 0)
+        | (0x0040 if ent_layers else 0)
+        | (0x0080 if ovh_layers else 0)
+        | (0x0100 if accent_v2_list else 0)
+    )
+    if v2_flags == 0:
+        return b""
+
+    ext = bytearray()
+    ext.extend(struct.pack(">H", v2_flags))
+    if has_colors_bottom:
+        _pack_bottom_gradients(ext, colors_c)
+    if has_dark_bottom and dark_c is not None:
+        _pack_bottom_gradients(ext, dark_c)
+    if has_style_audio:
+        style_bits = (
+            (_idx_or_zero(QR_SHADOW_STYLE_ORDER, shadow_style) & 0x03)
+            | ((_idx_or_zero(QR_ASPECT_MODE_ORDER, aspect_mode) & 0x03) << 2)
+            | ((_idx_or_zero(QR_SHADER_EFFECT_ORDER, shader_effect) & 0x07) << 4)
+        )
+        ext.append(style_bits)
+        ext.append(max(25, min(85, int(round((max(0.75, min(1.35, s_pitch)) - 0.50) * 100.0)))))
+        ext.append(max(10, min(90, int(round((max(0.60, min(1.40, s_bright)) - 0.50) * 100.0)))))
+    if has_sticker_v2:
+        ext.append(1 if sticker_col != 0 else 0)
+        if sticker_col != 0:
+            ext.extend(struct.pack(">I", sticker_col & 0xFFFFFFFF))
+        ext.append(len(clean_targets))
+        for ct in clean_targets:
+            _pack_u8_utf8(ext, ct, 16)
+    if bd_layers:
+        _pack_svg_layers(ext, bd_layers)
+    if sp_layers:
+        _pack_svg_layers(ext, sp_layers)
+    if ent_layers:
+        _pack_svg_layers(ext, ent_layers)
+    if ovh_layers:
+        _pack_svg_layers(ext, ovh_layers)
+    if accent_v2_list:
+        ext.append(len(accent_v2_list))
+        for ck, ov in accent_v2_list:
+            _pack_u8_utf8(ext, ck, 16)
+            ov_mask = (
+                (0x01 if ov["bgBottom"] != 0 else 0)
+                | (0x02 if ov["border"] != 0 else 0)
+                | (0x04 if ov["shadow"] != 0 else 0)
+                | (0x08 if ov["subFg"] != 0 else 0)
+                | (0x10 if ov["cornerLabel"] else 0)
+                | (0x20 if ov["iconLayers"] else 0)
+                | (0x40 if not ov["iconReplaceLegend"] else 0)
+            )
+            ext.append(ov_mask)
+            if ov_mask & 0x01:
+                ext.extend(struct.pack(">I", ov["bgBottom"] & 0xFFFFFFFF))
+            if ov_mask & 0x02:
+                ext.extend(struct.pack(">I", ov["border"] & 0xFFFFFFFF))
+            if ov_mask & 0x04:
+                ext.extend(struct.pack(">I", ov["shadow"] & 0xFFFFFFFF))
+            if ov_mask & 0x08:
+                ext.extend(struct.pack(">I", ov["subFg"] & 0xFFFFFFFF))
+            if ov_mask & 0x10:
+                _pack_u8_utf8(ext, ov["cornerLabel"], 4)
+            if ov_mask & 0x20:
+                _pack_svg_layers(ext, ov["iconLayers"])
+    return bytes(ext)
+
+
+def encode_tfpack_qr_token(id_or_url: str, sha256_hex: str) -> str:
+    clean_sha = re.sub(r"[^0-9a-f]", "", sha256_hex.strip().lower())[:16]
+    return f"TFPACK:{id_or_url.strip()}#{clean_sha}"
+
+
 def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
     buf = bytearray([1])
     name = str(t.get("name", "自定义主题"))
@@ -659,6 +914,7 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
             if bg_u != 0:
                 clean_accents.append((ck, 0xFF000000 | (bg_u & 0xFFFFFF), (0xFF000000 | (fg_u & 0xFFFFFF)) if fg_u != 0 else 0))
 
+    v2_ext_bytes = _build_v2_vector_ext_bytes(t, t.get("keyAccents") if isinstance(t.get("keyAccents"), dict) else None)
     has_backdrop = (pat_kind in QR_BACKDROP_ORDER and pat_kind != "none") or bool(clean_backdrop_path)
     has_universal_ext = bool(clean_sticker_path or clean_backdrop_path or has_sp_ext or clean_accents)
     flags = (
@@ -668,6 +924,7 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
         | (0x08 if rules else 0)
         | (0x10 if has_backdrop else 0)
         | (0x20 if has_universal_ext else 0)
+        | (0x40 if v2_ext_bytes else 0)
     )
     buf.append(flags)
 
@@ -745,6 +1002,8 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
     _pack_color_tokens(buf, t.get("colors") or {})
     if dark_c:
         _pack_color_tokens(buf, dark_c)
+    if v2_ext_bytes:
+        buf.extend(v2_ext_bytes)
     return bytes(buf)
 
 
@@ -892,17 +1151,23 @@ def _rs_ec(data: List[int], ec_len: int) -> List[int]:
 
 
 def build_qr_matrix(alnum_text: str) -> List[List[int]]:
+    is_alnum = all(ch in _QR_ALNUM for ch in alnum_text)
+    raw_utf8 = alnum_text.encode("utf-8")
     txt = alnum_text.upper()
-    n = len(txt)
+    n = len(txt) if is_alnum else len(raw_utf8)
     ver = 0
     for v in range(1, len(_ECC_PER_BLOCK_L)):
-        cc_bits = 9 if v <= 9 else 11
-        data_bits = 4 + cc_bits + (n // 2) * 11 + (6 if n % 2 else 0)
+        if is_alnum:
+            cc_bits = 9 if v <= 9 else 11
+            data_bits = 4 + cc_bits + (n // 2) * 11 + (6 if n % 2 else 0)
+        else:
+            cc_bits = 8 if v <= 9 else 16
+            data_bits = 4 + cc_bits + n * 8
         if data_bits <= _qr_version_params_l(v)[0] * 8:
             ver = v
             break
     if ver == 0:
-        raise ValueError(f"QR text too long ({n} chars)")
+        raise ValueError(f"QR text too long ({n} units)")
 
     total_cw, ec_len, g1_b, g1_cw, g2_b, g2_cw, align = _qr_version_params_l(ver)
     bits: List[int] = []
@@ -911,12 +1176,18 @@ def build_qr_matrix(alnum_text: str) -> List[List[int]]:
         for i in range(count - 1, -1, -1):
             bits.append((val >> i) & 1)
 
-    push(0b0010, 4)
-    push(n, 9 if ver <= 9 else 11)
-    for i in range(0, n - 1, 2):
-        push(_QR_ALNUM.index(txt[i]) * 45 + _QR_ALNUM.index(txt[i + 1]), 11)
-    if n % 2 == 1:
-        push(_QR_ALNUM.index(txt[-1]), 6)
+    if is_alnum:
+        push(0b0010, 4)
+        push(n, 9 if ver <= 9 else 11)
+        for i in range(0, n - 1, 2):
+            push(_QR_ALNUM.index(txt[i]) * 45 + _QR_ALNUM.index(txt[i + 1]), 11)
+        if n % 2 == 1:
+            push(_QR_ALNUM.index(txt[-1]), 6)
+    else:
+        push(0b0100, 4)
+        push(n, 8 if ver <= 9 else 16)
+        for b in raw_utf8:
+            push(b, 8)
 
     max_bits = total_cw * 8
     for _ in range(min(4, max_bits - len(bits))):
@@ -1783,6 +2054,58 @@ def cmd_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def audit_tfpack_bytes(pack_bytes: bytes) -> Tuple[Optional[Dict[str, Any]], List[Dict[str, Any]]]:
+    issues: List[Dict[str, Any]] = []
+    if len(pack_bytes) > TFPACK_MAX_ARCHIVE_BYTES:
+        issues.append({"field": "archiveSize", "severity": "ERROR", "message": f".tfpack 体积 ({len(pack_bytes)//1024} KB) 超出 1536 KB 安全上限"})
+        return None, issues
+    import io
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(pack_bytes), "r")
+    except Exception as exc:
+        issues.append({"field": "zip", "severity": "ERROR", "message": f"非法的 ZIP/.tfpack 归档: {exc}"})
+        return None, issues
+
+    with zf:
+        infos = [zi for zi in zf.infolist() if not zi.is_dir()]
+        if len(infos) == 0:
+            issues.append({"field": "entries", "severity": "ERROR", "message": ".tfpack 归档为空"})
+            return None, issues
+        if len(infos) > TFPACK_MAX_ENTRIES:
+            issues.append({"field": "entries", "severity": "ERROR", "message": f".tfpack 条目数 ({len(infos)}) 超出上限 {TFPACK_MAX_ENTRIES}"})
+        total_uncomp = 0
+        manifest_obj: Optional[Dict[str, Any]] = None
+        for zi in infos:
+            rel = zi.filename.replace("\\", "/").strip("/")
+            if not rel or ".." in rel or ":" in rel or zi.filename.startswith("/"):
+                issues.append({"field": zi.filename, "severity": "ERROR", "message": f"检测到不安全路径越界条目: {zi.filename}"})
+                continue
+            ext = Path(rel).suffix.lower()
+            if ext not in TFPACK_ALLOWED_EXTS:
+                issues.append({"field": rel, "severity": "ERROR", "message": f"禁止打包非白名单扩展名 '{ext}'"})
+                continue
+            data_b = zf.read(zi)
+            total_uncomp += len(data_b)
+            if total_uncomp > TFPACK_MAX_UNCOMPRESSED_BYTES:
+                issues.append({"field": "uncompressedSize", "severity": "ERROR", "message": ".tfpack 解压后总大小超出 4096 KB 安全上限"})
+                break
+            if ext in (".ogg", ".wav") and len(data_b) > TFPACK_MAX_AUDIO_BYTES:
+                issues.append({"field": rel, "severity": "ERROR", "message": f"音频采样 '{rel}' ({len(data_b)//1024} KB) 超出单文件 48 KB 上限"})
+            if rel in ("theme.json", "manifest.json") or (manifest_obj is None and rel.endswith(".tftheme.json")):
+                try:
+                    manifest_obj = json.loads(data_b.decode("utf-8"))
+                except Exception as exc:
+                    issues.append({"field": rel, "severity": "ERROR", "message": f"theme.json 语法损坏: {exc}"})
+        if manifest_obj is None:
+            issues.append({"field": "theme.json", "severity": "ERROR", "message": ".tfpack 缺少根目录 theme.json 清单"})
+        elif isinstance(manifest_obj, dict):
+            issues.extend(audit_theme_dict(manifest_obj))
+        else:
+            issues.append({"field": "theme.json", "severity": "ERROR", "message": "theme.json 根节点必须是对象"})
+            manifest_obj = None
+    return manifest_obj, issues
+
+
 def lint_single_path(target: Path, as_json: bool) -> Tuple[int, Dict[str, Any]]:
     if not target.is_file():
         rep = {"ok": False, "file": str(target), "issues": [{"field": "file", "severity": "ERROR", "message": f"File not found: {target}"}]}
@@ -1790,6 +2113,29 @@ def lint_single_path(target: Path, as_json: bool) -> Tuple[int, Dict[str, Any]]:
             print(f"[FAIL ✗] {target}: File not found")
         return 2, rep
     raw_bytes = target.read_bytes()
+    if target.suffix.lower() == ".tfpack":
+        manifest_obj, issues = audit_tfpack_bytes(raw_bytes)
+        errors = [i for i in issues if i["severity"] == "ERROR"]
+        ok = len(errors) == 0
+        sha = hashlib.sha256(raw_bytes).hexdigest()
+        tid = (manifest_obj or {}).get("id", "")
+        report = {
+            "ok": ok,
+            "kind": "tfpack",
+            "id": tid,
+            "file": str(target),
+            "sha256": sha,
+            "qr": encode_tfpack_qr_token(tid or target.stem, sha) if tid else "",
+            "errorCount": len(errors),
+            "warningCount": len(issues) - len(errors),
+            "issues": issues,
+        }
+        if not as_json:
+            badge = "PASS ✓" if ok else "FAIL ✗"
+            print(f"[{badge}] {target.name} (tfpack: {tid or '<missing-id>'}) | {len(raw_bytes)/1024:.1f} KB | sha256={sha[:16]}…")
+            for item in issues:
+                print(f"  - [{item['severity']}] {item['field']}: {item['message']}")
+        return (0 if ok else 1), report
     if len(raw_bytes) > 384 * 1024:
         rep = {"ok": False, "file": str(target), "issues": [{"field": "size", "severity": "ERROR", "message": "文件超过 384KB 安全上限"}]}
         if not as_json:
@@ -1993,6 +2339,125 @@ def cmd_push(args: argparse.Namespace) -> int:
     return 0
 
 
+def _auto_slice_art_into_dir(art_path: Path, stage_assets_dir: Path) -> List[str]:
+    """Slices a source image into bounded backdrop.png (960x580) + spacebar.png (440x110) using macOS sips or copy fallback."""
+    stage_assets_dir.mkdir(parents=True, exist_ok=True)
+    created: List[str] = []
+    if not art_path.is_file():
+        raise FileNotFoundError(f"--auto-slice-art source image not found: {art_path}")
+    backdrop_out = stage_assets_dir / "backdrop.png"
+    space_out = stage_assets_dir / "spacebar.png"
+    sips_bin = shutil.which("sips")
+    if sips_bin:
+        subprocess.run([sips_bin, "-s", "format", "png", "-Z", "880", str(art_path), "--out", str(backdrop_out)], check=True, capture_output=True)
+        subprocess.run([sips_bin, "-s", "format", "png", "-z", "120", "460", str(art_path), "--out", str(space_out)], check=True, capture_output=True)
+    else:
+        shutil.copy2(art_path, backdrop_out)
+        shutil.copy2(art_path, space_out)
+    created.extend(["assets/backdrop.png", "assets/spacebar.png"])
+    return created
+
+
+def cmd_pack(args: argparse.Namespace) -> int:
+    src = Path(args.source)
+    import io
+    import tempfile
+
+    with tempfile.TemporaryDirectory(prefix="tfpack_stage_") as tmp_s:
+        stage = Path(tmp_s)
+        if src.is_dir():
+            for item in sorted(src.rglob("*")):
+                if item.is_file() and not item.name.startswith("."):
+                    rel = item.relative_to(src)
+                    dst = stage / rel
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(item, dst)
+        elif src.is_file() and src.suffix.lower() == ".json":
+            shutil.copy2(src, stage / "theme.json")
+            for sub_name in ("assets", "audio"):
+                sib = src.parent / sub_name
+                if sib.is_dir():
+                    shutil.copytree(sib, stage / sub_name, dirs_exist_ok=True)
+        else:
+            print(f"✗ Source must be a pack directory or theme.json file: {src}", file=sys.stderr)
+            return 2
+
+        manifest_file = stage / "theme.json"
+        if not manifest_file.is_file():
+            candidates = list(stage.glob("*.tftheme.json")) + list(stage.glob("*.json"))
+            if not candidates:
+                print("✗ Missing theme.json inside pack directory", file=sys.stderr)
+                return 2
+            shutil.move(str(candidates[0]), str(manifest_file))
+
+        if args.auto_slice_art:
+            _auto_slice_art_into_dir(Path(args.auto_slice_art), stage / "assets")
+
+        manifest_data = json.loads(manifest_file.read_text(encoding="utf-8"))
+        pa = dict(manifest_data.get("packAssets") or {})
+        for field_k, rel_candidates in [
+            ("backdropImage", ["assets/backdrop.webp", "assets/backdrop.png"]),
+            ("spaceBarImage", ["assets/spacebar.webp", "assets/spacebar.png"]),
+            ("spaceBarPressedImage", ["assets/spacebar_pressed.webp", "assets/spacebar_pressed.png"]),
+            ("enterKeyImage", ["assets/enter.webp", "assets/enter.png"]),
+            ("overhangIdleImage", ["assets/overhang_idle.webp", "assets/overhang_idle.png"]),
+            ("overhangLeftImage", ["assets/overhang_left.webp", "assets/overhang_left.png"]),
+            ("overhangRightImage", ["assets/overhang_right.webp", "assets/overhang_right.png"]),
+            ("audioTap1", ["audio/tap_1.ogg", "audio/tap_1.wav"]),
+            ("audioTap2", ["audio/tap_2.ogg", "audio/tap_2.wav"]),
+            ("audioSpace", ["audio/space.ogg", "audio/space.wav"]),
+            ("audioEnter", ["audio/enter.ogg", "audio/enter.wav"]),
+        ]:
+            if not pa.get(field_k):
+                for rc in rel_candidates:
+                    if (stage / rc).is_file():
+                        pa[field_k] = rc
+                        break
+        if args.download_url:
+            pa["packDownloadUrl"] = str(args.download_url).strip()
+        if pa:
+            manifest_data["packAssets"] = pa
+        manifest_data.setdefault("schema", "typefree.theme.v2")
+        manifest_file.write_text(json.dumps(manifest_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+        buf = io.BytesIO()
+        files_to_pack = sorted(
+            [p for p in stage.rglob("*") if p.is_file() and not p.name.startswith(".")],
+            key=lambda p: (0 if p.name == "theme.json" else 1, p.relative_to(stage).as_posix()),
+        )
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+            for fp in files_to_pack:
+                rel_posix = fp.relative_to(stage).as_posix()
+                zi = zipfile.ZipInfo(rel_posix, date_time=(2026, 1, 1, 0, 0, 0))
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.external_attr = 0o644 << 16
+                zf.writestr(zi, fp.read_bytes())
+
+        pack_bytes = buf.getvalue()
+        _, issues = audit_tfpack_bytes(pack_bytes)
+        errors = [i for i in issues if i["severity"] == "ERROR"]
+        if errors and not args.force:
+            print(f"✗ Refusing to build .tfpack with {len(errors)} validation error(s):", file=sys.stderr)
+            for err in errors:
+                print(f"  - [{err['field']}] {err['message']}", file=sys.stderr)
+            return 1
+
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(pack_bytes)
+        sha_hex = hashlib.sha256(pack_bytes).hexdigest()
+        qr_target = str(args.download_url or manifest_data.get("id") or out_path.stem).strip()
+        qr_token = encode_tfpack_qr_token(qr_target, sha_hex)
+        if args.qr_out:
+            qr_svg_path = Path(args.qr_out)
+            qr_svg_path.parent.mkdir(parents=True, exist_ok=True)
+            qr_svg_path.write_text(render_qr_svg(qr_token, box_px=360), encoding="utf-8")
+        print(f"✓ Packed {out_path} ({len(pack_bytes)/1024:.1f} KB, {len(files_to_pack)} entries)")
+        print(f"  sha256 : {sha_hex}")
+        print(f"  qr     : {qr_token}")
+        return 0
+
+
 def cmd_build_bazaar(args: argparse.Namespace) -> int:
     src_dir = Path(args.dir)
     themes_out: List[Dict[str, Any]] = []
@@ -2065,7 +2530,14 @@ def cmd_build_bazaar(args: argparse.Namespace) -> int:
             themes_out.append(entry)
 
     themes_out.sort(key=lambda t: (0 if t.get("id") == "zelda-sheikah-slate" else 1, str(t.get("id", ""))))
-    schema_order = {"cangjie5": 0, "quick5": 1, "pinyin_simp": 2, "luna_pinyin": 3, "terra_pinyin": 4}
+    schema_order = {
+        "xkjd6": 0,
+        "yi": 1,
+        "cangjie5": 2,
+        "quick5": 3,
+        "pinyin_simp": 4,
+        "luna_pinyin": 5,
+    }
     schemas_out.sort(key=lambda s: (schema_order.get(str(s.get("id", "")), 99), str(s.get("id", ""))))
 
     index_obj = {
@@ -2131,6 +2603,15 @@ def main() -> int:
     p_baz.add_argument("dir")
     p_baz.add_argument("--out", required=True)
     p_baz.set_defaults(func=cmd_build_bazaar)
+
+    p_pack = sub.add_parser("pack", help="Build and audit a .tfpack rich theme archive (<= 1.5 MB) with TFPACK: QR token")
+    p_pack.add_argument("source", help="Directory containing theme.json + assets/ + audio/, or path to theme.json")
+    p_pack.add_argument("--out", required=True, help="Output .tfpack archive path")
+    p_pack.add_argument("--auto-slice-art", default=None, help="Optional source artwork to slice into backdrop.png + spacebar.png")
+    p_pack.add_argument("--download-url", default=None, help="Optional HTTPS URL for TFPACK: QR token")
+    p_pack.add_argument("--qr-out", default=None, help="Optional output .svg path for TFPACK: QR code")
+    p_pack.add_argument("--force", action="store_true")
+    p_pack.set_defaults(func=cmd_pack)
 
     args = parser.parse_args()
     return args.func(args)

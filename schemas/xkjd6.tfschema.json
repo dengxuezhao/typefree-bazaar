@@ -1,0 +1,19 @@
+{
+  "schema": "typefree.schema.v1",
+  "id": "xkjd6",
+  "name": "星空键道 6",
+  "nameEn": "XKJD 6 (KeyTao)",
+  "nameHant": "星空鍵道 6",
+  "license": "GPL-3.0",
+  "archetypeLabel": "顶功码表 (PUSH_TOPUP_CODE)",
+  "archetypeLabelEn": "Push-Topup Code",
+  "archetypeLabelHant": "頂功碼表 (PUSH_TOPUP_CODE)",
+  "description": "开源音形顶功方案（xkinput/KeyTao），声韵双拼 + a/e/i/o/u/v 顶功笔画分离，内置 librime-lua topup_processor 原生顶屏。",
+  "descriptionEn": "Open-source phonetic-shape push-topup schema (xkinput/KeyTao) with 2-stroke initials/finals plus a/e/i/o/u/v stroke suffixes and native librime-lua top-up processor.",
+  "descriptionHant": "開源音形頂功方案（xkinput/KeyTao），聲韻雙拼 + a/e/i/o/u/v 頂功筆畫分離，內建 librime-lua topup_processor 原生頂屏。",
+  "zipFile": "xkjd6.zip",
+  "updatedAt": "2026-12-02",
+  "sizeBytes": 955652,
+  "sha256": "633b4ad42879189a88a9d62ffeea465650b5fcbe4e5b2b49ec79a9b66ddb0bae",
+  "url": "https://github.com/dengxuezhao/typefree-bazaar/releases/download/schemas-v1/xkjd6.zip"
+}

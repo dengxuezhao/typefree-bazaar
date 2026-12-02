@@ -1,0 +1,19 @@
+{
+  "schema": "typefree.schema.v1",
+  "id": "yi",
+  "name": "逸码",
+  "nameEn": "Yi Code (26-Root Top-Up)",
+  "nameHant": "逸碼",
+  "license": "GPL-3.0",
+  "archetypeLabel": "单字顶功 (PUSH_TOPUP_CODE)",
+  "archetypeLabelEn": "Single-Char Push-Topup",
+  "archetypeLabelHant": "單字頂功 (PUSH_TOPUP_CODE)",
+  "description": "开源 26 码元单字顶功方案（lakent/rime-yi），支持变长 1～6 码原生顶屏与简繁拆分提示（e 拼音反查需另装袖珍简化字拼音，u 速成反查需自备速成词库）。",
+  "descriptionEn": "Open-source 26-root single-character push-topup schema (lakent/rime-yi) with variable 1–6 code native auto-push ('e' Pinyin lookup requires installing Pocket Simplified Pinyin; 'u' Quick lookup requires a custom sucheng dict).",
+  "descriptionHant": "開源 26 碼元單字頂功方案（lakent/rime-yi），支援變長 1～6 碼原生頂屏與簡繁拆分提示（e 拼音反查需另裝袖珍簡化字拼音，u 速成反查需自備速成詞庫）。",
+  "zipFile": "yi.zip",
+  "updatedAt": "2026-12-02",
+  "sizeBytes": 151362,
+  "sha256": "c52342da4f2a1be641aef11fd0abf2a9c0be3b256c5f902bdc82d834a964df97",
+  "url": "https://github.com/dengxuezhao/typefree-bazaar/releases/download/schemas-v1/yi.zip"
+}
