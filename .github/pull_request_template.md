@@ -1,6 +1,6 @@
 ## 1. 作品基本信息
 
-- **投稿类型**：[ ] 外观皮肤（`themes/<id>.tftheme.json`） / [ ] 自由配列（`layouts/<id>.tflayout.json`）
+- **投稿类型**：[ ] 纯矢量外观皮肤（`themes/<id>.tftheme.json`） / [ ] 自由配列（`layouts/<id>.tflayout.json`） / [ ] 开源 Rime 方案清单（`schemas/<id>.tfschema.json` + PR 描述附 `<id>.zip`） *(注：`.tfpack` 富媒体破框包无需改仓库文件，请改名为 `<id>.tfpack.zip` 直接提 GitHub Issue 或发 QQ 群 `801143863` 挂载至 `tfpacks-v1`)*
 - **作品名称与 ID**：
 - **创作者署名**（将永久展示在集市卡片）：
 
@@ -29,7 +29,8 @@
 
 ## 5. 投稿前自查清单（必勾）
 
-- [ ] 仅新增/修改了 `themes/` 或 `layouts/` 下的个人作品文件，**未手动修改 `bazaar/index.json`**，且未使用仅本机可见的相册路径（`wallpaperLocalPath`）充当集市皮肤主体
+- [ ] 仅新增/修改了 `themes/`、`layouts/` 或 `schemas/` 下的个人作品清单文件，**未手动修改 `bazaar/index.json`**，且未使用仅本机可见的相册路径（`wallpaperLocalPath`）充当集市皮肤主体（纯 `.tfpack` 包请勿把缺图片的空 `theme.json` 塞入 `themes/`，直接改名 `<id>.tfpack.zip` 附在 PR 描述中托管至 `tfpacks-v1`）
 - [ ] 已在本地运行 `./tools/tf-theme lint <我的文件>` 且通过 `[PASS ✓]`（0 Error），皮肤感官协同特性已达 `>= 3` 项
 - [ ] 确认作品为原创配色/布局或致敬色盘，不包含未授权的商用图片、商标图形或侵权素材
+- [ ] **【.tfpack 创作者素材授权承诺与避风港声明】**：若本次提交包含 `.tfpack` 位图或音频采样，本人声明并保证包内所有图像、插画与音频均为本人原创、CC0 公有领域或已取得合法可转授权许可，绝未直接解包或搬运商业游戏/动漫受版权保护的官方原画、商标或音频；如收到权利人侵权通知，官方集市有权在不预先通知的情况下立即下架相关资源包，相关法律责任由上传者自行承担
 - [ ] 确认本周本账号提交 PR 未超过 2 个

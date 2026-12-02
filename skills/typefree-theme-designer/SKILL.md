@@ -1,61 +1,72 @@
 ---
 name: typefree-theme-designer
-description: Design, validate, preview (with zero-server lossless TF2:/TFL2: QR codes), and publish custom mechanical-switch themes (.tftheme.json) and arbitrary 2D/N-row keyboard layouts (.tflayout.json) for TypeFree IME.
+description: Design, validate, preview (with zero-server lossless TF2:/TFL2: QR codes or .tfpack 32-key pop-out rich packs), and publish custom mechanical-switch themes (.tftheme.json / .tfpack) and arbitrary 2D/N-row keyboard layouts (.tflayout.json) for TypeFree IME v4.0+.
 ---
 
-# TypeFree Theme & Custom Grid Layout Designer Skill
+# TypeFree Theme v2.0, `.tfpack` Rich Pack & Custom Grid Layout Designer Skill
 
-Read [`../../AI_SPEC.md`](../../AI_SPEC.md) for the complete `typefree.theme.v1` and `typefree.layout.v1` schema, enum values, contrast ratios, and 2D coordinate rules, and use `./tools/tf-theme` (from the Bazaar repository root) to validate, render lossless offline QR previews, and index every artifact.
+Read repo-root `AI_SPEC.md` (direct mirror: https://typefree.xuezhao.space/bazaar-spec/AI_SPEC.md ) for the complete `typefree.theme.v1` / `v2.0`, `.tfpack`, and `typefree.layout.v1` schema, exact SVG viewBoxes, contrast gates, and 2D coordinate rules, and use `./tools/tf-theme` (`python3 tools/tf_theme.py` from the Bazaar repository root) to validate, pack, render lossless QR previews, and index every artifact.
 
 ## Mandatory Agent Workflow
 
-Never deliver an untested JSON file. Execute these steps in order:
+Never deliver an untested JSON or `.tfpack` file. Execute these steps in order:
 
 1. **Clarify Aesthetic & Ergonomic Goals (if unspecified)**:
-   - If the user only pasted a generic starter prompt without describing a style yet, ask 2–3 concise questions (e.g., visual theme/IP inspiration, dark vs light polarity, preferred switch sound `hifi_thocky` / `cherry_blue` / `topre_silent` / `retro_typewriter` / `water_drop`, and whether they also want a custom 2D/split key layout).
-2. **Read [`AI_SPEC.md`](../../AI_SPEC.md)** to confirm valid enums (`shapeKind`, `candidateStyle`, `soundPackId`, `particleEffect`, `overhangMascot`, `backdropPattern`, `cornerSticker`, `role`) and universal customizer capabilities:
-   - **4-Zone Color Blocking & Novelty Keys**: Use `keyCapBg` (alpha), `keyCapSecondaryBg` + `keyCapSecondaryText` (modifiers), `spaceBarBg` + `spaceBarText` (spacebar), `accentKeyBg` + `accentKeyText` (Enter), plus optional `keyAccents` (`"esc"`, `"w"`, `"a"`, `"s"`, `"d"`, or `"row0"`..`"row3"` gradient rows) and `spaceBarLabel` / `spaceBarTicker` so themed keyboards never degenerate into flat recolors.
-   - **Custom AI Vector Backdrops & Corner Stickers**: Beyond built-in patterns/stickers, you can draw **any custom IP motif or pattern** with pure sandboxed SVG Path `d` commands (`M/L/H/V/C/S/Q/T/A/Z` + coordinates, zero XML tags):
-     - `customStickerPath` (`24×24` viewBox, `<= 280` chars) + `customStickerFill` for keycap corner badges;
-     - `customBackdropPath` (`<= 640` chars) + `customBackdropMode` (`"tile"` `32×32` seamless tile or `"cover"` `100×60` full-canvas emblem) + `customBackdropFill` for bespoke keyboard canvas engravings. All custom fields pack losslessly into `TF2:` offline QR codes!
-3. **Author or scaffold** the file under `themes/<id>.tftheme.json` or `layouts/<id>.tflayout.json` (run `./tools/tf-theme init <id> --kind theme|layout --out <path>` or write the JSON directly).
-4. **Run Deterministic Audit (`lint`)**:
+   - If the user only pasted a generic starter prompt without describing a style yet, ask 2–3 concise questions (e.g., visual theme/IP inspiration, dark vs light polarity, preferred switch sound `hifi_thocky` / `cherry_blue` / `topre_silent` / `retro_typewriter` / `water_drop`, and whether they want a pure-offline QR vector skin, a `.tfpack` 32-key illustrated character pack, or a custom 2D/split key layout).
+
+2. **Choose the Optimal Capability Tier (Read `AI_SPEC.md` §1–§4 / https://typefree.xuezhao.space/bazaar-spec/AI_SPEC.md )**:
+   - **Tier A — Theme Engine v2.0 Multi-Layer Vector (Default Recommendation · 100% Offline `TF2:` QR)**:
+     - Best whenever clean geometric/hand-drawn vector art suffices — zero server needed, scans instantly offline via a single `TF2:` QR code (`0x40` wire extension, applies uniformly to both 26-key QWERTY and 9-key T9):
+     - **Spherical PBT Micro-Gradients & Soft Shadow**: Set `*BgBottom` (`keyCapBgBottom`, `keyCapSecondaryBgBottom`, `spaceBarBgBottom`, `accentKeyBgBottom`) and optional `shadowStyle: "soft_elevation"`, plus acoustic tuning `soundPitch` (`0.75..1.35`) & `soundBrightness` (`0.60..1.40`).
+     - **4 Multi-Color Vector Canvases (`SvgVectorLayer`)**:
+       - `backdropLayers` (`<= 4` layers: **`32×32`** tile when `customBackdropMode == "tile"`, or **`100×60`** full canvas when `"cover"`);
+       - `spaceBarLayers` (`<= 5` layers, **`280×46`** viewBox; set `"hideSpaceBarText": true` for unobstructed centerpiece art);
+       - `enterKeyLayers` (`<= 4` layers, **`64×44`** viewBox);
+       - `topOverhangLayers` (`<= 4` layers, **`360×28`** viewBox — peeking characters/crests inside the `28.dp` non-touch-intercepting top overhang!).
+     - **Novelty Keys, Outlined Bubble Corner Labels & Targeted Stickers**: `keyAccents` (`<= 48` keys on `"q"`..`"m"`, `"comma"`, `"period"`, `"shift"`, `"backspace"`, or `"row0"`..`"row3"`; **every entry MUST include `"bg"`** — set `"bg"` equal to `colors.keyCapBg` if keeping base key color; **never set `iconLayers` on `"row0"`..`"row3"`**, and on alpha keys with `iconLayers`, MUST either set `"cornerLabel": "Q"` OR set `"iconReplaceLegend": false` so letters never vanish; customize Space/Enter via `colors.spaceBarBg`+`spaceBarLayers` and `colors.accentKeyBg`+`enterKeyLayers`), global `cornerLabelAlign` / `cornerLabelFg` / `cornerLabelOutlineColor` / `cornerLabelOutlineWidthDp` (`0.0..3.5`), plus `customStickerPath` (`24×24`, `<= 280` chars) with `stickerColor` and `stickerTargets` (`<= 48` key IDs).
+     - **QR Compactness Rule**: `./tools/tf-theme qr` supports ISO/IEC 18004 Versions 1..40 (`<= 4,296` chars; aim for `<= 1,852` chars / Version 25 for fast phone camera scanning) by reusing relative SVG path fragments (`c`, `s`, `q`, `l`, `a`) across repeated motifs so `zlib` compresses them tightly. Note that `keyBaseHeightRatio`, `keyArtOverflowTopDp`, and `autoCornerLegend` only visually activate when `.tfpack` raster key sprites are present (see `AI_SPEC.md` §4.3–§4.4).
+   - **Tier B — `.tfpack` 32-Key Pop-Out Pedestal, Shader & Sampled Audio Pack (`v4.0.1+`)**:
+     - Best when the user wants **every key to have a distinct raster illustration**, **character ears/heads popping out above half-height rounded keycaps**, **painterly landscapes**, **shaders**, or **recorded switch audio**:
+     - **32-Key Sprite Atlas + Pop-Out Half-Height Pedestal**: Put an `8×4` sprite sheet (`<= 1280×720`) at `assets/key_atlas.webp` (`packAssets.keyAtlasImage`, default order: `q..p, a..l, z..m, shift, backspace, sym_123, lang, space, enter` + automatic T9 fallback), set `"keyBaseHeightRatio": 0.62` + `"keyArtOverflowTopDp": 5.5` so character heads pop above the lower rounded pedestal without clipping, and set `"autoCornerLegend": true` + `"cornerLabelAlign": "bottom_end"` + `"cornerLabelFg"` + `"cornerLabelOutlineColor"` + `"cornerLabelOutlineWidthDp": 2.3` (`0.0..3.5`) for crisp outlined bubble letters!
+     - **Optical Shaders, Interactive Paws & Custom Switch Samples**: Supports `"shaderEffect": "frosted_refraction"` (`O(1)` frosted-jade keycaps over `assets/backdrop.webp`) or `"gyro_holo_foil"` (tilt-reactive holographic foil, `0` redraw at rest), `assets/overhang_idle|left|right.webp` (paw-swapping mascot), and `audio/tap_1|tap_2|space|enter.ogg|.wav` (`<= 48 KB` each).
+
+3. **Author, Pack & Run Deterministic Audit (`lint`)**:
    ```bash
+   # Pure-vector theme or 2D layout
    ./tools/tf-theme lint themes/<id>.tftheme.json
    ./tools/tf-theme lint layouts/<id>.tflayout.json
-   ```
-   - Fix every `[ERROR]` and aim for `0` `[WARNING]` items:
-     - `keyTextPrimary` vs `keyCapBg` (or `keyboardCanvas` when `shapeKind == "keyless_borderless"`) must be `>= 4.2:1`.
-     - `accentKeyText` vs `accentKeyBg` must be `>= 3.2:1`.
-     - `keyTextMuted` vs `keyCapBg` should be `>= 2.4:1`.
-     - Core hex colors must have alpha `>= 204` (`#RRGGBB` opaque hex recommended; use top-level `keyCapAlpha` for glass translucency).
-     - Layouts must contain `"backspace"`, at least `5` `"char"` keys, stay strictly inside `[0, gridCols] x [0, gridRows]`, and have `0` key bounding-box overlaps (`<= 6%` IoU).
-5. **Render Preview & Lossless Offline QR (`render` + `qr`)**:
-   ```bash
-   # Renders 4-panel stress-matrix SVG with embedded lossless TF2:/TFL2: QR code (or interactive .html with WebAudio switch synth)
-   ./tools/tf-theme render themes/<id>.tftheme.json --out previews/<id>.svg
 
-   # Optional standalone crisp QR SVG (or omit --out to print raw TF2:/TFL2: string)
-   ./tools/tf-theme qr themes/<id>.tftheme.json --out previews/<id>-qr.svg
+   # Rich .tfpack archive (<= 1.5 MB compressed, <= 48 entries)
+   ./tools/tf-theme pack <pack_dir>/ --out <id>.tfpack --qr-out previews/<id>-qr.svg
+   ./tools/tf-theme lint <id>.tfpack
    ```
-   - When pairing a custom layout showcase, pass `--layout layouts/<layout-id>.tflayout.json`, or pass `layouts/<layout-id>.tflayout.json` directly as `<file>` to generate a `TFL2:` layout preview + QR!
-6. **Deliver Clean Phone Loading Instructions**:
-   - Show the rendered SVG/QR image (or raw JSON + `TF2:`/`TFL2:` string if running in a text-only chat) and tell the user:
-     - **扫码上机（推荐）**：打开手机 **TypeFree → 键盘 → 外观集市 → `📷 扫码/导入`**，直接选「摄像头扫码」扫预览图上的二维码（或选「相册选图识码」），皮肤/配列会 100% 无损填入顶栏沙盒试打。
-     - **手机复制一键试戴**：若在手机上聊天，直接复制 JSON 代码块或 `TF2:`/`TFL2:` 离线码，任意弹出 TypeFree 键盘即可点顶栏 **`[一键试戴]`**；也可在 **`外观集市 → 📷 扫码/导入`** 点击「粘贴剪贴板口令 / JSON 一键填入」（同一入口同时支持 `.tftheme.json` 皮肤与 `.tflayout.json` 配列）。
-7. **Publish to Official TypeFree Bazaar (PR Workflow & No-GitHub Proxy Track)**:
-   - Always proactively tell the creator how to submit their finished theme/layout to the official marketplace (`https://github.com/dengxuezhao/typefree-bazaar`) to share with all users (and claim campaign Pro rewards if active):
-   - **Track A — GitHub Pull Request (for Coding Agents / GitHub users)**:
-     1. Fork `https://github.com/dengxuezhao/typefree-bazaar` and add **ONLY** `themes/<id>.tftheme.json` or `layouts/<id>.tflayout.json` (**NEVER modify `bazaar/index.json` in a PR** — GitHub Actions rebuilds `bazaar/index.json` automatically on merge to prevent merge conflicts). Ensure `wallpaperLocalPath` is NOT set (marketplace themes must be portable pure-parameter/SVG designs).
-     2. Run all three local pre-PR checks (`0` errors, `0` rejected):
+   - Fix every `[ERROR]` and aim for `0` `[WARNING]` items (`contrast(keyTextPrimary, eff_bg) >= 4.2:1`, `contrast(accentKeyText, accentKeyBg) >= 3.2:1`, `contrast(keyCapSecondaryText ?? keyTextPrimary, keyCapSecondaryBg) >= 3.2:1` when `shapeKind != "keyless_borderless"`, `contrast(keyTextMuted, eff_bg) >= 2.4:1`, opaque `#RRGGBB` core colors, and `0` hitbox overlaps on 2D layouts).
+
+4. **Render Stress-Matrix Preview & Standalone Crisp Offline QR (`render` + `qr`)**:
+   ```bash
+   ./tools/tf-theme render themes/<id>.tftheme.json --out previews/<id>.svg
+   ./tools/tf-theme qr themes/<id>.tftheme.json --size 720 --out previews/<id>-qr.svg
+   ```
+   - Always generate and share the standalone `<id>-qr.svg` alongside `<id>.svg` whenever QR version exceeds v15 (`> ~758` chars) so phone cameras scan effortlessly (`>= 5px` per module).
+
+5. **Deliver Clean Phone Loading Instructions & Proactively Guide Iteration (`Official Full Edition`)**:
+   - **扫码上机（推荐）**：打开手机 **TypeFree → 键盘 → 外观集市 → `📷 扫码/导入`**，选「摄像头扫码」对准独立高清 `TF2:` / `TFL2:` / `TFPACK:` 二维码即可自动填入顶栏实时沙盒试打；本地 `.tfpack` 文件可在 **外观集市 → 定制工坊** 点击 **「📦 从手机文件导入键盘皮肤包」** 直接加载。
+   - **手机复制试戴**：若复制紧凑 `TF2:`/`TFL2:` 离线码或短 JSON（`<= 4,000` 字符），弹出键盘即可点顶栏 **`[一键试戴]`**；若多图层/双模 JSON 超过 `3,800` 字符（顶栏自动识别在 `4,000` 字符处截断），请引导用户在 **`外观集市 → 📷 扫码/导入`** 点击 **「粘贴剪贴板口令 / JSON 一键填入」**（完整读取原始剪贴板无截断）。
+   - **主动询问微调与上架意愿（必做）**：交付二维码与预览图后，主动询问用户真机试敲后是否需要微调配色、键帽圆角、轴体音调（`soundPitch` / `soundBrightness`）或插画细节，并主动告知下方 **2 种发布与上架通道**（很多普通用户不知道做完怎么发布）。
+
+6. **Guide the User to Publish to Official TypeFree Bazaar (Beginner Zero-GitHub Track & PR Track)**:
+   - **Creator Copyright Warranty**: Public Bazaar submissions must only contain original, public-domain, or creator-authorized graphics/fonts/audio (never rip copyrighted commercial game/anime/IP sprites such as official `©MALTESE` assets into public submissions; `wallpaperLocalPath` must remain unset, and sensory traits in `check_pr_quality.py` must be `>= 3`).
+   - **Track A — 免 GitHub 群内一键代上架（最适合普通用户 · 30 秒搞定，优先向非技术用户介绍）**:
+     1. 手机扫码/导入实装后，截 **2 张真机实拍图**（第 1 张：普通打字态展示键帽；第 2 张：候选词 / 语音面板 / Jev 军师态展示可读性）。
+     2. 加入 TypeFree 官方反馈 QQ 群 `801143863`（或在酷安/小红书活动帖评论区），发出 **`2 张真机图 + 创作者署名 + TF2:/TFL2: 口令（或 .tfpack 包）`**（QQ 群内可直接发 `@群机器人 /打卡 你的署名 + 申请上架集市 + TF2:口令`）：纯矢量皮肤与配列合入「外观集市」列表永久署名；`.tfpack` 包由维护者挂载至 `tfpacks-v1` Release CDN 并生成官方 `TFPACK:` 免流扫码卡。
+   - **Track B — GitHub Pull Request（适合开发者，或由当前电脑端 AI Agent 自动代提 PR）**:
+     - 若用户在电脑端使用 Claude Code / Cursor / Antigravity / Codex，主动询问：*「需要我直接帮你运行质检、Fork `dengxuezhao/typefree-bazaar` 并创建 Pull Request 吗？你只需提供创作者署名和 2 张真机截图即可。」*
+     1. **Pure-vector themes & layouts**: Fork `https://github.com/dengxuezhao/typefree-bazaar` and add **ONLY** `themes/<id>.tftheme.json` or `layouts/<id>.tflayout.json` (**NEVER edit `bazaar/index.json` manually** — GitHub Actions rebuilds it on merge, making the item live in the in-app Bazaar list).
+     2. **`.tfpack` rich packs (via GitHub Issue or QQ Group)**: Because `.tfpack` archives contain raster/audio assets distributed via the `tfpacks-v1` Release CDN + `TFPACK:<id>#<sha16>` QR (not indexed as bare JSON in `themes/`, GitHub PRs require repo file diffs, and GitHub attachments reject raw `.tfpack` extensions), rename or zip the archive as **`<id>.tfpack.zip`** and open a **GitHub Issue** on `dengxuezhao/typefree-bazaar` (or share in QQ Group `801143863`) with 2 real phone screenshots so maintainers can restore `<id>.tfpack` onto `tfpacks-v1` and publish its `TFPACK:` QR card.
+     3. Run local pre-PR checks (`0` errors, `>= 3` sensory traits, `0` rejected):
         ```bash
         python3 ./tools/tf_theme.py lint themes/<id>.tftheme.json
         python3 ./tools/check_pr_quality.py --repo-root . --targets themes/<id>.tftheme.json
         python3 ./tools/tf_theme.py build-bazaar . --out /tmp/index.check.json
         ```
-     3. Open a Pull Request following `.github/pull_request_template.md`: fill out design highlights (`>= 3` coordinated sensory dimensions), attach **2 real phone screenshots** (normal typing view + candidate/voice/assistant panel view), and check the reward claim option in Section 4 if participating in the co-creation campaign.
-   - **Track B — No-GitHub Proxy Submission (for Mobile / Doubao / Web Chat users)**:
-     - If the user does not use GitHub, tell them to take **2 real phone screenshots** after applying the theme/layout, generate/copy the `TF2:` / `TFL2:` token (via TypeFree `外观集市 → 我的 → 复制离线码` or `https://typefree.xuezhao.space/campaign/`), and post the screenshots in TypeFree QQ group `801143863` followed by `@群机器人 /打卡 群昵称 + 申请上架集市 + TF2:口令` (or post in the Coolapk/community campaign thread) so maintainers can package and merge a credited PR on their behalf.
-6. **Theme v2.0 Multi-Layer SVG & `.tfpack` Rich Packs**:
-   - Prefer **Theme Engine v2.0 pure-vector fields** (`spaceBarLayers`, `enterKeyLayers`, `topOverhangLayers`, `backdropLayers`, `keyAccents.<key>.iconLayers` + `border`/`shadow`/`subFg`/`cornerLabel`, `shadowStyle: "soft_elevation"`, vertical micro-gradients `*BgBottom`, `soundPitch`/`soundBrightness`) whenever geometric/icon art suffices — it stays 100% offline inside a single `TF2:` QR code (`0x40` extension)!
-   - When the user wants photographic/painterly art (青绿山水、树脂滴胶键帽、全息闪卡 `shaderEffect: "gyro_holo_foil"`、实时磨砂折射 `shaderEffect: "frosted_refraction"`、顶沿互动趴趴猫 `overhang_idle/left/right.webp`、客制化实录轴体 `.ogg`/`.wav` `<= 48 KB`), package a `.tfpack` (`<= 1.5 MB`) with `python3 tools/tf_theme.py pack <dir> --out <id>.tfpack` and share via local `.tfpack` import or `TFPACK:<id>#<sha16>` QR. Remind creators not to bundle copyrighted commercial game/anime official artwork into public Bazaar submissions.
+     4. Open a Pull Request following `.github/pull_request_template.md` with **2 real phone screenshots** and confirm the material authorization checkbox.

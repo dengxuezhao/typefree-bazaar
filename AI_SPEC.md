@@ -13,7 +13,7 @@ This document is the authoritative, self-contained machine specification for AI 
 
 | Field | Type | Required | Allowed Values / Range | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `schema` | string | Yes | `"typefree.theme.v1"` | Fixed schema identifier |
+| `schema` | string | Yes | `"typefree.theme.v1"` or `"typefree.theme.v2"` | Schema identifier (`v1` and `v2` are both accepted seamlessly) |
 | `id` | string | Yes | `^[a-z0-9][a-z0-9_-]{2,48}$` | Unique kebab-case or snake_case ID |
 | `name` | string | Yes | 2–24 chars | Chinese / primary display name |
 | `nameEn` | string | No | 2–36 chars | English display name |
@@ -32,7 +32,7 @@ This document is the authoritative, self-contained machine specification for AI 
 | `customStickerPath` | string | No | Safe SVG Path `d` (`<= 280` chars, `24×24` viewBox) | Custom AI-drawn keycap corner badge (overrides `cornerSticker`; only `M/L/H/V/C/S/Q/T/A/Z` + coords, 2..36 cmds) |
 | `customStickerFill` | boolean | No | `false` (stroke, default) \| `true` (solid fill) | Whether `customStickerPath` renders as filled silhouette or crisp line art |
 | `fontKind` | string | No | `"default"` \| `"monospace"` \| `"serif"` \| `"rounded"` | Keycap & candidate typography |
-| `badgeAlpha` | float | No | `0.35` .. `1.0` (default `0.85`) | Opacity of swipe-up / sub-legend badges |
+| `badgeAlpha` | float | No | `0.30` .. `1.0` (default `0.85`) | Opacity of swipe-up / sub-legend badges |
 | `candidateStyle` | string | No | `"chip_all"` \| `"first_only"` \| `"borderless"` \| `"underline"` | Candidate bar framing mode |
 | `candidateCornerDp` | float | No | `0.0` .. `20.0` (default `8.0`) | Candidate frame corner radius |
 | `candidateBorderWidthDp` | float | No | `0.0` .. `3.0` (default `1.0`) | Candidate frame border width (`0` = borderless fill) |
@@ -45,16 +45,16 @@ This document is the authoritative, self-contained machine specification for AI 
 | `customBackdropFill` | boolean | No | `false` (stroke, default) \| `true` (solid fill) | Whether `customBackdropPath` uses fill or stroke |
 | `particleEffect` | string | No | `"none"` \| `"ripple_ring"` \| `"star_sparks"` \| `"pixel_blocks"` \| `"sakura_petals"` \| `"ink_drop"` | Touch particle burst |
 | `particleColor` | hex | No | `#RRGGBB` or `#AARRGGBB` | Particle tint (defaults to `accentKeyBg`) |
-| `maxParticles` | int | No | `0` .. `64` (default `28`) | Particle pool cap |
+| `maxParticles` | int | No | `0` .. `64` (default `36`, JSON codec default `32`) | Particle pool cap |
 | `overhangMascot` | string | No | `"none"` \| `"pixel_cat"` \| `"cyber_combo"` \| `"zen_woodfish"` \| `"zonai_pulse"` | Interactive spacebar mascot / ticker |
 | `hideSpaceBarText` | boolean | No | `false` (default) \| `true` | Hides the default scheme/language label (`"中文"` / `"English"`), leaving a minimalist blank spacebar (or showing only `overhangMascot` / `spaceBarLabel`) |
 | `spaceBarLabel` | string | No | `<= 56` plain chars (supports `\n` up to 3 lines) | Custom spacebar legend inscription that **replaces** the default scheme label (e.g. `"TAKE YOUR HEART\n★ PHANTOM THIEVES"`, `"KUROMI ♡"`) |
 | `spaceBarTicker` | string | No | `<= 14` plain chars | Custom mini ticker badge during active typing (e.g. `"★ PHANTOM"`, `"◈ NERV"`) |
 | `spaceBarFontSizeSp` | float | No | `0.0` (auto, default) or `7.5` .. `16.0` | Explicit spacebar text font size in `sp` |
 | `spaceBarMaxLines` | int | No | `1` .. `3` (default `1`, auto-expands on `\n`) | Maximum lines on spacebar (enables multi-line wrap without `...` truncation) |
-| `keyAccents` | object | No | Up to `12` entries `{ "<target>": { "bg": "#RRGGBB", "fg": "#RRGGBB" } }` | Per-key novelty keycaps (`"q"`, `"w"`, `"a"`, `"s"`, `"d"`, `"esc"`, `"shift"`, `"backspace"`, `"123"`) or per-row gradient overrides (`"row0"`..`"row3"`). Must keep `contrast(fg, bg) >= 3.2:1`. |
+| `keyAccents` | object | No | Up to `48` entries `{ "<target>": { "bg": "#RRGGBB", "fg": "#RRGGBB", ... } }` | Per-key novelty keycaps (built-in 26-key QWERTY matches `"q"`..`"m"`, `"comma"`, `"period"`, `"shift"`, `"backspace"`, or whole-row `"row0"`..`"row3"`; Spacebar & Enter use `colors.spaceBarBg`+`spaceBarLayers` and `colors.accentKeyBg`+`enterKeyLayers`). **Every entry MUST include `"bg"`** (set `"bg"` equal to `colors.keyCapBg` when keeping the base keycap color); keep `contrast(fg, bg) >= 3.2:1`. |
 | `soundPackId` | string | No | `"system"` \| `"hifi_thocky"` \| `"cherry_blue"` \| `"topre_silent"` \| `"retro_typewriter"` \| `"water_drop"` | Synthesized mechanical switch audio |
-| `hapticScale` | float | No | `0.5` .. `1.5` (default `1.0`) | Haptic crispness multiplier |
+| `hapticScale` | float | No | `0.4` .. `1.6` (default `1.0`) | Haptic crispness multiplier |
 | `colors` | object | Yes | Palette object (see §1.2) | Primary color tokens |
 | `darkColors` | object | No | Palette object (see §1.2) | Optional dark-mode companion palette for dual-polarity themes |
 
@@ -81,9 +81,10 @@ All colors use `#RRGGBB` (recommended) or `#AARRGGBB`. Every **required** color 
 **Hard WCAG Relative Luminance Contrast Gates (enforced by `tf-theme lint` & client auditor):**
 1. `contrast(keyTextPrimary, eff_bg) >= 4.2:1` (**ERROR** if below `4.2`).
 2. `contrast(accentKeyText, accentKeyBg) >= 3.2:1` (**ERROR** if below `3.2`; when `shapeKind == "keyless_borderless"`, `contrast(accentKeyText, keyboardCanvas) >= 3.2:1` is also required because the Enter key floats directly on the canvas).
-3. `contrast(keyTextMuted, eff_bg) >= 2.4:1` (**WARNING** if below `2.4`).
-4. `contrast(keyTextPrimary, keyboardCanvas) >= 3.0:1` (**WARNING** if below `3.0`).
-5. **Dark theme depth rule**: On dark canvases (`#0A0D14`..`#1A1F2B`), make `keyCapBg` noticeably lighter than `keyboardCanvas` and set `keyTopHighlight` + `keyBorder` so keys do not muddy into the background.
+3. `contrast(keyCapSecondaryText ?? keyTextPrimary, keyCapSecondaryBg) >= 3.2:1` when `shapeKind != "keyless_borderless"` (**ERROR** if below `3.2` — set an explicit `keyCapSecondaryText` whenever modifier keys `keyCapSecondaryBg` have dark/contrasting fill!).
+4. `contrast(keyTextMuted, eff_bg) >= 2.4:1` (**WARNING** if below `2.4`).
+5. `contrast(keyTextPrimary, keyboardCanvas) >= 3.0:1` (**WARNING** if below `3.0`).
+6. **Dark theme depth rule**: On dark canvases (`#0A0D14`..`#1A1F2B`), make `keyCapBg` noticeably lighter than `keyboardCanvas` and set `keyTopHighlight` + `keyBorder` so keys do not muddy into the background.
 
 ### 1.3 Minimal Valid Theme Example (`.tftheme.json`)
 
@@ -174,7 +175,7 @@ A layout defines key geometry in **one** of two modes:
   "schema": "typefree.layout.v1",
   "id": "ergo-center-backspace-2d",
   "name": "中置退格双空格分裂配列",
-  "nameEn": "Split Dual-Space Center Backspace (2D)",
+  "nameEn": "Split Dual-Space Center BS (2D)",
   "author": "TypeFree Studio",
   "version": "1.0.0",
   "description": "借鉴客制化分体机械键盘，左右对称双空格，拇指中心直触跨行退格与回车",
@@ -248,42 +249,195 @@ A layout defines key geometry in **one** of two modes:
 When delivering a completed `.tftheme.json` or `.tflayout.json` to a human user, provide clean, accurate loading instructions:
 
 1. **Zero-Server Lossless QR Scan (Desktop -> Phone)**:
-   - If you have shell access to `./tools/tf-theme`, run `./tools/tf-theme render <file> --out previews/<id>.svg` (which embeds a scannable `TF2:`/`TFL2:` QR code directly in Panel 4) or `./tools/tf-theme qr <file> --out previews/<id>-qr.svg`.
-   - The `TF2:` (theme) and `TFL2:` (layout) offline payloads preserve **100% of visual, audio, coordinate, `#AARRGGBB` alpha, `darkColors`, and metadata (`id`, `name`, `author`, `tags`, `description`) fields** with zero server relay.
+   - If you have shell access to `./tools/tf-theme`, run `./tools/tf-theme render <file> --out previews/<id>.svg` (which embeds a `TF2:`/`TFL2:` QR code in Panel 4) AND `./tools/tf-theme qr <file> --size 720 --out previews/<id>-qr.svg` (standalone auto-upscaled QR SVG with `>= 5px` per module — always deliver the standalone QR image when QR version exceeds v15 / `~758` chars so phone cameras focus instantly).
+   - The `TF2:` (theme) and `TFL2:` (layout) offline payloads losslessly encode all color, geometry, multi-layer SVG vector, audio synthesis, corner-label styling, 2D coordinate, `#AARRGGBB` alpha, `darkColors`, and metadata (`id`, `name`, `author`, `tags`, `description`) fields with zero server relay (excluding `.tfpack` raster/audio `packAssets` and device-local `wallpaperLocalPath`; see §4.3 wire matrix).
    - Instruct the user: *"Open **TypeFree → 键盘 → 外观集市 → 📷 扫码/导入** and choose Camera Scan or Pick Photo QR to auto-fill the live sandbox."*
-2. **Phone Clipboard 1-Tap Auto-Detect (Mobile AI Chat -> Keyboard Top Bar)**:
-   - When the user copies your JSON block (even inside ```` ```json ```` fences) or `TF2:`/`TFL2:` string on their phone and pops up the TypeFree keyboard in any app, the keyboard top bar automatically shows **`🎨 发现皮肤「Name」· [一键试戴]`** (or **`⌨️ 发现配列「Name」· [一键启用]`**) for 1-tap activation without opening Settings.
+2. **Phone Clipboard 1-Tap Auto-Detect vs Full Paste (`4,000`-char Clipboard Window)**:
+   - When the user copies a compact `TF2:`/`TFL2:` string or JSON (`<= 4,000` chars) on their phone and pops up the TypeFree keyboard, the keyboard top bar automatically shows **`🎨 发现皮肤「Name」· [一键试戴]`** (or **`⌨️ 发现配列「Name」· [一键启用]`**) for 1-tap activation.
+   - **Important**: If the JSON exceeds `~3,800` chars (e.g. multi-layer SVG + `darkColors`), top-bar auto-detect truncates at `4,000` chars — instruct the user either to copy the compact `TF2:` string OR open **TypeFree → 键盘 → 外观集市 → `📷 扫码/导入` → 「粘贴剪贴板口令 / JSON 一键填入」** (which reads the raw clipboard up to `256,000` chars without truncation).
 3. **Unified Clipboard Paste & Deep-Link (`📷 扫码/导入`)**:
    - In **TypeFree → 键盘 → 外观集市 → `📷 扫码/导入`**, tapping **Paste Clipboard Code / JSON** (or expanding manual input) accepts **BOTH `.tftheme.json` themes and `.tflayout.json` layouts**, as well as `TF2:`/`TFL2:`/`TFPACK:` strings and `typefree://theme-preview?t=...` / `typefree://theme-preview?l=...` URIs.
 
 ---
 
-## 4. Theme Engine v2.0 Multi-Layer Vector Extensions & `.tfpack` Rich Asset Packs
+## 4. Theme Engine v2.0 Multi-Layer Vector Extensions & `.tfpack` 32-Key Pop-Out Packs (`v4.0.1+`)
 
-### 4.1 Theme Engine v2.0 Pure-Vector Fields (Zero Bitmap, `TF2:` `0x40` Wire Compatible)
+### 4.1 Theme Engine v2.0 Pure-Vector Fields (Zero Bitmap, `TF2:` `0x40` Offline QR Compatible)
 - **Vertical Keycap Micro-Gradients** (inside `colors` / `darkColors`): `keyCapBgBottom`, `keyCapSecondaryBgBottom`, `spaceBarBgBottom`, `accentKeyBgBottom`.
-- **Per-Key `keyAccents` v2 Overrides**: `bgBottom`, `border`, `shadow`, `subFg`, `cornerLabel` (`<= 4` chars), `iconLayers` (`<= 3` SVG layers in `24x24` viewBox), `iconReplaceLegend` (`true` replaces letter with icon + top-left `cornerLabel`).
+- **Per-Key `keyAccents` v2 Overrides** (`<= 48` entries; keep `<= 12–28` concise SVG keys when targeting crisp `TF2:` QR scan):
+  - **Mandatory `"bg"` rule**: Every `keyAccents["<keyId>"]` object **MUST** specify `"bg": "#RRGGBB"` (entries missing `"bg"` are ignored by the client; set `"bg"` equal to `colors.keyCapBg` if you only want to customize `"fg"`, `"iconLayers"`, or `"cornerLabel"`).
+  - **Target `keyId`s on built-in 26-key QWERTY**: `"q"`..`"m"`, `"comma"`, `"period"`, `"shift"`, `"backspace"`, or whole-row `"row0"`..`"row3"` (**never attach `iconLayers` to `"row0"`..`"row3"`**, as row-level icons replace every letter in that row!). For **Spacebar** and **Enter**, always use `colors.spaceBarBg` / `colors.spaceBarBgBottom` / `spaceBarText` + `spaceBarLayers` and `colors.accentKeyBg` / `accentKeyBgBottom` / `accentKeyText` + `enterKeyLayers` (not `keyAccents["space"]` or `keyAccents["enter"]`).
+  - **Fields**: `bg`, `fg`, `bgBottom`, `border`, `shadow` (auto-derives a hue-matched dark rim when omitted), `subFg` (auto-derives a readable sub-legend when omitted), `cornerLabel` (`<= 4` chars), `iconLayers` (`<= 3` SVG layers in **`24×24`** viewBox, `<= 320` chars/layer, `2..48` cmds), `iconReplaceLegend` (`true` [default] hides centered letter and renders `iconLayers` + `cornerLabel`; **on alpha keys in pure-vector themes, either explicitly set `"cornerLabel": "Q"` OR set `"iconReplaceLegend": false` so the letter never disappears!**).
+- **Global Corner Bubble Label Styling** (also encoded in `TF2:` `0x0200` and applied to `keyAccents[*].cornerLabel` in pure-vector themes):
+  - `cornerLabelAlign`: `"top_start"` (default) | `"top_end"` | `"bottom_start"` | `"bottom_end"`.
+  - `cornerLabelFg` (`#RRGGBB`, e.g. `"#FFFDF0"`), `cornerLabelOutlineColor` (`#RRGGBB` / `#AARRGGBB`, e.g. `"#4A2511"`), `cornerLabelOutlineWidthDp` (`0.0..3.5`, e.g. `2.3` for dual-pass `Stroke + Fill` rounded bubble letters).
 - **Multi-Color Vector Layers (`SvgVectorLayer`: `{ "path", "color", "fill", "strokeWidth", "alpha" }`)**:
-  - `backdropLayers` (`<= 4`, `360x220` viewBox)
-  - `spaceBarLayers` (`<= 5`, `200x44` viewBox)
-  - `enterKeyLayers` (`<= 4`, `64x44` viewBox)
-  - `topOverhangLayers` (`<= 4`, `360x28` viewBox — rendered inside the existing `28.dp` floating overhang above the top divider, zero extra layout height)
-- **Tactile & Shader Controls**:
-  - `shadowStyle`: `"hard_rim"` | `"soft_elevation"`
-  - `aspectMode`: `"meet"` | `"slice"` | `"stretch"`
-  - `shaderEffect`: `"none"` | `"frosted_refraction"` | `"gyro_holo_foil"`
-  - `soundPitch` (`0.75..1.35`), `soundBrightness` (`0.60..1.40`)
-  - `stickerColor`, `stickerTargets` (e.g. `["a","e","i","o","u"]`)
+  - `backdropLayers` (`<= 4` layers, `<= 640` chars/layer, `2..72` cmds): uses **`32×32`** seamless tile viewBox when `customBackdropMode == "tile"` (default), or **`100×60`** full-keyboard viewBox when `customBackdropMode == "cover"`.
+  - `spaceBarLayers` (`<= 5` layers, **`280×46`** viewBox, `<= 640` chars/layer, `2..72` cmds; pair with `"hideSpaceBarText": true` for unobstructed spacebar art).
+  - `enterKeyLayers` (`<= 4` layers, **`64×44`** viewBox, `<= 480` chars/layer, `2..56` cmds).
+  - `topOverhangLayers` (`<= 4` layers, **`360×28`** viewBox, `<= 640` chars/layer, `2..72` cmds — mounted inside the `28.dp` non-touch-intercepting overhang above the top keyboard divider; automatically clips left `144.dp` during preedit composing so composing capsules are never occluded).
+- **Tactile, Acoustic & Sticker Controls**:
+  - `shadowStyle`: `"hard_rim"` (default) | `"soft_elevation"` (ambient drop shadow without hard bottom block).
+  - `aspectMode`: `"meet"` (default, uniform centered fit) | `"slice"` | `"stretch"`.
+  - `shaderEffect`: `"none"` | `"frosted_refraction"` (`O(1)` pre-blurred backdrop refraction per keycap) | `"gyro_holo_foil"` (event-driven AGSL holographic foil on Space/Enter/art keys, `0` redraw at rest).
+  - `soundPitch` (`0.75..1.35`, default `1.0`), `soundBrightness` (`0.60..1.40`, default `1.0`).
+  - `stickerColor` (`#RRGGBB` / `#AARRGGBB`), `stickerTargets` (`<= 48` lowercase key IDs, e.g. `["q","p","a","l"]`; when omitted/empty, corner stickers render on all eligible keys).
+- **QR Density Tip**: `./tools/tf-theme qr` encodes ISO/IEC 18004 Versions 1..40 (`<= 4,296` Base32 chars; aim for `<= 1,852` chars / Version 25 for effortless phone camera scanning). Reuse shared relative SVG sub-paths (`c`, `s`, `q`, `l`, `a`) across repeated motifs so `zlib` LZ77 deduplicates multi-layer art tightly.
 
-### 4.2 `.tfpack` Rich Theme Archive (`<= 1.5 MB` ZIP, Zero Official Website Bandwidth)
-- **Archive Structure** (`<= 24` entries, `<= 1.5 MB` compressed, `<= 4.0 MB` uncompressed, allowed extensions `.json`, `.webp`, `.png`, `.ogg`, `.wav`):
-  - `theme.json` (root manifest with `"schema": "typefree.theme.v2"` and optional `"packAssets"`)
-  - `assets/backdrop.webp`, `assets/spacebar.webp`, `assets/enter.webp`, `assets/key_<id>.webp`
-  - `assets/overhang_idle.webp`, `assets/overhang_left.webp`, `assets/overhang_right.webp` (event-driven left/right paw animation on keystrokes, `0` redraw at rest)
-  - `audio/tap_1.ogg`, `audio/tap_2.ogg`, `audio/space.ogg`, `audio/enter.ogg` (`<= 48 KB` per sample)
+### 4.2 `.tfpack` Rich Theme Archive & 32-Key Pop-Out Pedestal System (`<= 1.5 MB` ZIP)
+- **Archive Guardrails**: Standard `.zip` renamed `.tfpack`; `<= 1.5 MB` compressed, `<= 4.0 MB` uncompressed, `<= 48` entries; allowed extensions: `.json`, `.webp`, `.png`, `.ogg`, `.wav` (`<= 48 KB` per audio sample); relative asset paths must match `^[a-zA-Z0-9._/-]{3,96}$` (ASCII only, no `..` or leading `/`); decoded GPU/RAM bitmap cache strictly bounded `<= 16 MB`.
+- **Root Manifest** (`theme.json` or `manifest.tftheme.json`, `"schema": "typefree.theme.v1"` or `"typefree.theme.v2"`):
+  - **Pop-Out Half-Height Pedestal & Auto Corner Legend** (activates on keys that resolve a `.tfpack` sprite via `keyImages` or `keyAtlasImage`, across both 26-key QWERTY and 9-key T9):
+    - `keyBaseHeightRatio` (`0.45..1.0`, default `1.0`; e.g. `0.62` renders the rounded keycap frame across the bottom `62%` of the cell while the `.tfpack` character sprite rises unclipped above it).
+    - `keyArtOverflowTopDp` (`0.0..10.0`, default `0.0`; extra upward unclipped headroom in `dp`, e.g. `5.5`).
+    - `autoCornerLegend` (`boolean`, default `false`; when `true`, keys with `.tfpack` sprite art automatically hide the large center glyph and render their dynamic letter/symbol as a corner bubble label styled by `cornerLabelAlign` / `cornerLabelFg` / `cornerLabelOutlineColor` / `cornerLabelOutlineWidthDp` in `0.0..3.5`).
+  - **`packAssets` Object**:
+    - `keyAtlasImage` (recommended for 32-key full-board character skins, e.g. `"assets/key_atlas.webp"`, decoded up to `1280×720`): single sprite sheet sliced on-device by `keyAtlasCols` (`1..12`, default `8`) × `keyAtlasRows` (`1..8`, default `4`) following `keyAtlasOrder` (defaults to the 32-key order `["q","w","e","r","t","y","u","i","o","p", "a","s","d","f","g","h","j","k","l", "z","x","c","v","b","n","m", "shift","backspace","sym_123","lang","space","enter"]`, with automatic 9-key T9 & 3×4 numpad fallback mapping).
+    - `backdropImage` (`"assets/backdrop.webp"`), `spaceBarImage` (`"assets/spacebar.webp"`), `spaceBarPressedImage`, `enterKeyImage` (`"assets/enter.webp"`), `keyImages` (`{ "<keyId>": "assets/keys/<id>.webp" }`, up to `48` per-key overrides).
+    - `overhangIdleImage`, `overhangLeftImage`, `overhangRightImage` (event-driven left/right paw swap on keystrokes inside the `28.dp` top overhang, `0` redraw at rest).
+    - `audioTap1`, `audioTap2`, `audioSpace`, `audioEnter` (`"audio/tap_1.ogg"` / `.wav`, `<= 48 KB` each).
 - **CLI Packaging & Verification**:
   ```bash
   python3 tools/tf_theme.py pack my-pack-dir/ --out my-pack.tfpack --qr-out previews/my-pack-qr.svg
   python3 tools/tf_theme.py lint my-pack.tfpack
   ```
-- **QR & Distribution**: `TFPACK:<theme_id_or_https_url>#<sha256_prefix16>` resolves via GitHub Releases (`tfpacks-v1`) + CDN mirrors (`ghfast.top` / `gh-proxy.com`), never via `typefree.xuezhao.space`.
+- **QR & Distribution**: `TFPACK:<theme_id_or_https_url>#<sha256_prefix16>` resolves via GitHub Releases (`tfpacks-v1`) + CDN mirrors (`ghfast.top` / `gh-proxy.com`), never consuming official website bandwidth. Public Bazaar submissions must use original, public-domain, or creator-authorized artwork/audio.
+
+### 4.3 `TF2:` Offline QR vs `.tfpack` Coverage & Runtime Activation Matrix
+
+| Field Group | Encoded in `TF2:` QR? | Runtime Effect in Pure-Vector Theme (`.tftheme.json` / `TF2:`) | Runtime Effect in `.tfpack` Rich Archive |
+| :--- | :---: | :--- | :--- |
+| `colors` / `darkColors` (`*BgBottom`), `shapeKind`, `shadowStyle`, `aspectMode`, `shaderEffect`, `soundPitch`, `soundBrightness`, `stickerColor`, `stickerTargets`, `backdropLayers`, `spaceBarLayers`, `enterKeyLayers`, `topOverhangLayers`, `keyAccents` (`iconLayers`, `cornerLabel`) | Yes (`0x40` / `0x0001..0x0100`) | Active immediately | Active immediately |
+| `cornerLabelAlign`, `cornerLabelFg`, `cornerLabelOutlineColor`, `cornerLabelOutlineWidthDp` (`0.0..3.5`) | Yes (`0x40` / `0x0200`) | Styles `keyAccents[*].cornerLabel` bubble badges | Styles both `autoCornerLegend` dynamic labels and `keyAccents[*].cornerLabel` |
+| `keyBaseHeightRatio` (`0.45..1.0`), `keyArtOverflowTopDp` (`0.0..10.0`), `autoCornerLegend` | Yes (`0x40` / `0x0200`) | Stored losslessly; visual pop-out pedestal activates only when key has raster sprite art (`hasKeyArt`) | Active on all keys backed by `keyAtlasImage` or `keyImages` |
+| `packAssets` (`keyAtlasImage`, `keyImages`, `backdropImage`, `spaceBarImage`, `enterKeyImage`, `overhang*Image`, `audio*`) | No (use `TFPACK:` QR or `.tfpack` file) | Ignored (no archive assets present) | Loaded from `.tfpack` ZIP (`<= 16 MB` bounded bitmap cache) |
+| `wallpaperLocalPath` | No (device-local only) | Ignored in Bazaar / QR | Ignored in Bazaar / QR |
+
+### 4.4 Complete v2.0 Pure-Vector & `.tfpack` Reference Examples
+
+#### Example A — Theme Engine v2.0 Multi-Layer Vector Theme (`TF2:` Offline QR Ready)
+```json
+{
+  "schema": "typefree.theme.v2",
+  "id": "salt-blue-puppy-v2",
+  "name": "海盐奶白小狗 v2",
+  "nameEn": "Salt Blue Puppy v2",
+  "author": "TypeFree Studio",
+  "version": "1.0.0",
+  "description": "灰蓝米白球帽微渐变，空格双小狗探头插画与暖橘星火水滴音",
+  "tags": ["萌宠", "奶油风", "水滴音", "v2矢量"],
+  "shapeKind": "rounded",
+  "cornerRadiusDp": 10.5,
+  "funcCornerRadiusDp": 11.5,
+  "bottomRimDp": 1.8,
+  "shadowStyle": "hard_rim",
+  "fontKind": "rounded",
+  "cornerLabelAlign": "bottom_end",
+  "cornerLabelFg": "#FFFDF5",
+  "cornerLabelOutlineColor": "#3A4E63",
+  "cornerLabelOutlineWidthDp": 2.1,
+  "customBackdropMode": "tile",
+  "backdropLayers": [
+    {"path": "M 6 6 m -1.4 0 a 1.4 1.4 0 1 0 2.8 0 a 1.4 1.4 0 1 0 -2.8 0 M 22 18 m -1.1 0 a 1.1 1.1 0 1 0 2.2 0 a 1.1 1.1 0 1 0 -2.2 0", "color": "#B8C4D0", "fill": true, "alpha": 0.45}
+  ],
+  "hideSpaceBarText": true,
+  "spaceBarLayers": [
+    {"path": "M 108 44 C 108 30 132 30 132 44 Z M 148 44 C 148 30 172 30 172 44 Z", "color": "#FFFDF9", "fill": true},
+    {"path": "M 108 44 C 108 30 132 30 132 44 M 148 44 C 148 30 172 30 172 44", "color": "#2E4257", "fill": false, "strokeWidth": 1.6}
+  ],
+  "enterKeyLayers": [
+    {"path": "M 42 16 L 42 26 L 22 26 M 28 20 L 22 26 L 28 32", "color": "#FFFFFF", "fill": false, "strokeWidth": 2.2}
+  ],
+  "topOverhangLayers": [
+    {"path": "M 278 28 C 278 12 306 12 306 28 Z", "color": "#FFFDF9", "fill": true},
+    {"path": "M 278 28 C 278 12 306 12 306 28", "color": "#2E4257", "fill": false, "strokeWidth": 1.5}
+  ],
+  "keyAccents": {
+    "q": {
+      "bg": "#FFFDF9",
+      "bgBottom": "#EFEAE0",
+      "fg": "#2E4257",
+      "cornerLabel": "Q",
+      "iconReplaceLegend": true,
+      "iconLayers": [
+        {"path": "M 6 19 C 6 10 18 10 18 19 Z", "color": "#E8C396", "fill": true},
+        {"path": "M 6 19 C 6 10 18 10 18 19", "color": "#4A3525", "fill": false, "strokeWidth": 1.4}
+      ]
+    },
+    "a": {"bg": "#FFFDF9", "bgBottom": "#EFEAE0", "fg": "#8A6A1E"}
+  },
+  "particleEffect": "star_sparks",
+  "particleColor": "#E0A05C",
+  "soundPackId": "water_drop",
+  "soundPitch": 1.08,
+  "soundBrightness": 1.12,
+  "colors": {
+    "isDark": false,
+    "keyboardCanvas": "#E6ECEF",
+    "keyboardCanvasBottom": "#DCE4E9",
+    "keyCapBg": "#FFFDF9",
+    "keyCapBgBottom": "#EFEAE0",
+    "keyCapPressedBg": "#E2E8EE",
+    "keyCapSecondaryBg": "#D5DFE7",
+    "keyCapSecondaryBgBottom": "#C5D2DC",
+    "keyCapSecondaryText": "#2E4257",
+    "spaceBarBg": "#FFFDF9",
+    "spaceBarBgBottom": "#EFEAE0",
+    "accentKeyBg": "#4A6580",
+    "accentKeyBgBottom": "#395068",
+    "accentKeyText": "#FFFFFF",
+    "keyBorder": "#BFCBD6",
+    "keyShadow": "#9EB0C0",
+    "keyPopupBg": "#FFFFFF",
+    "keyTextPrimary": "#2E4257",
+    "keyTextMuted": "#5F6B78",
+    "capsuleTrackBg": "#DCE4EA",
+    "capsuleSelectedBg": "#FFFFFF",
+    "pulseHaloColor": "#4A6580",
+    "cardElevatedBg": "#F7F9FB"
+  }
+}
+```
+
+#### Example B — `.tfpack` 32-Key Pop-Out Pedestal Root `theme.json` Snippet
+```json
+{
+  "schema": "typefree.theme.v2",
+  "id": "meadow-puppies-pack",
+  "name": "牧场小狗探头包",
+  "author": "Creator Name",
+  "version": "1.0.0",
+  "description": "32 键独立插画探头破框键帽，右下描边圆体角标与清脆水滴采样音",
+  "tags": ["tfpack", "全异画", "破框键帽"],
+  "shapeKind": "rounded",
+  "cornerRadiusDp": 11.0,
+  "keyBaseHeightRatio": 0.62,
+  "keyArtOverflowTopDp": 5.5,
+  "autoCornerLegend": true,
+  "cornerLabelAlign": "bottom_end",
+  "cornerLabelFg": "#FFFDF0",
+  "cornerLabelOutlineColor": "#4A2511",
+  "cornerLabelOutlineWidthDp": 2.3,
+  "packAssets": {
+    "backdropImage": "assets/backdrop.webp",
+    "keyAtlasImage": "assets/key_atlas.webp",
+    "keyAtlasCols": 8,
+    "keyAtlasRows": 4,
+    "audioTap1": "audio/tap_1.ogg",
+    "audioSpace": "audio/space.ogg",
+    "audioEnter": "audio/enter.ogg"
+  },
+  "colors": {
+    "isDark": false,
+    "keyboardCanvas": "#F8EFEA",
+    "keyCapBg": "#FFE5EC",
+    "keyCapSecondaryBg": "#F6D5DF",
+    "accentKeyBg": "#8A5038",
+    "accentKeyText": "#FFFDF5",
+    "keyBorder": "#C99AA8",
+    "keyShadow": "#B88493",
+    "keyTextPrimary": "#4A2511",
+    "keyTextMuted": "#7A5240"
+  }
+}
+```

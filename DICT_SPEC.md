@@ -6,13 +6,14 @@ This document is the authoritative machine specification for AI assistants and C
 
 ## 1. Choosing the Right Target Format
 
-TypeFree supports **4 distinct import targets** depending on how the user inputs text:
+TypeFree offers **built-in 1-tap open-source presets** plus **4 custom import targets** depending on how the user inputs text:
 
-| Target | Best For | Output File | Phone Import Entry in TypeFree |
+| Target | Best For | Output File | Phone Import Entry in TypeFree (`v4.0.1+`) |
 | :--- | :--- | :--- | :--- |
+| **0. Official 1-Tap Presets & Bazaar Schemas (Check First!)** | **XKJD6 (`星空键道6`)**, **Wubi 86 (`五笔86`)**, **Tiger (`虎码字词/单字`)** *(both editions)*; plus **Yi (`逸码`)**, **Cangjie 5 (`仓颉五代`)**, **Quick 5 (`速成五代`)**, **Luna Pinyin (`朙月拼音`)**, **Pocket Simp (`袖珍简化字拼音`)** *(Official Full 1-tap; on `foss-libre`, download `<id>.zip` from Bazaar `schemas-v1` and import via Target 3)* | *Built-in 1-tap download* | `键盘 → 词库` (官方完整版一键下载部署，左上角二级方案工具箱秒切；开源版支持前 4 款一键预设及手动导入 `.zip`) |
 | **1. Pinyin Shared Sub-Dict (`pinyin`)** | Users typing with **Full Pinyin (`雾凇全拼`)**, **9-Key T9 (`九键拼音`)**, or **any of the 6 Shuangpin layouts (`小鹤/自然码/微软/搜狗/智能ABC/紫光双拼`)** | `<id>.dict.yaml` | `键盘 → 词库 → 📥 导入自定义拼音词库` |
-| **2. Codetable Extension Sub-Dict (`ext`)** | Users typing with **Xiaohe YinXing (`小鹤音形`)**, **Wubi 86 (`五笔86`)**, **Tiger Code (`虎码`)**, **XKJD6 (`键道6`)**, or custom shape tables | `<id>.dict.yaml` or `<id>.tsv` | `键盘 → 词库 → 码表进阶管理 → 分类子词库 (ext/)` |
-| **3. Full Custom Rime Schema (`rime-zip`)** | Users migrating a complete desktop Rime schema (`Squirrel` / `Weasel` / `Fcitx5`) to Android | `<schema_id>.zip` | `键盘 → 词库 → 导入 Rime 方案包 (.zip)` |
+| **2. Codetable Extension Sub-Dict (`ext`)** | Users typing with **Xiaohe YinXing (`小鹤音形`)**, **Wubi 86 (`五笔86`)**, **Tiger Code (`虎码`)**, **XKJD6 (`键道6`)**, **Yi (`逸码`)**, or custom shape tables | `<id>.dict.yaml` or `<id>.tsv` | `键盘 → 词库 → 码表进阶管理 → 分类子词库 (ext/)` |
+| **3. Full Custom Rime Schema (`rime-zip`)** | Users migrating a custom/modified desktop Rime schema (`Squirrel` / `Weasel` / `Fcitx5`, e.g. 声笔、郑码、山人、魔改小鹤) to Android | `<schema_id>.zip` | `键盘 → 词库 → 导入 Rime 方案包 (.zip)` |
 | **4. AI Voice & LLM Hotwords (`hotwords`)** | Fixing homophone errors in **Voice Dictation (`语音输入`)** for proper nouns, names, brands, medical/tech jargon | `<id>.hotwords.txt` | `语音与 AI → 个人词典 → 批量导入` (paste text) |
 
 > **Tip for AI Agents**: When a user gives you a domain glossary (e.g., medical drugs, legal terms, company names, anime/game terms) without specifying a single mode, generate **both** Target 1 (`<id>.dict.yaml` for Pinyin/Shuangpin/T9 typing) **and** Target 4 (`<id>.hotwords.txt` for AI voice recognition).
@@ -100,13 +101,15 @@ When packaging a desktop Rime directory (`Weasel` / `Squirrel` / `ibus-rime` / `
    - **Missing `symbols.yaml`**: TypeFree's built-in Rime assets do not ship desktop `symbols.yaml`. If `<schema_id>.schema.yaml` declares `punctuator/import_preset: symbols` without bundling `symbols.yaml`, change it to `import_preset: default` (done automatically by `tf-dict pack-schema`).
    - **Missing `essay.txt`**: If any `.dict.yaml` declares `use_preset_vocabulary: true` without bundling `essay.txt`, set `use_preset_vocabulary: false` (done automatically by `tf-dict pack-schema`).
    - **External `schema/dependencies` (reverse-lookup / auxiliary dicts)**: Check `schema/dependencies` (e.g. `pinyin_simp`, `sucheng`). Missing dependencies will be skipped with a warning during `librime` deployment (the main dictionary still compiles), so either bundle the dependency schemas/dicts or explicitly tell the user that those reverse-lookup entries require separate installation.
+   - **Simplified / Traditional Global Toggle Compatibility (`traditionalization` / `simplification`)**: TypeFree's global Simplified/Traditional button toggles the Rime option names **`traditionalization`** and **`simplification`** (it does **NOT** toggle `zh_simp` or `zh_hant`). For Simplified-base custom schemas, declare `switches: - name: traditionalization` paired with `engine/filters: - simplifier@traditionalize` (`traditionalize/option_name: traditionalization`, `opencc_config: s2t.json`) so the keyboard's global Simp/Trad toggle works out of the box. (Note: For custom Traditional-native schemas outside the built-in `cangjie5`/`quick5`/`luna_pinyin`/`terra_pinyin` presets, both `simplification` and `traditionalization` receive the same boolean on toggle, so test `t2s` polarity on device.)
 4. **Optional `typefree.toml` override (Authoritative `TypeFreeTomlParser` Schema)**:
-   - Include a root `typefree.toml` whenever a schema uses **variable-length topup** (e.g. `yi` 逸码 2–6 codes, `xkjd6` 星空键道 6, 声笔) or **non-4-code fixed shape length** (e.g. 5-code Cangjie), so both `v3.9.x` and `v4.0+` clients apply exact behavior without misclassifying it as 4-code `FIXED_SHAPECODE`.
+   - Include a **root** `typefree.toml` (at the same directory level as `<schema_id>.schema.yaml`) whenever a schema uses **variable-length topup** (e.g. `yi` 逸码 1–6 codes, `xkjd6` 星空键道 6, 声笔) or **non-4-code fixed shape length** (e.g. 5-code Cangjie), so both `v3.9.x` and `v4.0+` clients apply exact behavior without misclassifying it as 4-code `FIXED_SHAPECODE`.
+   - **Important Overlay Rule**: `TypeFreeTomlParser.parse` overlays only the keys explicitly present in `typefree.toml` onto the auto-inferred `SchemaProfile`. Setting `archetype` alone does **NOT** automatically reset `max_code_length` or commit flags — always explicitly write the companion keys shown below.
    - **Exact valid `archetype` enum values** (MUST match `SchemaArchetype` verbatim):
-     - `FIXED_YINXING` — 4-code sound-shape codetables (e.g. Xiaohe Flypy; enables empty-code 2+(1~2) reverse split by default)
-     - `PUSH_TOPUP_CODE` — variable-length / character-space separation topup codetables delegated natively to `librime` (e.g. `xkjd6`, `yi`, 声笔; sets `max_code_length = 0`, `fifth_key_top_commit = false`, `auto_commit_unique_full = false`)
-     - `FIXED_SHAPECODE` — fixed-length pure shape codetables (e.g. Wubi 86, Tiger, Cangjie 5; disables reverse split)
-     - `SENTENCE_PINYIN` — continuous Pinyin / multi-syllable schemas (`max_code_length = 0`, `lock_natural_order = false`, `allow_auto_learn = true`)
+     - `FIXED_YINXING` — 4-code sound-shape codetables (e.g. Xiaohe Flypy; pair with `max_code_length = 4`, `reverse_split_enabled = true`)
+     - `PUSH_TOPUP_CODE` — variable-length / character-space separation topup codetables delegated natively to `librime` (e.g. `xkjd6`, `yi`, 声笔; **must explicitly write** `max_code_length = 0`, `fifth_key_top_commit = false`, `auto_commit_unique_full = false`, `reverse_split_enabled = false`)
+     - `FIXED_SHAPECODE` — fixed-length pure shape codetables (e.g. Wubi 86, Tiger, Cangjie 5; pair with explicit `max_code_length` such as `4` or `5` and `reverse_split_enabled = false`)
+     - `SENTENCE_PINYIN` — continuous Pinyin / multi-syllable schemas (**must explicitly write** `max_code_length = 0`, `lock_natural_order = false`, `allow_auto_learn = true`)
    - **Exact supported keys** (unknown keys are ignored by older clients and rejected by `tf-dict lint`):
      - Strings: `schema_id`, `display_name`, `archetype`, `overlay_guide_key` (`";"` or `""` / `"none"` to disable), `reverse_lookup_dict`, `speller_alphabet`
      - Integer: `max_code_length` (`0` = unlimited / variable length)
@@ -129,12 +132,13 @@ When packaging a desktop Rime directory (`Weasel` / `Squirrel` / `ibus-rime` / `
 
 TypeFree's Personal Dictionary (`语音与 AI → 个人词典 → 批量导入`) corrects homophones in both on-device `sherpa-onnx` ASR and cloud BYOK LLM pipelines.
 
-### 5.1 Line Syntax
-One entry per line (`UTF-8` plain text, lines starting with `//` are ignored):
+### 5.1 Line Syntax & Reserved Delimiters
+One entry per line (`UTF-8` plain text, lines starting with `//` or `#` are ignored):
 ```text
 <标准词条> = <常见同音误词1>, <同音误词2> # <分类或备注>
 ```
 - If no homophone variants are needed, `<标准词条>` alone (or `<标准词条> # <备注>`) is also valid.
+- **Delimiter Caution**: The client parser splits lines on `=`, `:`, `：`, `->`, and `#`. Avoid bare terms containing literal `#` or `:` (such as `C#` or `Re:Zero`) in batch import — write spoken/ASCII equivalents (e.g. `CSharp = c sharp`) instead so the term is not split mid-word.
 
 ### 5.2 Example `.hotwords.txt`
 ```text
@@ -144,3 +148,33 @@ DeepSeek = deep seek, 迪普西克 # AI模型
 阿司匹林 = 阿斯匹林 # 常用药名
 Kubernetes = k8s, 库伯内蒂斯 # 云原生
 ```
+
+---
+
+## 6. Standard 5: Publishing Open-Source Rime Schemas to TypeFree Bazaar (`schemas/<id>.tfschema.json`)
+
+Maintainers and open-source Rime schema authors can register redistributable open-source schemas (GPL / LGPL / MIT / Apache-2.0 — never proprietary/EULA-restricted tables) under `schemas/<id>.tfschema.json` so TypeFree `v4.0+` users can install them in 1 tap:
+
+```json
+{
+  "schema": "typefree.schema.v1",
+  "id": "yi",
+  "name": "逸码",
+  "nameEn": "Yi Code (26-Root Top-Up)",
+  "nameHant": "逸碼",
+  "license": "GPL-3.0",
+  "archetypeLabel": "单字顶功 (PUSH_TOPUP_CODE)",
+  "archetypeLabelEn": "Single-Char Push-Topup",
+  "archetypeLabelHant": "單字頂功 (PUSH_TOPUP_CODE)",
+  "description": "开源 26 码元单字顶功方案，支持变长 1～6 码原生顶屏与简繁拆分提示。",
+  "descriptionEn": "Open-source 26-root single-character push-topup schema with variable 1–6 code native auto-push.",
+  "descriptionHant": "開源 26 碼元單字頂功方案，支援變長 1～6 碼原生頂屏與簡繁拆分提示。",
+  "zipFile": "yi.zip",
+  "updatedAt": "2026-12-02",
+  "sizeBytes": 151362,
+  "sha256": "<full_64_hex_sha256_of_zip>",
+  "url": "https://github.com/dengxuezhao/typefree-bazaar/releases/download/schemas-v1/yi.zip"
+}
+```
+- `url` must point to `https://github.com/...` or `https://raw.githubusercontent.com/...` (enforced by both `tf-theme build-bazaar` and the Android client). When submitting a PR for a new schema, attach `<id>.zip` to the PR description so maintainers can upload `<id>.zip` to the `schemas-v1` GitHub Release **before** merging `schemas/<id>.tfschema.json` (preventing 404s).
+- Package `<id>.zip` via `./tools/tf-dict pack-schema` and pass `./tools/tf-dict lint <id>.zip` (`0` errors) before computing `sizeBytes` and `sha256`.

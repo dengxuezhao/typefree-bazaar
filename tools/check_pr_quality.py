@@ -38,11 +38,24 @@ def parse_rgb(raw: Any) -> Optional[Tuple[int, int, int]]:
     if not isinstance(raw, str):
         return None
     s = raw.strip().lstrip("#")
-    if len(s) == 6:
-        return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
-    if len(s) == 8:
-        return (int(s[2:4], 16), int(s[4:6], 16), int(s[6:8], 16))
+    try:
+        if len(s) == 6:
+            return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
+        if len(s) == 8:
+            return (int(s[2:4], 16), int(s[4:6], 16), int(s[6:8], 16))
+    except ValueError:
+        return None
     return None
+
+
+def _safe_float(raw: Any, default: float) -> float:
+    if raw is None or isinstance(raw, bool):
+        return default
+    try:
+        v = float(raw)
+        return v if math.isfinite(v) else default
+    except Exception:
+        return default
 
 
 def palette_distance(a: Dict[str, Any], b: Dict[str, Any]) -> Optional[float]:
@@ -93,9 +106,41 @@ def theme_sensory_traits(data: Dict[str, Any]) -> List[str]:
         traits.append(f"keyAccents({len(data['keyAccents'])})")
     if isinstance(data.get("darkColors"), dict) and data["darkColors"]:
         traits.append("dualMode(darkColors)")
-    key_alpha = data.get("keyCapAlpha")
-    if isinstance(key_alpha, (int, float)) and key_alpha < 0.99:
+    key_alpha = _safe_float(data.get("keyCapAlpha"), 1.0)
+    if key_alpha < 0.99:
         traits.append(f"keyCapAlpha={key_alpha}")
+    if str(data.get("shadowStyle", "hard_rim")).lower() != "hard_rim":
+        traits.append(f"shadowStyle={data.get('shadowStyle')}")
+    if str(data.get("shaderEffect", "none")).lower() != "none":
+        traits.append(f"shaderEffect={data.get('shaderEffect')}")
+    s_pitch = _safe_float(data.get("soundPitch"), 1.0)
+    s_bright = _safe_float(data.get("soundBrightness"), 1.0)
+    if abs(s_pitch - 1.0) > 0.01 or abs(s_bright - 1.0) > 0.01:
+        traits.append("acousticTuning(pitch/brightness)")
+    non_empty_canvases = [
+        vk
+        for vk in ("backdropLayers", "spaceBarLayers", "enterKeyLayers", "topOverhangLayers")
+        if isinstance(data.get(vk), list)
+        and any(isinstance(it, dict) and str(it.get("path") or "").strip() for it in data[vk])
+    ]
+    if non_empty_canvases:
+        traits.append(f"v2VectorLayers({'+'.join(non_empty_canvases)})")
+    colors_obj = data.get("colors")
+    if isinstance(colors_obj, dict):
+        has_real_grad = False
+        for top_k, bot_k in (
+            ("keyCapBg", "keyCapBgBottom"),
+            ("keyCapSecondaryBg", "keyCapSecondaryBgBottom"),
+            ("spaceBarBg", "spaceBarBgBottom"),
+            ("accentKeyBg", "accentKeyBgBottom"),
+        ):
+            r_top = parse_rgb(colors_obj.get(top_k) or colors_obj.get("keyCapBg"))
+            r_bot = parse_rgb(colors_obj.get(bot_k))
+            if r_bot is not None and r_top != r_bot:
+                has_real_grad = True
+                break
+        if has_real_grad:
+            traits.append("keycapMicroGradient(*BgBottom)")
     return traits
 
 
@@ -155,7 +200,7 @@ def main() -> int:
         if not isinstance(tags, list) or len(tags) < 1:
             item_warns.append("建议至少填写 1 个 tags 便于集市分类检索")
 
-        if schema == "typefree.theme.v1" or tf.parent.name == "themes":
+        if schema in ("typefree.theme.v1", "typefree.theme.v2") or tf.parent.name == "themes":
             traits = theme_sensory_traits(data)
             if len(traits) < 3:
                 item_errs.append(

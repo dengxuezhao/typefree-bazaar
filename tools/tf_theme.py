@@ -56,10 +56,14 @@ VALID_SOUNDS = {"system", "hifi_thocky", "cherry_blue", "topre_silent", "retro_t
 VALID_SHADOW_STYLES = {"hard_rim", "soft_elevation"}
 VALID_ASPECT_MODES = {"meet", "slice", "stretch"}
 VALID_SHADER_EFFECTS = {"none", "frosted_refraction", "gyro_holo_foil"}
+VALID_CORNER_LABEL_ALIGNS = {"top_start", "bottom_end", "bottom_start", "top_end"}
+MAX_KEY_OVERRIDES = 48
+SAFE_REL_ASSET_RE = re.compile(r"^[a-zA-Z0-9._/-]{3,96}$")
+SAFE_KEY_ID_RE = re.compile(r"^[a-z0-9_]{1,16}$")
 TFPACK_ALLOWED_EXTS = {".json", ".webp", ".png", ".ogg", ".wav"}
 TFPACK_MAX_ARCHIVE_BYTES = 1_572_864
 TFPACK_MAX_UNCOMPRESSED_BYTES = 4_194_304
-TFPACK_MAX_ENTRIES = 24
+TFPACK_MAX_ENTRIES = 48
 TFPACK_MAX_AUDIO_BYTES = 49_152
 VALID_ROLES = {
     "char",
@@ -107,6 +111,21 @@ def sanitize_svg_path(raw: Any, max_len: int, max_cmds: int) -> Tuple[str, Optio
     if not (2 <= cmd_cnt <= max_cmds):
         return "", f"SVG Path 指令数 ({cmd_cnt}) 超出安全区间 [2, {max_cmds}]"
     return clean, None
+
+
+def _as_bool(raw: Any, default: bool) -> bool:
+    if raw is None:
+        return default
+    if isinstance(raw, bool):
+        return raw
+    if isinstance(raw, str):
+        s = raw.strip().lower()
+        if s in ("true", "1", "yes"):
+            return True
+        if s in ("false", "0", "no"):
+            return False
+        return default
+    return bool(raw)
 
 
 def parse_hex_rgb(raw: Any) -> Optional[Tuple[int, int, int, int]]:
@@ -178,28 +197,66 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         if v not in allowed:
             issues.append({"field": enum_key, "severity": "ERROR", "message": f"未知枚举值 '{v}'，可选: {sorted(allowed)}"})
 
-    radius = float(data.get("cornerRadiusDp", 6.5))
-    if not (0.0 <= radius <= 22.0):
+    def _req_float(obj: Dict[str, Any], key: str, default_v: float, label_field: Optional[str] = None) -> Optional[float]:
+        raw_v = obj.get(key, default_v)
+        if raw_v is None:
+            raw_v = default_v
+        if isinstance(raw_v, bool):
+            issues.append({"field": label_field or key, "severity": "ERROR", "message": f"{label_field or key} 必须是数值，当前为布尔值 {raw_v}"})
+            return None
+        try:
+            fv = float(raw_v)
+            if not math.isfinite(fv):
+                raise ValueError("non-finite")
+            return fv
+        except Exception:
+            issues.append({"field": label_field or key, "severity": "ERROR", "message": f"{label_field or key} 必须是合法数值，当前为 {raw_v!r}"})
+            return None
+
+    def _req_int(obj: Dict[str, Any], key: str, default_v: int, label_field: Optional[str] = None) -> Optional[int]:
+        raw_v = obj.get(key, default_v)
+        if raw_v is None:
+            raw_v = default_v
+        if isinstance(raw_v, bool):
+            issues.append({"field": label_field or key, "severity": "ERROR", "message": f"{label_field or key} 必须是整数，当前为布尔值 {raw_v}"})
+            return None
+        try:
+            return int(raw_v)
+        except Exception:
+            issues.append({"field": label_field or key, "severity": "ERROR", "message": f"{label_field or key} 必须是合法整数，当前为 {raw_v!r}"})
+            return None
+
+    radius = _req_float(data, "cornerRadiusDp", 6.5)
+    if radius is not None and not (0.0 <= radius <= 22.0):
         issues.append({"field": "cornerRadiusDp", "severity": "ERROR", "message": f"圆角 {radius}dp 超出安全区间 [0, 22]"})
 
-    rim = float(data.get("bottomRimDp", 1.25))
-    if not (0.0 <= rim <= 4.0):
+    rim = _req_float(data, "bottomRimDp", 1.25)
+    if rim is not None and not (0.0 <= rim <= 4.0):
         issues.append({"field": "bottomRimDp", "severity": "ERROR", "message": f"底边阴影厚度 {rim}dp 超出安全区间 [0, 4]"})
 
-    cand_corner = float(data.get("candidateCornerDp", 8.0))
-    if not (0.0 <= cand_corner <= 20.0):
+    cand_corner = _req_float(data, "candidateCornerDp", 8.0)
+    if cand_corner is not None and not (0.0 <= cand_corner <= 20.0):
         issues.append({"field": "candidateCornerDp", "severity": "ERROR", "message": f"候选框圆角 {cand_corner}dp 超出安全区间 [0, 20]"})
 
-    cand_bw = float(data.get("candidateBorderWidthDp", 1.0))
-    if not (0.0 <= cand_bw <= 3.0):
+    cand_bw = _req_float(data, "candidateBorderWidthDp", 1.0)
+    if cand_bw is not None and not (0.0 <= cand_bw <= 3.0):
         issues.append({"field": "candidateBorderWidthDp", "severity": "ERROR", "message": f"候选框线宽 {cand_bw}dp 超出安全区间 [0, 3]"})
 
-    key_alpha = float(data.get("keyCapAlpha", 1.0))
-    if not (0.0 <= key_alpha <= 1.0):
+    key_alpha = _req_float(data, "keyCapAlpha", 1.0)
+    if key_alpha is not None and not (0.0 <= key_alpha <= 1.0):
         issues.append({"field": "keyCapAlpha", "severity": "ERROR", "message": f"键帽不透明度 {key_alpha} 超出区间 [0.0, 1.0]"})
 
-    max_p = int(data.get("maxParticles", 32))
-    if not (0 <= max_p <= 64):
+    if "badgeAlpha" in data and data["badgeAlpha"] is not None:
+        b_alpha = _req_float(data, "badgeAlpha", 0.85)
+        if b_alpha is not None and not (0.30 <= b_alpha <= 1.0):
+            issues.append({"field": "badgeAlpha", "severity": "ERROR", "message": f"副标透明度 {b_alpha} 超出安全区间 [0.30, 1.0]"})
+    if "hapticScale" in data and data["hapticScale"] is not None:
+        h_scale = _req_float(data, "hapticScale", 1.0)
+        if h_scale is not None and not (0.4 <= h_scale <= 1.6):
+            issues.append({"field": "hapticScale", "severity": "ERROR", "message": f"震感倍率 {h_scale} 超出安全区间 [0.4, 1.6]"})
+
+    max_p = _req_int(data, "maxParticles", 36)
+    if max_p is not None and not (0 <= max_p <= 64):
         issues.append({"field": "maxParticles", "severity": "ERROR", "message": f"粒子数上限 {max_p} 超出性能护栏 [0, 64]"})
 
     if "particleColor" in data and data["particleColor"] is not None:
@@ -209,8 +266,8 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         if parse_hex_rgb(data["backdropPatternColor"]) is None:
             issues.append({"field": "backdropPatternColor", "severity": "ERROR", "message": f"backdropPatternColor 十六进制颜色格式非法: {data['backdropPatternColor']}"})
     if "backdropPatternAlpha" in data and data["backdropPatternAlpha"] is not None:
-        pat_alpha = float(data.get("backdropPatternAlpha", 0.22))
-        if not (0.03 <= pat_alpha <= 0.60):
+        pat_alpha = _req_float(data, "backdropPatternAlpha", 0.22)
+        if pat_alpha is not None and not (0.03 <= pat_alpha <= 0.60):
             issues.append({"field": "backdropPatternAlpha", "severity": "ERROR", "message": f"底纹透明度 {pat_alpha} 超出安全区间 [0.03, 0.60]"})
 
     _, st_err = sanitize_svg_path(data.get("customStickerPath"), 280, 36)
@@ -230,25 +287,55 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         elif len(sp_val.strip()) > max_sp_len:
             issues.append({"field": sp_field, "severity": "WARNING", "message": f"{sp_field} 长度超过建议上限 {max_sp_len} 字符"})
     if "spaceBarFontSizeSp" in data and data["spaceBarFontSizeSp"] is not None:
-        sp_fs = float(data.get("spaceBarFontSizeSp", 0.0))
-        if sp_fs > 0.0 and not (7.5 <= sp_fs <= 16.0):
+        sp_fs = _req_float(data, "spaceBarFontSizeSp", 0.0)
+        if sp_fs is not None and sp_fs > 0.0 and not (7.5 <= sp_fs <= 16.0):
             issues.append({"field": "spaceBarFontSizeSp", "severity": "ERROR", "message": f"spaceBarFontSizeSp={sp_fs} 超出安全区间 [7.5, 16.0]"})
     if "spaceBarMaxLines" in data and data["spaceBarMaxLines"] is not None:
-        sp_ml = int(data.get("spaceBarMaxLines", 1))
-        if not (1 <= sp_ml <= 3):
+        sp_ml = _req_int(data, "spaceBarMaxLines", 1)
+        if sp_ml is not None and not (1 <= sp_ml <= 3):
             issues.append({"field": "spaceBarMaxLines", "severity": "ERROR", "message": f"spaceBarMaxLines={sp_ml} 超出安全区间 [1, 3]"})
 
     if "soundPitch" in data and data["soundPitch"] is not None:
-        s_pitch = float(data.get("soundPitch", 1.0))
-        if not (0.75 <= s_pitch <= 1.35):
+        s_pitch = _req_float(data, "soundPitch", 1.0)
+        if s_pitch is not None and not (0.75 <= s_pitch <= 1.35):
             issues.append({"field": "soundPitch", "severity": "ERROR", "message": f"soundPitch={s_pitch} 超出安全区间 [0.75, 1.35]"})
     if "soundBrightness" in data and data["soundBrightness"] is not None:
-        s_bright = float(data.get("soundBrightness", 1.0))
-        if not (0.60 <= s_bright <= 1.40):
+        s_bright = _req_float(data, "soundBrightness", 1.0)
+        if s_bright is not None and not (0.60 <= s_bright <= 1.40):
             issues.append({"field": "soundBrightness", "severity": "ERROR", "message": f"soundBrightness={s_bright} 超出安全区间 [0.60, 1.40]"})
     if "stickerColor" in data and data["stickerColor"] is not None:
         if parse_hex_rgb(data["stickerColor"]) is None:
             issues.append({"field": "stickerColor", "severity": "ERROR", "message": f"stickerColor 十六进制颜色格式非法: {data['stickerColor']}"})
+    if "stickerTargets" in data and data["stickerTargets"] is not None:
+        raw_st = data["stickerTargets"]
+        if not isinstance(raw_st, list):
+            issues.append({"field": "stickerTargets", "severity": "ERROR", "message": "stickerTargets 必须是按键 ID 字符串数组"})
+        else:
+            if len(raw_st) > MAX_KEY_OVERRIDES:
+                issues.append({"field": "stickerTargets", "severity": "WARNING", "message": f"stickerTargets 数量 ({len(raw_st)}) 超出上限 {MAX_KEY_OVERRIDES}"})
+            for idx_st, st_id in enumerate(raw_st[:MAX_KEY_OVERRIDES]):
+                clean_st = str(st_id or "").strip().lower()
+                if not SAFE_KEY_ID_RE.match(clean_st):
+                    issues.append({"field": f"stickerTargets[{idx_st}]", "severity": "ERROR", "message": f"非法按键 ID '{st_id}'（需为 1..16 位小写字母/数字/下划线）"})
+    if "keyBaseHeightRatio" in data and data["keyBaseHeightRatio"] is not None:
+        kb_ratio = _req_float(data, "keyBaseHeightRatio", 1.0)
+        if kb_ratio is not None and not (0.45 <= kb_ratio <= 1.0):
+            issues.append({"field": "keyBaseHeightRatio", "severity": "ERROR", "message": f"keyBaseHeightRatio={kb_ratio} 超出安全区间 [0.45, 1.0]"})
+    if "keyArtOverflowTopDp" in data and data["keyArtOverflowTopDp"] is not None:
+        ov_top = _req_float(data, "keyArtOverflowTopDp", 0.0)
+        if ov_top is not None and not (0.0 <= ov_top <= 10.0):
+            issues.append({"field": "keyArtOverflowTopDp", "severity": "ERROR", "message": f"keyArtOverflowTopDp={ov_top} 超出安全区间 [0.0, 10.0]"})
+    if "cornerLabelAlign" in data and data["cornerLabelAlign"] is not None:
+        c_align = str(data.get("cornerLabelAlign", "top_start")).strip().lower()
+        if c_align not in VALID_CORNER_LABEL_ALIGNS:
+            issues.append({"field": "cornerLabelAlign", "severity": "ERROR", "message": f"未知 cornerLabelAlign '{c_align}'，可选: {sorted(VALID_CORNER_LABEL_ALIGNS)}"})
+    for cl_col_field in ("cornerLabelFg", "cornerLabelOutlineColor"):
+        if cl_col_field in data and data[cl_col_field] is not None and parse_hex_rgb(data[cl_col_field]) is None:
+            issues.append({"field": cl_col_field, "severity": "ERROR", "message": f"{cl_col_field} 十六进制颜色格式非法: {data[cl_col_field]}"})
+    if "cornerLabelOutlineWidthDp" in data and data["cornerLabelOutlineWidthDp"] is not None:
+        cl_ow = _req_float(data, "cornerLabelOutlineWidthDp", 0.0)
+        if cl_ow is not None and not (0.0 <= cl_ow <= 3.5):
+            issues.append({"field": "cornerLabelOutlineWidthDp", "severity": "ERROR", "message": f"cornerLabelOutlineWidthDp={cl_ow} 超出安全区间 [0.0, 3.5]"})
 
     def _audit_svg_layers(field_name: str, raw_layers: Any, max_cnt: int, max_len: int, max_cmds: int) -> None:
         if raw_layers is None:
@@ -269,9 +356,22 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                 issues.append({"field": f"{field_name}[{idx_l}].color", "severity": "ERROR", "message": f"图层颜色格式非法: {item.get('color')}"})
 
     _audit_svg_layers("backdropLayers", data.get("backdropLayers"), 4, 640, 72)
-    _audit_svg_layers("spaceBarLayers", data.get("spaceBarLayers"), 5, 480, 56)
+    _audit_svg_layers("spaceBarLayers", data.get("spaceBarLayers"), 5, 640, 72)
     _audit_svg_layers("enterKeyLayers", data.get("enterKeyLayers"), 4, 480, 56)
-    _audit_svg_layers("topOverhangLayers", data.get("topOverhangLayers"), 4, 480, 56)
+    _audit_svg_layers("topOverhangLayers", data.get("topOverhangLayers"), 4, 640, 72)
+
+    def _check_rel_asset_path(field_label: str, raw_path: Any) -> None:
+        pv = str(raw_path or "").strip().replace("\\", "/")
+        if pv.startswith("./"):
+            pv = pv[2:]
+        if not pv:
+            return
+        if ".." in pv or pv.startswith("/") or ":" in pv or "\\" in str(raw_path or "") or not SAFE_REL_ASSET_RE.match(pv):
+            issues.append({
+                "field": field_label,
+                "severity": "ERROR",
+                "message": f"资源相对路径非法 '{raw_path}'（须匹配 ^[a-zA-Z0-9._/-]{{3,96}}$ 且禁止 .. 或绝对路径）",
+            })
 
     pack_assets = data.get("packAssets")
     if pack_assets is not None:
@@ -280,21 +380,50 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         else:
             for pk_field in (
                 "backdropImage", "spaceBarImage", "spaceBarPressedImage", "enterKeyImage",
+                "keyAtlasImage",
                 "overhangIdleImage", "overhangLeftImage", "overhangRightImage",
                 "audioTap1", "audioTap2", "audioSpace", "audioEnter",
             ):
-                pv = str(pack_assets.get(pk_field) or "").strip()
-                if pv and (".." in pv or pv.startswith("/") or ":" in pv or "\\" in pv):
-                    issues.append({"field": f"packAssets.{pk_field}", "severity": "ERROR", "message": f"资源相对路径包含非法越界字符: {pv}"})
+                if pack_assets.get(pk_field):
+                    _check_rel_asset_path(f"packAssets.{pk_field}", pack_assets.get(pk_field))
+            if "keyAtlasCols" in pack_assets and pack_assets["keyAtlasCols"] is not None:
+                ka_cols = _req_int(pack_assets, "keyAtlasCols", 8, "packAssets.keyAtlasCols")
+                if ka_cols is not None and not (1 <= ka_cols <= 12):
+                    issues.append({"field": "packAssets.keyAtlasCols", "severity": "ERROR", "message": f"keyAtlasCols={ka_cols} 超出安全区间 [1, 12]"})
+            if "keyAtlasRows" in pack_assets and pack_assets["keyAtlasRows"] is not None:
+                ka_rows = _req_int(pack_assets, "keyAtlasRows", 4, "packAssets.keyAtlasRows")
+                if ka_rows is not None and not (1 <= ka_rows <= 8):
+                    issues.append({"field": "packAssets.keyAtlasRows", "severity": "ERROR", "message": f"keyAtlasRows={ka_rows} 超出安全区间 [1, 8]"})
+            if "keyImages" in pack_assets and pack_assets["keyImages"] is not None:
+                ki_map = pack_assets["keyImages"]
+                if not isinstance(ki_map, dict):
+                    issues.append({"field": "packAssets.keyImages", "severity": "ERROR", "message": "packAssets.keyImages 必须是按键 ID 到相对路径的对象"})
+                else:
+                    if len(ki_map) > MAX_KEY_OVERRIDES:
+                        issues.append({"field": "packAssets.keyImages", "severity": "WARNING", "message": f"keyImages 数量 ({len(ki_map)}) 超出上限 {MAX_KEY_OVERRIDES}"})
+                    for kk, kv in list(ki_map.items())[:MAX_KEY_OVERRIDES]:
+                        if not SAFE_KEY_ID_RE.match(str(kk).strip().lower()):
+                            issues.append({"field": f"packAssets.keyImages.{kk}", "severity": "ERROR", "message": f"非法按键 ID '{kk}'"})
+                        _check_rel_asset_path(f"packAssets.keyImages.{kk}", kv)
+            if "keyAtlasOrder" in pack_assets and pack_assets["keyAtlasOrder"] is not None:
+                ka_ord = pack_assets["keyAtlasOrder"]
+                if not isinstance(ka_ord, list):
+                    issues.append({"field": "packAssets.keyAtlasOrder", "severity": "ERROR", "message": "packAssets.keyAtlasOrder 必须是按键 ID 数组"})
+                else:
+                    if len(ka_ord) > 64:
+                        issues.append({"field": "packAssets.keyAtlasOrder", "severity": "WARNING", "message": f"keyAtlasOrder 长度 ({len(ka_ord)}) 超出上限 64"})
+                    for idx_o, oid in enumerate(ka_ord[:64]):
+                        if not SAFE_KEY_ID_RE.match(str(oid or "").strip().lower()):
+                            issues.append({"field": f"packAssets.keyAtlasOrder[{idx_o}]", "severity": "ERROR", "message": f"非法按键 ID '{oid}'"})
 
     raw_accents = data.get("keyAccents")
     if raw_accents is not None:
         if not isinstance(raw_accents, dict):
             issues.append({"field": "keyAccents", "severity": "ERROR", "message": "keyAccents 必须是按键 ID 到颜色对象的映射"})
         else:
-            if len(raw_accents) > 12:
-                issues.append({"field": "keyAccents", "severity": "WARNING", "message": f"keyAccents 条目数 ({len(raw_accents)}) 超过上限 12，超出部分将被截断"})
-            for ak, av in list(raw_accents.items())[:12]:
+            if len(raw_accents) > MAX_KEY_OVERRIDES:
+                issues.append({"field": "keyAccents", "severity": "WARNING", "message": f"keyAccents 条目数 ({len(raw_accents)}) 超过上限 {MAX_KEY_OVERRIDES}，超出部分将被截断"})
+            for ak, av in list(raw_accents.items())[:MAX_KEY_OVERRIDES]:
                 bg_hex = av if isinstance(av, str) else (av.get("bg") if isinstance(av, dict) else None)
                 fg_hex = av.get("fg") if isinstance(av, dict) else None
                 bg_rgba = parse_hex_rgb(bg_hex)
@@ -317,7 +446,44 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                     for opt_ak in ("bgBottom", "border", "shadow", "subFg"):
                         if av.get(opt_ak) is not None and parse_hex_rgb(av.get(opt_ak)) is None:
                             issues.append({"field": f"keyAccents.{ak}.{opt_ak}", "severity": "ERROR", "message": f"颜色格式非法: {av.get(opt_ak)}"})
-                    _audit_svg_layers(f"keyAccents.{ak}.iconLayers", av.get("iconLayers"), 3, 320, 40)
+                    _audit_svg_layers(f"keyAccents.{ak}.iconLayers", av.get("iconLayers"), 3, 320, 48)
+                    ak_clean = str(ak).strip().lower()
+                    if ak_clean in ("space", "enter"):
+                        issues.append({
+                            "field": f"keyAccents.{ak}",
+                            "severity": "WARNING",
+                            "message": f"内置 26 键空格与回车不使用 keyAccents['{ak_clean}']，请改用 colors.spaceBarBg + spaceBarLayers 或 colors.accentKeyBg + enterKeyLayers",
+                        })
+                    has_icons = isinstance(av.get("iconLayers"), list) and len(av.get("iconLayers")) > 0
+                    rep_leg = _as_bool(av.get("iconReplaceLegend"), True)
+                    has_c_lbl = bool(str(av.get("cornerLabel") or "").strip())
+                    if re.fullmatch(r"row\d+", ak_clean) and has_icons:
+                        if rep_leg:
+                            issues.append({
+                                "field": f"keyAccents.{ak}.iconLayers",
+                                "severity": "ERROR",
+                                "message": f"整行配置 '{ak}' 启用了 iconLayers 且 iconReplaceLegend=true，会导致整行所有字母被隐藏或显示相同角标；请移除整行 iconLayers 或设 iconReplaceLegend: false",
+                            })
+                        elif has_c_lbl:
+                            issues.append({
+                                "field": f"keyAccents.{ak}.cornerLabel",
+                                "severity": "WARNING",
+                                "message": f"整行配置 '{ak}' 设置了 cornerLabel，整行按键将显示同一角标文本",
+                            })
+                    has_auto_pack_art = (
+                        _as_bool(data.get("autoCornerLegend"), False)
+                        and isinstance(pack_assets, dict)
+                        and bool(
+                            pack_assets.get("keyAtlasImage")
+                            or (isinstance(pack_assets.get("keyImages"), dict) and pack_assets["keyImages"].get(ak_clean))
+                        )
+                    )
+                    if has_icons and rep_leg and not has_c_lbl and not has_auto_pack_art and len(ak_clean) == 1 and ak_clean.isalpha():
+                        issues.append({
+                            "field": f"keyAccents.{ak}.cornerLabel",
+                            "severity": "ERROR",
+                            "message": f"字母键 '{ak}' 配置了 iconLayers 且默认 iconReplaceLegend=true（隐藏主字母），但未设置 cornerLabel（如 '{ak.upper()}'），该键将丢失字母显示；请补充 cornerLabel 或设 iconReplaceLegend: false",
+                        })
 
     def check_palette(prefix: str, pal: Any) -> None:
         if not isinstance(pal, dict):
@@ -490,7 +656,7 @@ def compile_layout_boxes(data: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Li
                     "text": str(k.get("text", "")),
                     "label": label,
                     "swipe": k.get("swipeUpText"),
-                    "isAccent": bool(k.get("isAccent", False)),
+                    "isAccent": _as_bool(k.get("isAccent"), False),
                     "rowIdx": int(ry),
                     "x": cx / cols,
                     "y": ry / g_rows,
@@ -522,7 +688,7 @@ def compile_layout_boxes(data: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Li
                         "text": str(k.get("text", "")),
                         "label": label,
                         "swipe": k.get("swipeUpText"),
-                        "isAccent": bool(k.get("isAccent", False)),
+                        "isAccent": _as_bool(k.get("isAccent"), False),
                         "rowIdx": r_idx,
                         "x": cx,
                         "y": cy,
@@ -591,6 +757,7 @@ QR_SOUND_ORDER = ["system", "hifi_thocky", "cherry_blue", "topre_silent", "retro
 QR_SHADOW_STYLE_ORDER = ["hard_rim", "soft_elevation"]
 QR_ASPECT_MODE_ORDER = ["meet", "slice", "stretch"]
 QR_SHADER_EFFECT_ORDER = ["none", "frosted_refraction", "gyro_holo_foil"]
+QR_CORNER_ALIGN_ORDER = ["top_start", "top_end", "bottom_start", "bottom_end"]
 QR_ROLE_ORDER = [
     "char", "shift_or_clear", "backspace", "space_smart", "enter_smart",
     "comma_smart", "period_smart", "layer_symbol_emoji", "language_toggle",
@@ -634,7 +801,7 @@ def _parse_argb32(val: Any) -> int:
 
 
 def _pack_color_tokens(buf: bytearray, c: Dict[str, Any]) -> None:
-    buf.append(1 if bool(c.get("isDark", False)) else 0)
+    buf.append(1 if _as_bool(c.get("isDark"), False) else 0)
     present_mask = 0
     alpha_mask = 0
     parsed = []
@@ -715,7 +882,7 @@ def _sanitize_svg_layer_list(raw_list: Any, max_cnt: int, max_len: int, max_cmds
         if err or not p:
             continue
         col = _parse_argb32(item.get("color"))
-        fill = bool(item.get("fill", True))
+        fill = _as_bool(item.get("fill"), True)
         sw = max(0.2, min(12.0, float(item.get("strokeWidth", 1.4))))
         alpha = max(0.05, min(1.0, float(item.get("alpha", 1.0))))
         out.append({"path": p, "color": col, "fill": fill, "strokeWidth": sw, "alpha": alpha})
@@ -758,17 +925,25 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
     )
 
     sticker_col = _parse_argb32(t.get("stickerColor"))
-    clean_targets = [str(x).strip().lower()[:16] for x in (t.get("stickerTargets") or []) if str(x).strip()][:16]
+    seen_targets = set()
+    clean_targets: List[str] = []
+    for raw_t in (t.get("stickerTargets") or []):
+        ct = re.sub(r"[^a-z0-9_]", "", str(raw_t).strip().lower())[:16]
+        if ct and ct not in seen_targets:
+            seen_targets.add(ct)
+            clean_targets.append(ct)
+            if len(clean_targets) >= MAX_KEY_OVERRIDES:
+                break
     has_sticker_v2 = sticker_col != 0 or len(clean_targets) > 0
 
     bd_layers = _sanitize_svg_layer_list(t.get("backdropLayers"), 4, 640, 72)
-    sp_layers = _sanitize_svg_layer_list(t.get("spaceBarLayers"), 5, 480, 56)
+    sp_layers = _sanitize_svg_layer_list(t.get("spaceBarLayers"), 5, 640, 72)
     ent_layers = _sanitize_svg_layer_list(t.get("enterKeyLayers"), 4, 480, 56)
-    ovh_layers = _sanitize_svg_layer_list(t.get("topOverhangLayers"), 4, 480, 56)
+    ovh_layers = _sanitize_svg_layer_list(t.get("topOverhangLayers"), 4, 640, 72)
 
     accent_v2_list: List[Tuple[str, Dict[str, Any]]] = []
     if isinstance(raw_accents_dict, dict):
-        for ak, av in list(raw_accents_dict.items())[:12]:
+        for ak, av in list(raw_accents_dict.items())[:MAX_KEY_OVERRIDES]:
             ck = re.sub(r"[^a-z0-9_]", "", str(ak).strip().lower())[:16]
             if not ck or not isinstance(av, dict) or _parse_argb32(av.get("bg")) == 0:
                 continue
@@ -777,8 +952,8 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
             shd = _parse_argb32(av.get("shadow"))
             sub_fg = _parse_argb32(av.get("subFg"))
             c_lbl = re.sub(r"<[^>]*>", "", str(av.get("cornerLabel") or "")).strip()[:4]
-            icons = _sanitize_svg_layer_list(av.get("iconLayers"), 3, 320, 40)
-            rep_leg = bool(av.get("iconReplaceLegend", True))
+            icons = _sanitize_svg_layer_list(av.get("iconLayers"), 3, 320, 48)
+            rep_leg = _as_bool(av.get("iconReplaceLegend"), True)
             if bg_b != 0 or brd != 0 or shd != 0 or sub_fg != 0 or c_lbl or icons or (not rep_leg):
                 accent_v2_list.append((ck, {
                     "bgBottom": bg_b,
@@ -790,6 +965,28 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
                     "iconReplaceLegend": rep_leg,
                 }))
 
+    kb_ratio_raw = float(t.get("keyBaseHeightRatio", 1.0) if t.get("keyBaseHeightRatio") is not None else 1.0)
+    kb_ratio = max(0.45, min(1.0, kb_ratio_raw if math.isfinite(kb_ratio_raw) else 1.0))
+    ov_top_raw = float(t.get("keyArtOverflowTopDp", 0.0) if t.get("keyArtOverflowTopDp") is not None else 0.0)
+    ov_top_dp = max(0.0, min(10.0, ov_top_raw if math.isfinite(ov_top_raw) else 0.0))
+    c_align_raw = str(t.get("cornerLabelAlign") or "top_start").strip().lower()
+    c_align = c_align_raw if c_align_raw in QR_CORNER_ALIGN_ORDER else "top_start"
+    c_fg_raw = _parse_argb32(t.get("cornerLabelFg"))
+    c_fg = (0xFF000000 | (c_fg_raw & 0xFFFFFF)) if c_fg_raw != 0 else 0
+    c_out_col = _parse_argb32(t.get("cornerLabelOutlineColor"))
+    c_out_w_raw = float(t.get("cornerLabelOutlineWidthDp", 0.0) if t.get("cornerLabelOutlineWidthDp") is not None else 0.0)
+    c_out_w = max(0.0, min(3.5, c_out_w_raw if math.isfinite(c_out_w_raw) else 0.0))
+    auto_c_leg = _as_bool(t.get("autoCornerLegend"), False)
+    has_key_art_v2 = (
+        abs(kb_ratio - 1.0) > 0.005
+        or ov_top_dp > 0.05
+        or c_align != "top_start"
+        or c_fg != 0
+        or c_out_col != 0
+        or c_out_w > 0.05
+        or auto_c_leg
+    )
+
     v2_flags = (
         (0x0001 if has_colors_bottom else 0)
         | (0x0002 if has_dark_bottom else 0)
@@ -800,6 +997,7 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
         | (0x0040 if ent_layers else 0)
         | (0x0080 if ovh_layers else 0)
         | (0x0100 if accent_v2_list else 0)
+        | (0x0200 if has_key_art_v2 else 0)
     )
     if v2_flags == 0:
         return b""
@@ -860,6 +1058,21 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
                 _pack_u8_utf8(ext, ov["cornerLabel"], 4)
             if ov_mask & 0x20:
                 _pack_svg_layers(ext, ov["iconLayers"])
+    if has_key_art_v2:
+        ext.append(max(10, min(120, int(round((kb_ratio - 0.40) * 200.0)))))
+        ext.append(max(0, min(200, int(round(ov_top_dp * 20.0)))))
+        corner_bits = (
+            (_idx_or_zero(QR_CORNER_ALIGN_ORDER, c_align) & 0x03)
+            | (0x04 if auto_c_leg else 0)
+            | (0x08 if c_fg != 0 else 0)
+            | (0x10 if c_out_col != 0 else 0)
+        )
+        ext.append(corner_bits)
+        ext.append(max(0, min(140, int(round(c_out_w * 40.0)))))
+        if c_fg != 0:
+            ext.extend(struct.pack(">I", c_fg & 0xFFFFFFFF))
+        if c_out_col != 0:
+            ext.extend(struct.pack(">I", c_out_col & 0xFFFFFFFF))
     return bytes(ext)
 
 
@@ -899,13 +1112,13 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
         sp_lines.pop()
     clean_sp_label = "\n".join(sp_lines[:3])[:56]
     clean_sp_ticker = re.sub(r"<[^>]*>", "", str(t.get("spaceBarTicker") or "")).strip()[:14]
-    hide_sp_text = bool(t.get("hideSpaceBarText", False))
+    hide_sp_text = _as_bool(t.get("hideSpaceBarText"), False)
     sp_max_lines = max(1, min(3, int(t.get("spaceBarMaxLines", 1))))
     sp_font_sp = float(t.get("spaceBarFontSizeSp", 0.0) or 0.0)
     has_sp_ext = bool(clean_sp_label or clean_sp_ticker or hide_sp_text or sp_font_sp > 0.0 or sp_max_lines > 1)
     clean_accents: List[Tuple[str, int, int]] = []
     if isinstance(t.get("keyAccents"), dict):
-        for ak, av in list(t["keyAccents"].items())[:12]:
+        for ak, av in list(t["keyAccents"].items())[:MAX_KEY_OVERRIDES]:
             ck = re.sub(r"[^a-z0-9_]", "", str(ak).strip().lower())[:16]
             if not ck:
                 continue
@@ -918,7 +1131,7 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
     has_backdrop = (pat_kind in QR_BACKDROP_ORDER and pat_kind != "none") or bool(clean_backdrop_path)
     has_universal_ext = bool(clean_sticker_path or clean_backdrop_path or has_sp_ext or clean_accents)
     flags = (
-        (0x01 if t.get("isFreeTier") else 0)
+        (0x01 if _as_bool(t.get("isFreeTier"), False) else 0)
         | (0x02 if dark_c else 0)
         | (0x04 if p_col != 0 else 0)
         | (0x08 if rules else 0)
@@ -976,11 +1189,11 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
         buf.append(ext_flags)
         if ext_flags & 0x01:
             _pack_u16_utf8(buf, clean_sticker_path, 280)
-            buf.append(1 if bool(t.get("customStickerFill", False)) else 0)
+            buf.append(1 if _as_bool(t.get("customStickerFill"), False) else 0)
         if ext_flags & 0x02:
             _pack_u16_utf8(buf, clean_backdrop_path, 640)
             mode_bits = (1 if str(t.get("customBackdropMode", "tile")).strip().lower() == "cover" else 0) | (
-                2 if bool(t.get("customBackdropFill", False)) else 0
+                2 if _as_bool(t.get("customBackdropFill"), False) else 0
             )
             buf.append(mode_bits)
         if ext_flags & 0x04:
@@ -1043,7 +1256,7 @@ def _encode_layout_qr_inner(l: Dict[str, Any], desc: str) -> bytes:
             lng = str(k.get("longPressText") or "")
             kid = str(k.get("id") or "")
             has_lbl = bool(lbl and lbl != txt)
-            kf = (0x01 if k.get("isAccent") else 0) | (0x02 if has_lbl else 0) | (0x04 if swp else 0) | (0x08 if lng else 0) | (0x10 if kid else 0)
+            kf = (0x01 if _as_bool(k.get("isAccent"), False) else 0) | (0x02 if has_lbl else 0) | (0x04 if swp else 0) | (0x08 if lng else 0) | (0x10 if kid else 0)
             buf.append(kf)
             _pack_u8_utf8(buf, txt, 16)
             if has_lbl:
@@ -1074,7 +1287,7 @@ def _encode_layout_qr_inner(l: Dict[str, Any], desc: str) -> bytes:
                 swp = str(k.get("swipeUpText") or "")
                 lng = str(k.get("longPressText") or "")
                 has_lbl = bool(lbl and lbl != txt)
-                kf = (0x01 if k.get("isAccent") else 0) | (0x02 if has_lbl else 0) | (0x04 if swp else 0) | (0x08 if lng else 0)
+                kf = (0x01 if _as_bool(k.get("isAccent"), False) else 0) | (0x02 if has_lbl else 0) | (0x04 if swp else 0) | (0x08 if lng else 0)
                 buf.append(kf)
                 _pack_u8_utf8(buf, txt, 16)
                 if has_lbl:
@@ -1087,7 +1300,7 @@ def _encode_layout_qr_inner(l: Dict[str, Any], desc: str) -> bytes:
     return bytes(buf)
 
 
-# Minimal zero-dependency QR Code Alphanumeric matrix builder (ISO/IEC 18004 ECC Level L, v1..v15)
+# Minimal zero-dependency QR Code Alphanumeric matrix builder (ISO/IEC 18004 ECC Level L, v1..v40)
 _QR_ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
 _GF_EXP = [0] * 512
 _GF_LOG = [0] * 256
@@ -1101,9 +1314,15 @@ for _i in range(255):
 for _i in range(255, 512):
     _GF_EXP[_i] = _GF_EXP[_i - 255]
 
-# ISO/IEC 18004 ECC Level L tables for Versions 1..25 (up to 1,852 Alphanumeric chars)
-_ECC_PER_BLOCK_L = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26]
-_NUM_BLOCKS_L = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12]
+# ISO/IEC 18004 ECC Level L tables for Versions 1..40 (up to 4,296 Alphanumeric chars)
+_ECC_PER_BLOCK_L = [
+    0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28,
+    28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
+]
+_NUM_BLOCKS_L = [
+    0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7,
+    8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25,
+]
 
 
 def _qr_version_params_l(ver: int) -> Tuple[int, int, int, int, int, int, List[int]]:
@@ -1114,7 +1333,7 @@ def _qr_version_params_l(ver: int) -> Tuple[int, int, int, int, int, int, List[i
     else:
         num_align = ver // 7 + 2
         raw_mods -= (25 * num_align - 10) * num_align - 55
-        step = ((ver * 4 + num_align * 2 + 1) // (num_align * 2 - 2)) * 2
+        step = 26 if ver == 32 else ((ver * 4 + num_align * 2 + 1) // (num_align * 2 - 2)) * 2
         align = [6] + [size - 7 - i * step for i in range(num_align - 2, -1, -1)]
     if ver >= 7:
         raw_mods -= 36
@@ -1158,7 +1377,7 @@ def build_qr_matrix(alnum_text: str) -> List[List[int]]:
     ver = 0
     for v in range(1, len(_ECC_PER_BLOCK_L)):
         if is_alnum:
-            cc_bits = 9 if v <= 9 else 11
+            cc_bits = 9 if v <= 9 else (11 if v <= 26 else 13)
             data_bits = 4 + cc_bits + (n // 2) * 11 + (6 if n % 2 else 0)
         else:
             cc_bits = 8 if v <= 9 else 16
@@ -1178,7 +1397,7 @@ def build_qr_matrix(alnum_text: str) -> List[List[int]]:
 
     if is_alnum:
         push(0b0010, 4)
-        push(n, 9 if ver <= 9 else 11)
+        push(n, 9 if ver <= 9 else (11 if ver <= 26 else 13))
         for i in range(0, n - 1, 2):
             push(_QR_ALNUM.index(txt[i]) * 45 + _QR_ALNUM.index(txt[i + 1]), 11)
         if n % 2 == 1:
@@ -1398,12 +1617,13 @@ def render_qr_svg(qr_payload: str, box_px: int = 360) -> str:
     n = len(mat)
     quiet = 4
     total = n + quiet * 2
+    eff_px = max(box_px, total * 5)
     rects = [f'<rect width="{total}" height="{total}" fill="#FFFFFF"/>']
     for r, row in enumerate(mat):
         for c, v in enumerate(row):
             if v:
                 rects.append(f'<rect x="{c + quiet}" y="{r + quiet}" width="1" height="1" fill="#000000"/>')
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{box_px}" height="{box_px}" viewBox="0 0 {total} {total}" shape-rendering="crispEdges">{"".join(rects)}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{eff_px}" height="{eff_px}" viewBox="0 0 {total} {total}" shape-rendering="crispEdges">{"".join(rects)}</svg>'
 
 
 def render_qr_svg_group(qr_payload: str, x: float, y: float, size_px: float) -> str:
@@ -1571,21 +1791,21 @@ def render_stress_matrix_svg(
     shape_kind = str(theme.get("shapeKind", "rounded")).lower()
     sticker_kind = str(theme.get("cornerSticker", "none")).lower()
     custom_sticker_path, _ = sanitize_svg_path(theme.get("customStickerPath"), 280, 36)
-    custom_sticker_fill = bool(theme.get("customStickerFill", False))
+    custom_sticker_fill = _as_bool(theme.get("customStickerFill"), False)
     pat_kind = str(theme.get("backdropPattern", "none")).lower()
     pat_alpha = float(theme.get("backdropPatternAlpha", 0.22))
     pat_override = theme.get("backdropPatternColor")
     custom_bd_path, _ = sanitize_svg_path(theme.get("customBackdropPath"), 640, 72)
     custom_bd_mode = str(theme.get("customBackdropMode", "tile")).strip().lower()
-    custom_bd_fill = bool(theme.get("customBackdropFill", False))
-    sp_hide_default = bool(theme.get("hideSpaceBarText", False))
+    custom_bd_fill = _as_bool(theme.get("customBackdropFill"), False)
+    sp_hide_default = _as_bool(theme.get("hideSpaceBarText"), False)
     sp_custom_label = str(theme.get("spaceBarLabel") or "").replace("\r\n", "\n").strip()[:56]
     sp_custom_ticker = str(theme.get("spaceBarTicker") or "").strip()[:14]
     sp_font_sp = float(theme.get("spaceBarFontSizeSp", 0.0) or 0.0)
     sp_max_lines = max(1, min(3, int(theme.get("spaceBarMaxLines", 1))))
     raw_accents = theme.get("keyAccents") if isinstance(theme.get("keyAccents"), dict) else {}
     accent_map: Dict[str, Tuple[str, Optional[str]]] = {}
-    for ak, av in list(raw_accents.items())[:12]:
+    for ak, av in list(raw_accents.items())[:MAX_KEY_OVERRIDES]:
         ck = str(ak).strip().lower()
         bg_s = av if isinstance(av, str) else (av.get("bg") if isinstance(av, dict) else None)
         fg_s = av.get("fg") if isinstance(av, dict) else None
@@ -2075,11 +2295,14 @@ def audit_tfpack_bytes(pack_bytes: bytes) -> Tuple[Optional[Dict[str, Any]], Lis
             issues.append({"field": "entries", "severity": "ERROR", "message": f".tfpack 条目数 ({len(infos)}) 超出上限 {TFPACK_MAX_ENTRIES}"})
         total_uncomp = 0
         manifest_obj: Optional[Dict[str, Any]] = None
+        entry_set = set()
+        saw_legacy_manifest_json = False
         for zi in infos:
             rel = zi.filename.replace("\\", "/").strip("/")
             if not rel or ".." in rel or ":" in rel or zi.filename.startswith("/"):
                 issues.append({"field": zi.filename, "severity": "ERROR", "message": f"检测到不安全路径越界条目: {zi.filename}"})
                 continue
+            entry_set.add(rel)
             ext = Path(rel).suffix.lower()
             if ext not in TFPACK_ALLOWED_EXTS:
                 issues.append({"field": rel, "severity": "ERROR", "message": f"禁止打包非白名单扩展名 '{ext}'"})
@@ -2091,15 +2314,43 @@ def audit_tfpack_bytes(pack_bytes: bytes) -> Tuple[Optional[Dict[str, Any]], Lis
                 break
             if ext in (".ogg", ".wav") and len(data_b) > TFPACK_MAX_AUDIO_BYTES:
                 issues.append({"field": rel, "severity": "ERROR", "message": f"音频采样 '{rel}' ({len(data_b)//1024} KB) 超出单文件 48 KB 上限"})
-            if rel in ("theme.json", "manifest.json") or (manifest_obj is None and rel.endswith(".tftheme.json")):
+            if rel == "manifest.json":
+                saw_legacy_manifest_json = True
+            if rel in ("theme.json", "manifest.tftheme.json") or (manifest_obj is None and "/" not in rel and rel.endswith(".tftheme.json")):
                 try:
                     manifest_obj = json.loads(data_b.decode("utf-8"))
                 except Exception as exc:
                     issues.append({"field": rel, "severity": "ERROR", "message": f"theme.json 语法损坏: {exc}"})
         if manifest_obj is None:
-            issues.append({"field": "theme.json", "severity": "ERROR", "message": ".tfpack 缺少根目录 theme.json 清单"})
+            msg = (
+                "客户端仅识别根目录 theme.json 或 manifest.tftheme.json（不识别 manifest.json，请重命名为 theme.json）"
+                if saw_legacy_manifest_json
+                else ".tfpack 缺少根目录 theme.json 清单"
+            )
+            issues.append({"field": "theme.json", "severity": "ERROR", "message": msg})
         elif isinstance(manifest_obj, dict):
             issues.extend(audit_theme_dict(manifest_obj))
+            pa_obj = manifest_obj.get("packAssets")
+            if isinstance(pa_obj, dict):
+                for pk_f in (
+                    "backdropImage", "spaceBarImage", "spaceBarPressedImage", "enterKeyImage",
+                    "keyAtlasImage",
+                    "overhangIdleImage", "overhangLeftImage", "overhangRightImage",
+                    "audioTap1", "audioTap2", "audioSpace", "audioEnter",
+                ):
+                    ref_p = str(pa_obj.get(pk_f) or "").strip().replace("\\", "/")
+                    if ref_p.startswith("./"):
+                        ref_p = ref_p[2:]
+                    if ref_p and ref_p not in entry_set:
+                        issues.append({"field": f"packAssets.{pk_f}", "severity": "ERROR", "message": f"清单引用的资源文件 '{ref_p}' 未包含在 .tfpack 压缩包内"})
+                ki_obj = pa_obj.get("keyImages")
+                if isinstance(ki_obj, dict):
+                    for kk, kv in ki_obj.items():
+                        ref_k = str(kv or "").strip().replace("\\", "/")
+                        if ref_k.startswith("./"):
+                            ref_k = ref_k[2:]
+                        if ref_k and ref_k not in entry_set:
+                            issues.append({"field": f"packAssets.keyImages.{kk}", "severity": "ERROR", "message": f"清单引用的按键图片 '{ref_k}' 未包含在 .tfpack 压缩包内"})
         else:
             issues.append({"field": "theme.json", "severity": "ERROR", "message": "theme.json 根节点必须是对象"})
             manifest_obj = None
@@ -2238,6 +2489,16 @@ def _fallback_showcase_theme_for_layout(layout_data: Dict[str, Any]) -> Dict[str
 
 def cmd_render(args: argparse.Namespace) -> int:
     primary_data = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    pre_issues = (
+        [i for i in compile_layout_boxes(primary_data)[1] if i["severity"] == "ERROR"]
+        if _is_layout_dict(primary_data)
+        else [i for i in audit_theme_dict(primary_data) if i["severity"] == "ERROR"]
+    )
+    if pre_issues and not getattr(args, "force", False):
+        print(f"✗ Refusing to render artifact with {len(pre_issues)} errors (run `tf-theme lint` first):", file=sys.stderr)
+        for it in pre_issues:
+            print(f"  - {it['field']}: {it['message']}", file=sys.stderr)
+        return 1
     if _is_layout_dict(primary_data):
         theme_data = _fallback_showcase_theme_for_layout(primary_data)
         layout_data = primary_data
@@ -2256,6 +2517,12 @@ def cmd_render(args: argparse.Namespace) -> int:
     else:
         out.write_text(svg, encoding="utf-8")
     print(f"✓ Rendered local stress-matrix preview (with lossless QR) -> {out}")
+    qr_ver = (len(build_qr_matrix(qr_override)) - 17) // 4
+    if qr_ver > 15:
+        print(
+            f"⚠ 提示: 离线码密度较高 (QR v{qr_ver}, {len(qr_override)} chars)，四宫格内嵌码模块较小；"
+            f"真机扫码请额外生成高清独立二维码: ./tools/tf-theme qr {args.file} --size 720 --out {out.with_name(out.stem + '-qr.svg')}"
+        )
     return 0
 
 
@@ -2400,6 +2667,7 @@ def cmd_pack(args: argparse.Namespace) -> int:
             ("spaceBarImage", ["assets/spacebar.webp", "assets/spacebar.png"]),
             ("spaceBarPressedImage", ["assets/spacebar_pressed.webp", "assets/spacebar_pressed.png"]),
             ("enterKeyImage", ["assets/enter.webp", "assets/enter.png"]),
+            ("keyAtlasImage", ["assets/key_atlas.webp", "assets/key_atlas.png", "assets/atlas.webp", "assets/atlas.png"]),
             ("overhangIdleImage", ["assets/overhang_idle.webp", "assets/overhang_idle.png"]),
             ("overhangLeftImage", ["assets/overhang_left.webp", "assets/overhang_left.png"]),
             ("overhangRightImage", ["assets/overhang_right.webp", "assets/overhang_right.png"]),
@@ -2486,7 +2754,11 @@ def cmd_build_bazaar(args: argparse.Namespace) -> int:
             zip_path = fp.parent / zip_name
             pinned_url = str(data.get("url") or "").strip()
             pinned_sha = str(data.get("sha256") or "").strip().lower()
-            pinned_size = int(data.get("sizeBytes") or 0)
+            try:
+                pinned_size = int(data.get("sizeBytes") or 0)
+            except Exception as exc:
+                rejected.append(f"{rel}: invalid sizeBytes ({exc})")
+                continue
             if not sid or not sname:
                 rejected.append(f"{rel}: missing id or name")
                 continue
@@ -2495,38 +2767,44 @@ def cmd_build_bazaar(args: argparse.Namespace) -> int:
                 zip_bytes = zip_path.read_bytes()
                 if not pinned_url:
                     entry["path"] = zip_path.relative_to(src_dir).as_posix()
+                elif not pinned_url.startswith(("https://github.com/", "https://raw.githubusercontent.com/")):
+                    rejected.append(f"{rel}: schema url must start with https://github.com/ or https://raw.githubusercontent.com/")
+                    continue
                 entry["sizeBytes"] = len(zip_bytes)
                 entry["sha256"] = hashlib.sha256(zip_bytes).hexdigest()
-            elif pinned_url.startswith("https://") and len(pinned_sha) == 64 and pinned_size > 0:
+            elif (
+                pinned_url.startswith(("https://github.com/", "https://raw.githubusercontent.com/"))
+                and len(pinned_sha) == 64
+                and pinned_size > 0
+            ):
                 entry["url"] = pinned_url
                 entry["sizeBytes"] = pinned_size
                 entry["sha256"] = pinned_sha
             else:
-                rejected.append(f"{rel}: missing local {zip_name} or pinned (url, sha256, sizeBytes)")
+                rejected.append(f"{rel}: missing local {zip_name} or valid GitHub pinned (url, sha256, sizeBytes)")
                 continue
             schemas_out.append(entry)
             continue
         is_layout = _is_layout_dict(data)
         sha = hashlib.sha256(raw_bytes).hexdigest()
+        try:
+            if is_layout:
+                _, issues = compile_layout_boxes(data)
+            else:
+                issues = audit_theme_dict(data)
+        except Exception as exc:
+            rejected.append(f"{rel}: validation exception ({exc})")
+            continue
+        errs = [i for i in issues if i["severity"] == "ERROR"]
+        if errs:
+            rejected.append(f"{rel}: {errs[0]['message']}")
+            continue
+        entry = dict(data)
+        entry["path"] = rel
+        entry["sha256"] = sha
         if is_layout:
-            _, issues = compile_layout_boxes(data)
-            errs = [i for i in issues if i["severity"] == "ERROR"]
-            if errs:
-                rejected.append(f"{rel}: {errs[0]['message']}")
-                continue
-            entry = dict(data)
-            entry["path"] = rel
-            entry["sha256"] = sha
             layouts_out.append(entry)
         else:
-            issues = audit_theme_dict(data)
-            errs = [i for i in issues if i["severity"] == "ERROR"]
-            if errs:
-                rejected.append(f"{rel}: {errs[0]['message']}")
-                continue
-            entry = dict(data)
-            entry["path"] = rel
-            entry["sha256"] = sha
             themes_out.append(entry)
 
     themes_out.sort(key=lambda t: (0 if t.get("id") == "zelda-sheikah-slate" else 1, str(t.get("id", ""))))
@@ -2580,6 +2858,7 @@ def main() -> int:
     p_render.add_argument("file")
     p_render.add_argument("--layout", default=None)
     p_render.add_argument("--out", required=True)
+    p_render.add_argument("--force", action="store_true")
     p_render.set_defaults(func=cmd_render)
 
     p_qr = sub.add_parser("qr", help="Generate zero-server lossless TF2:/TFL2: offline QR code string or standalone SVG")

@@ -146,6 +146,8 @@ def audit_typefree_toml(toml_text: str, field_prefix: str = "typefree.toml") -> 
     """Validates `typefree.toml` strictly against Kotlin `TypeFreeTomlParser` & `SchemaArchetype`."""
     issues: List[Dict[str, str]] = []
     valid_enums_str = " | ".join(sorted(VALID_ARCHETYPES))
+    seen_keys = set()
+    archetype_val = ""
 
     for line_no, raw_line in enumerate(toml_text.splitlines(), start=1):
         clean = _strip_toml_comment(raw_line).strip()
@@ -179,6 +181,7 @@ def audit_typefree_toml(toml_text: str, field_prefix: str = "typefree.toml") -> 
             })
             continue
 
+        seen_keys.add(key)
         if key == "archetype":
             val = _unquote_scalar(raw_val).upper()
             if val not in VALID_ARCHETYPES:
@@ -189,6 +192,8 @@ def audit_typefree_toml(toml_text: str, field_prefix: str = "typefree.toml") -> 
                     "field": f"{field_prefix}:{line_no}",
                     "message": f"非法 `archetype` 值 `{val}`{extra}；合法枚举为: {valid_enums_str}",
                 })
+            else:
+                archetype_val = val
         elif key in TOML_INT_KEYS:
             if not re.fullmatch(r"\d+", raw_val):
                 issues.append({
@@ -211,6 +216,28 @@ def audit_typefree_toml(toml_text: str, field_prefix: str = "typefree.toml") -> 
                     "message": f"`{key}` 必须是字符串数组（如 `[\"ok\", \"os\"]`），当前为 `{raw_val}`",
                 })
 
+    if archetype_val == "PUSH_TOPUP_CODE":
+        req_companion = ("max_code_length", "fifth_key_top_commit", "auto_commit_unique_full", "reverse_split_enabled")
+        missing_c = [k for k in req_companion if k not in seen_keys]
+        if missing_c:
+            issues.append({
+                "severity": "ERROR",
+                "field": field_prefix,
+                "message": (
+                    f"`archetype = \"PUSH_TOPUP_CODE\"` 缺少必填配套键 `{', '.join(missing_c)}`"
+                    "（客户端 `TypeFreeTomlParser` 仅覆盖显式写出的键，漏写会导致仍沿用默认 4 码截断推断）"
+                ),
+            })
+    elif archetype_val == "SENTENCE_PINYIN":
+        req_companion = ("max_code_length", "lock_natural_order", "allow_auto_learn")
+        missing_c = [k for k in req_companion if k not in seen_keys]
+        if missing_c:
+            issues.append({
+                "severity": "ERROR",
+                "field": field_prefix,
+                "message": f"`archetype = \"SENTENCE_PINYIN\"` 缺少必填配套键 `{', '.join(missing_c)}`",
+            })
+
     return issues
 
 
@@ -225,6 +252,8 @@ def inspect_schema_yaml(yaml_text: str) -> Dict[str, Any]:
     desc_lines: List[str] = []
     dependencies: List[str] = []
     translators: List[str] = []
+    filters: List[str] = []
+    switch_names: List[str] = []
     speller_auto_select = False
     speller_max_code_length: Optional[int] = None
     speller_auto_select_pattern = ""
@@ -271,11 +300,21 @@ def inspect_schema_yaml(yaml_text: str) -> Dict[str, Any]:
                 dep = _unquote_scalar(trimmed[1:])
                 if dep:
                     dependencies.append(dep)
+        elif current_section == "switches":
+            m_sw = re.match(r"^(?:-\s*)?name:\s*(.+)$", trimmed)
+            if m_sw:
+                sw_n = _unquote_scalar(m_sw.group(1))
+                if sw_n:
+                    switch_names.append(sw_n)
         elif current_section == "engine":
             if current_sub == "translators" and trimmed.startswith("-"):
                 item = _unquote_scalar(trimmed[1:])
                 if item:
                     translators.append(item)
+            elif current_sub == "filters" and trimmed.startswith("-"):
+                f_item = _unquote_scalar(trimmed[1:])
+                if f_item:
+                    filters.append(f_item)
         elif current_section == "speller":
             if trimmed.startswith("auto_select:"):
                 speller_auto_select = _unquote_scalar(trimmed.split(":", 1)[1]).lower() == "true"
@@ -295,6 +334,8 @@ def inspect_schema_yaml(yaml_text: str) -> Dict[str, Any]:
         "description": "\n".join(desc_lines) if desc_lines else inline_desc,
         "dependencies": dependencies,
         "translators": translators,
+        "filters": filters,
+        "switch_names": switch_names,
         "speller_auto_select": speller_auto_select,
         "speller_max_code_length": speller_max_code_length,
         "speller_auto_select_pattern": speller_auto_select_pattern,
@@ -860,9 +901,21 @@ def audit_single_dict_file(path: Path) -> List[Dict[str, str]]:
                 base_names_lower = {Path(n).name.lower() for n in names}
                 has_symbols_yaml = "symbols.yaml" in base_names_lower
                 has_essay_txt = "essay.txt" in base_names_lower
-                has_typefree_toml = "typefree.toml" in base_names_lower
+                schema_entries = [n for n in names if n.lower().endswith(".schema.yaml")]
+                primary_schema_dir = ""
+                if schema_entries:
+                    primary_schema = sorted(
+                        schema_entries,
+                        key=lambda s: (len(Path(s).parts), "reverse" in s.lower() or "pinyin_simp" in s.lower(), s),
+                    )[0]
+                    primary_schema_dir = Path(primary_schema).parent.as_posix()
+                has_typefree_toml = any(
+                    Path(n).name.lower() == "typefree.toml"
+                    and (not primary_schema_dir or Path(n).parent.as_posix() == primary_schema_dir)
+                    for n in names
+                )
 
-                if not any(n.lower().endswith(".schema.yaml") for n in names):
+                if not schema_entries:
                     issues.append({"severity": "ERROR", "field": "schema", "message": "ZIP 包内缺少 *.schema.yaml 主方案文件"})
                 has_dict = any(n.lower().endswith(".dict.yaml") for n in names)
                 has_bin = any(n.lower().endswith(".table.bin") for n in names)
@@ -880,6 +933,12 @@ def audit_single_dict_file(path: Path) -> List[Dict[str, str]]:
                     if is_desktop_frontend_file(base_name):
                         issues.append({"severity": "WARNING", "field": n, "message": "包含桌面/前端多余配置文件，建议用 `tf-dict pack-schema` 自动剔除"})
                     if base_lower == "typefree.toml":
+                        if primary_schema_dir and Path(n).parent.as_posix() != primary_schema_dir:
+                            issues.append({
+                                "severity": "WARNING",
+                                "field": n,
+                                "message": f"`typefree.toml` 未与主方案位于同一根目录 (`{primary_schema_dir}`)，客户端 `SchemaPackageImporter` 只读取主方案根目录下的 `typefree.toml`",
+                            })
                         t_txt = decode_smart_bytes(zf.read(n))
                         issues.extend(audit_typefree_toml(t_txt, field_prefix=n))
                     elif base_lower.endswith(".schema.yaml"):
@@ -889,6 +948,17 @@ def audit_single_dict_file(path: Path) -> List[Dict[str, str]]:
                         s_txt = decode_smart_bytes(s_raw)
                         meta = inspect_schema_yaml(s_txt)
                         parsed_schemas.append((n, meta))
+                        has_simplifier = any(f == "simplifier" or f.startswith("simplifier@") for f in meta["filters"])
+                        sw_set = set(meta["switch_names"])
+                        if has_simplifier and sw_set and not (sw_set & {"traditionalization", "simplification"}):
+                            issues.append({
+                                "severity": "WARNING",
+                                "field": n,
+                                "message": (
+                                    f"方案启用了 `simplifier` 但 `switches` 开关名为 `{sorted(sw_set)}`；"
+                                    "TypeFree 全局简繁开关仅联动 `traditionalization` 或 `simplification`，建议统一改用 `name: traditionalization`（配 `s2t.json`）"
+                                ),
+                            })
                         if meta["punctuator_preset"] == "symbols" and not has_symbols_yaml:
                             issues.append({
                                 "severity": "ERROR",
@@ -950,9 +1020,9 @@ def audit_single_dict_file(path: Path) -> List[Dict[str, str]]:
                                 "severity": "WARNING",
                                 "field": s_name,
                                 "message": (
-                                    f"{'且'.join(reasons)}，建议在压缩包根目录添加 `typefree.toml`（"
+                                    f"{'且'.join(reasons)}，建议在与主 `*.schema.yaml` 同级的方案根目录添加 `typefree.toml`（"
                                     "archetype = \"PUSH_TOPUP_CODE\", max_code_length = 0, "
-                                    "fifth_key_top_commit = false, auto_commit_unique_full = false）以兼容所有 TypeFree 版本"
+                                    "fifth_key_top_commit = false, auto_commit_unique_full = false, reverse_split_enabled = false）以兼容所有 TypeFree 版本"
                                 ),
                             })
         except zipfile.BadZipFile:
