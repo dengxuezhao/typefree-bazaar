@@ -92,11 +92,36 @@ When packaging a desktop Rime directory (`Weasel` / `Squirrel` / `ibus-rime` / `
    - `<schema_id>.schema.yaml` (must contain `schema/schema_id` and `translator/dictionary`).
    - Either **Plain Track**: `<dict_name>.dict.yaml` (plus any imported sub-tables, every `.dict.yaml` MUST have a standalone `...` line), OR **Precompiled Track**: `build/<schema_id>.table.bin` (`Rime::Table` binary header).
 2. **Must strip before zipping**:
-   - Desktop frontend configs: `weasel.yaml`, `weasel.custom.yaml`, `squirrel.yaml`, `squirrel.custom.yaml`, `ibus_rime.yaml`.
+   - Desktop / frontend-specific configs: `default.yaml`, `default.custom.yaml`, `installation.yaml`, `user.yaml`, `weasel.yaml`, `weasel.custom.yaml`, `squirrel.yaml`, `squirrel.custom.yaml`, `ibus_rime.yaml`, `ibus_rime.custom.yaml`, and `*.trime.yaml`.
    - Stale desktop `build/` directory **if** plain `.dict.yaml` sources are present (TypeFree compiles `.dict.yaml` cleanly on-device via `librime 1.17.0`).
    - OS junk files: `.DS_Store`, `__MACOSX/`, `Thumbs.db`, `.git/`, `*.userdb/`.
-3. **Encoding normalization**: Transcode any `GB18030` / `GBK` / `UTF-8-BOM` `.yaml` or `.txt` files to clean `UTF-8` (no BOM) with `\n` line endings.
-4. **Optional `typefree.toml` override**: You may include `typefree.toml` to explicitly declare `archetype` (`PINYIN_SENTENCE` | `PUSH_TOPUP` | `FIXED_SHAPECODE` | `FREE_CODETABLE`), `max_code_len`, or `auto_select_unique`.
+3. **Encoding & Rime Compatibility Hygiene**:
+   - Transcode any `GB18030` / `GBK` / `UTF-8-BOM` `.yaml`, `.txt`, `.tsv`, `.lua`, or `.toml` files to clean `UTF-8` (no BOM) with Unix `\n` line endings.
+   - **Missing `symbols.yaml`**: TypeFree's built-in Rime assets do not ship desktop `symbols.yaml`. If `<schema_id>.schema.yaml` declares `punctuator/import_preset: symbols` without bundling `symbols.yaml`, change it to `import_preset: default` (done automatically by `tf-dict pack-schema`).
+   - **Missing `essay.txt`**: If any `.dict.yaml` declares `use_preset_vocabulary: true` without bundling `essay.txt`, set `use_preset_vocabulary: false` (done automatically by `tf-dict pack-schema`).
+   - **External `schema/dependencies` (reverse-lookup / auxiliary dicts)**: Check `schema/dependencies` (e.g. `pinyin_simp`, `sucheng`). Missing dependencies will be skipped with a warning during `librime` deployment (the main dictionary still compiles), so either bundle the dependency schemas/dicts or explicitly tell the user that those reverse-lookup entries require separate installation.
+4. **Optional `typefree.toml` override (Authoritative `TypeFreeTomlParser` Schema)**:
+   - Include a root `typefree.toml` whenever a schema uses **variable-length topup** (e.g. `yi` 逸码 2–6 codes, `xkjd6` 星空键道 6, 声笔) or **non-4-code fixed shape length** (e.g. 5-code Cangjie), so both `v3.9.x` and `v4.0+` clients apply exact behavior without misclassifying it as 4-code `FIXED_SHAPECODE`.
+   - **Exact valid `archetype` enum values** (MUST match `SchemaArchetype` verbatim):
+     - `FIXED_YINXING` — 4-code sound-shape codetables (e.g. Xiaohe Flypy; enables empty-code 2+(1~2) reverse split by default)
+     - `PUSH_TOPUP_CODE` — variable-length / character-space separation topup codetables delegated natively to `librime` (e.g. `xkjd6`, `yi`, 声笔; sets `max_code_length = 0`, `fifth_key_top_commit = false`, `auto_commit_unique_full = false`)
+     - `FIXED_SHAPECODE` — fixed-length pure shape codetables (e.g. Wubi 86, Tiger, Cangjie 5; disables reverse split)
+     - `SENTENCE_PINYIN` — continuous Pinyin / multi-syllable schemas (`max_code_length = 0`, `lock_natural_order = false`, `allow_auto_learn = true`)
+   - **Exact supported keys** (unknown keys are ignored by older clients and rejected by `tf-dict lint`):
+     - Strings: `schema_id`, `display_name`, `archetype`, `overlay_guide_key` (`";"` or `""` / `"none"` to disable), `reverse_lookup_dict`, `speller_alphabet`
+     - Integer: `max_code_length` (`0` = unlimited / variable length)
+     - Booleans (`true` / `false`): `lock_natural_order`, `allow_auto_learn`, `overlay_show_all_on_enter`, `semicolon_selects_second`, `reverse_split_enabled`, `reverse_split_suffix_only`, `fifth_key_top_commit`, `auto_commit_unique_full`, `direct_commands_enabled`, `auto_encode_phrases_enabled`
+     - String array: `gt4_guard_prefixes` (e.g. `["ok", "os"]`)
+   - **Example `typefree.toml` for a variable-length topup schema (`yi` 逸码)**:
+     ```toml
+     schema_id = "yi"
+     display_name = "逸码"
+     archetype = "PUSH_TOPUP_CODE"
+     max_code_length = 0
+     fifth_key_top_commit = false
+     auto_commit_unique_full = false
+     reverse_split_enabled = false
+     ```
 
 ---
 

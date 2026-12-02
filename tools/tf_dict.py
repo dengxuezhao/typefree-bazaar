@@ -29,6 +29,10 @@ TONE_MAP = {
 }
 
 DESKTOP_FRONTEND_FILES = {
+    "default.yaml",
+    "default.custom.yaml",
+    "installation.yaml",
+    "user.yaml",
     "weasel.yaml",
     "weasel.custom.yaml",
     "squirrel.yaml",
@@ -36,6 +40,369 @@ DESKTOP_FRONTEND_FILES = {
     "ibus_rime.yaml",
     "ibus_rime.custom.yaml",
 }
+
+VALID_ARCHETYPES = {
+    "FIXED_YINXING",
+    "PUSH_TOPUP_CODE",
+    "FIXED_SHAPECODE",
+    "SENTENCE_PINYIN",
+}
+
+TOML_STRING_KEYS = {
+    "schema_id",
+    "display_name",
+    "archetype",
+    "overlay_guide_key",
+    "reverse_lookup_dict",
+    "speller_alphabet",
+}
+
+TOML_INT_KEYS = {
+    "max_code_length",
+}
+
+TOML_BOOL_KEYS = {
+    "lock_natural_order",
+    "allow_auto_learn",
+    "overlay_show_all_on_enter",
+    "semicolon_selects_second",
+    "reverse_split_enabled",
+    "reverse_split_suffix_only",
+    "fifth_key_top_commit",
+    "auto_commit_unique_full",
+    "direct_commands_enabled",
+    "auto_encode_phrases_enabled",
+}
+
+TOML_ARRAY_KEYS = {
+    "gt4_guard_prefixes",
+}
+
+VALID_TOML_KEYS = TOML_STRING_KEYS | TOML_INT_KEYS | TOML_BOOL_KEYS | TOML_ARRAY_KEYS
+
+TOML_TYPO_HINTS = {
+    "max_code_len": "max_code_length",
+    "auto_select_unique": "auto_commit_unique_full",
+    "auto_commit_unique": "auto_commit_unique_full",
+    "fifth_key_commit": "fifth_key_top_commit",
+    "reverse_split": "reverse_split_enabled",
+    "auto_learn": "allow_auto_learn",
+}
+
+TOML_ARCHETYPE_HINTS = {
+    "PUSH_TOPUP": "PUSH_TOPUP_CODE",
+    "PINYIN_SENTENCE": "SENTENCE_PINYIN",
+    "FREE_CODETABLE": "PUSH_TOPUP_CODE 或 FIXED_YINXING",
+}
+
+
+def is_desktop_frontend_file(file_name: str) -> bool:
+    lower = file_name.lower()
+    return (
+        lower in DESKTOP_FRONTEND_FILES
+        or lower.startswith("squirrel.")
+        or lower.startswith("weasel.")
+        or lower.startswith("ibus_rime.")
+        or lower.endswith(".trime.yaml")
+    )
+
+
+def _strip_toml_comment(line: str) -> str:
+    in_quotes = False
+    quote_char = '"'
+    for i, ch in enumerate(line):
+        if ch in ('"', "'") and (i == 0 or line[i - 1] != "\\"):
+            if not in_quotes:
+                in_quotes = True
+                quote_char = ch
+            elif ch == quote_char:
+                in_quotes = False
+        elif ch == "#" and not in_quotes:
+            return line[:i]
+    return line
+
+
+def _unquote_scalar(raw: str) -> str:
+    s = raw.strip()
+    if len(s) >= 2 and ((s[0] == '"' and s[-1] == '"') or (s[0] == "'" and s[-1] == "'")):
+        return s[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    return s
+
+
+def _strip_yaml_comment(line: str) -> str:
+    in_single = False
+    in_double = False
+    for i, ch in enumerate(line):
+        if ch == "'" and not in_double:
+            in_single = not in_single
+        elif ch == '"' and not in_single and (i == 0 or line[i - 1] != "\\"):
+            in_double = not in_double
+        elif ch == "#" and not in_single and not in_double and (i == 0 or line[i - 1].isspace()):
+            return line[:i]
+    return line
+
+
+def audit_typefree_toml(toml_text: str, field_prefix: str = "typefree.toml") -> List[Dict[str, str]]:
+    """Validates `typefree.toml` strictly against Kotlin `TypeFreeTomlParser` & `SchemaArchetype`."""
+    issues: List[Dict[str, str]] = []
+    valid_enums_str = " | ".join(sorted(VALID_ARCHETYPES))
+
+    for line_no, raw_line in enumerate(toml_text.splitlines(), start=1):
+        clean = _strip_toml_comment(raw_line).strip()
+        if not clean or clean.startswith("["):
+            continue
+        if "=" not in clean:
+            issues.append({
+                "severity": "ERROR",
+                "field": f"{field_prefix}:{line_no}",
+                "message": f"无法解析的 TOML 行（缺少 `=`）: `{clean[:40]}`",
+            })
+            continue
+        key, raw_val = clean.split("=", 1)
+        key = key.strip()
+        raw_val = raw_val.strip()
+        if not key or not raw_val:
+            issues.append({
+                "severity": "ERROR",
+                "field": f"{field_prefix}:{line_no}",
+                "message": f"TOML 键或值为空: `{clean[:40]}`",
+            })
+            continue
+
+        if key not in VALID_TOML_KEYS:
+            hint = TOML_TYPO_HINTS.get(key)
+            extra = f"（是否应为 `{hint}`？）" if hint else ""
+            issues.append({
+                "severity": "ERROR",
+                "field": f"{field_prefix}:{line_no}",
+                "message": f"客户端 `TypeFreeTomlParser` 不识别键 `{key}`{extra}；请对照 DICT_SPEC.md §4 使用真实键名",
+            })
+            continue
+
+        if key == "archetype":
+            val = _unquote_scalar(raw_val).upper()
+            if val not in VALID_ARCHETYPES:
+                hint = TOML_ARCHETYPE_HINTS.get(val)
+                extra = f"（应改为 `{hint}`）" if hint else ""
+                issues.append({
+                    "severity": "ERROR",
+                    "field": f"{field_prefix}:{line_no}",
+                    "message": f"非法 `archetype` 值 `{val}`{extra}；合法枚举为: {valid_enums_str}",
+                })
+        elif key in TOML_INT_KEYS:
+            if not re.fullmatch(r"\d+", raw_val):
+                issues.append({
+                    "severity": "ERROR",
+                    "field": f"{field_prefix}:{line_no}",
+                    "message": f"`{key}` 必须是非负整数（`0` 表示变长不限），当前为 `{raw_val}`",
+                })
+        elif key in TOML_BOOL_KEYS:
+            if raw_val not in ("true", "false"):
+                issues.append({
+                    "severity": "ERROR",
+                    "field": f"{field_prefix}:{line_no}",
+                    "message": f"`{key}` 必须是布尔值 `true` 或 `false`，当前为 `{raw_val}`",
+                })
+        elif key in TOML_ARRAY_KEYS:
+            if not (raw_val.startswith("[") and raw_val.endswith("]")):
+                issues.append({
+                    "severity": "ERROR",
+                    "field": f"{field_prefix}:{line_no}",
+                    "message": f"`{key}` 必须是字符串数组（如 `[\"ok\", \"os\"]`），当前为 `{raw_val}`",
+                })
+
+    return issues
+
+
+def inspect_schema_yaml(yaml_text: str) -> Dict[str, Any]:
+    """Extracts key Rime schema metadata used for TypeFree compatibility checks."""
+    current_section = ""
+    current_sub = ""
+    desc_block_indent = -1
+    schema_id = ""
+    display_name = ""
+    inline_desc = ""
+    desc_lines: List[str] = []
+    dependencies: List[str] = []
+    translators: List[str] = []
+    speller_auto_select = False
+    speller_max_code_length: Optional[int] = None
+    speller_auto_select_pattern = ""
+    punctuator_preset = ""
+
+    for raw_line in yaml_text.splitlines():
+        no_comment = _strip_yaml_comment(raw_line)
+        if not no_comment.strip():
+            continue
+        indent = len(no_comment) - len(no_comment.lstrip(" \t"))
+        trimmed = no_comment.strip()
+
+        if current_section == "schema" and current_sub == "description":
+            if indent > desc_block_indent:
+                desc_lines.append(trimmed)
+                continue
+            current_sub = ""
+            desc_block_indent = -1
+
+        if indent == 0 and trimmed.endswith(":") and not trimmed.startswith("-"):
+            current_section = trimmed[:-1].strip()
+            current_sub = ""
+            desc_block_indent = -1
+            continue
+        if 1 <= indent <= 3 and trimmed.endswith(":") and not trimmed.startswith("-"):
+            current_sub = trimmed[:-1].strip()
+            if current_section == "schema" and current_sub == "description":
+                desc_block_indent = indent
+            continue
+
+        if current_section == "schema":
+            if trimmed.startswith("schema_id:"):
+                schema_id = _unquote_scalar(trimmed.split(":", 1)[1])
+            elif trimmed.startswith("name:") and not current_sub:
+                display_name = _unquote_scalar(trimmed.split(":", 1)[1])
+            elif trimmed.startswith("description:") and 1 <= indent <= 3:
+                after = trimmed.split(":", 1)[1].strip()
+                if after in ("", "|", "|-", "|+", ">", ">-", ">+"):
+                    current_sub = "description"
+                    desc_block_indent = indent
+                else:
+                    inline_desc = _unquote_scalar(after)
+            elif current_sub == "dependencies" and trimmed.startswith("-"):
+                dep = _unquote_scalar(trimmed[1:])
+                if dep:
+                    dependencies.append(dep)
+        elif current_section == "engine":
+            if current_sub == "translators" and trimmed.startswith("-"):
+                item = _unquote_scalar(trimmed[1:])
+                if item:
+                    translators.append(item)
+        elif current_section == "speller":
+            if trimmed.startswith("auto_select:"):
+                speller_auto_select = _unquote_scalar(trimmed.split(":", 1)[1]).lower() == "true"
+            elif trimmed.startswith("max_code_length:"):
+                raw_len = _unquote_scalar(trimmed.split(":", 1)[1])
+                if raw_len.isdigit():
+                    speller_max_code_length = int(raw_len)
+            elif trimmed.startswith("auto_select_pattern:"):
+                speller_auto_select_pattern = _unquote_scalar(trimmed.split(":", 1)[1])
+        elif current_section == "punctuator":
+            if trimmed.startswith("import_preset:"):
+                punctuator_preset = _unquote_scalar(trimmed.split(":", 1)[1])
+
+    return {
+        "schema_id": schema_id,
+        "name": display_name,
+        "description": "\n".join(desc_lines) if desc_lines else inline_desc,
+        "dependencies": dependencies,
+        "translators": translators,
+        "speller_auto_select": speller_auto_select,
+        "speller_max_code_length": speller_max_code_length,
+        "speller_auto_select_pattern": speller_auto_select_pattern,
+        "punctuator_preset": punctuator_preset,
+    }
+
+
+def heal_schema_yaml(yaml_text: str, has_symbols_yaml: bool) -> Tuple[str, List[str]]:
+    """Rewrites missing `punctuator/import_preset: symbols` to `default` for TypeFree compatibility."""
+    if has_symbols_yaml:
+        return yaml_text, []
+    out_lines: List[str] = []
+    healed: List[str] = []
+    current_section = ""
+    for line in yaml_text.splitlines():
+        no_comment = _strip_yaml_comment(line)
+        indent = len(no_comment) - len(no_comment.lstrip(" \t"))
+        trimmed = no_comment.strip()
+        if indent == 0 and trimmed.endswith(":") and not trimmed.startswith("-"):
+            current_section = trimmed[:-1].strip()
+        if (
+            current_section == "punctuator"
+            and trimmed.startswith("import_preset:")
+            and _unquote_scalar(trimmed.split(":", 1)[1]) == "symbols"
+        ):
+            leading_ws = line[: len(line) - len(line.lstrip(" \t"))] or "  "
+            out_lines.append(f"{leading_ws}import_preset: default")
+            healed.append("punctuator/import_preset: symbols -> default (no symbols.yaml in pack)")
+            continue
+        out_lines.append(line)
+    return ("\n".join(out_lines) + "\n") if healed else yaml_text, healed
+
+
+def heal_dict_yaml_preset_vocab(dict_text: str, has_essay_txt: bool) -> Tuple[str, bool]:
+    """Disables `use_preset_vocabulary: true` in `.dict.yaml` header when `essay.txt` is absent."""
+    if has_essay_txt:
+        return dict_text, False
+    out_lines: List[str] = []
+    in_header = True
+    changed = False
+    for line in dict_text.splitlines():
+        trimmed = line.strip()
+        if in_header and trimmed == "...":
+            in_header = False
+        if (
+            in_header
+            and trimmed.startswith("use_preset_vocabulary:")
+            and trimmed.split(":", 1)[1].strip().startswith("true")
+        ):
+            out_lines.append("use_preset_vocabulary: false")
+            changed = True
+            continue
+        out_lines.append(line)
+    return ("\n".join(out_lines) + "\n") if changed else dict_text, changed
+
+
+def scan_dict_yaml_meta(dict_text: str) -> Dict[str, Any]:
+    """Scans `.dict.yaml` header and body to extract `...`, `use_preset_vocabulary`, and max code length."""
+    has_ellipsis = False
+    uses_preset_vocab = False
+    in_header = True
+    text_col = 0
+    code_col = 1
+    in_columns = False
+    parsed_cols: List[str] = []
+    max_code_len = 0
+
+    for raw in dict_text.splitlines():
+        trimmed = raw.strip()
+        if in_header:
+            if trimmed == "...":
+                has_ellipsis = True
+                in_header = False
+                if parsed_cols:
+                    if "text" in parsed_cols:
+                        text_col = parsed_cols.index("text")
+                    if "code" in parsed_cols:
+                        code_col = parsed_cols.index("code")
+                continue
+            no_comment = _strip_yaml_comment(raw).strip()
+            if no_comment.startswith("use_preset_vocabulary:") and no_comment.split(":", 1)[1].strip().startswith("true"):
+                uses_preset_vocab = True
+            if no_comment == "columns:":
+                in_columns = True
+                continue
+            if in_columns:
+                if no_comment.startswith("-"):
+                    parsed_cols.append(_unquote_scalar(no_comment[1:]).lower())
+                elif raw and not raw[0].isspace():
+                    in_columns = False
+            continue
+
+        if not trimmed or trimmed.startswith("#") or "\t" not in raw:
+            continue
+        parts = raw.split("\t")
+        if len(parts) <= code_col:
+            continue
+        code = parts[code_col].strip()
+        # Only measure single-token codetable codes (skip multi-syllable space-separated Pinyin)
+        if code and " " not in code and re.fullmatch(r"[a-z;']+", code):
+            if len(code) > max_code_len:
+                max_code_len = len(code)
+
+    return {
+        "has_ellipsis": has_ellipsis,
+        "uses_preset_vocab": uses_preset_vocab,
+        "max_code_len": max_code_len,
+    }
 
 
 def sanitize_stem(raw: str) -> str:
@@ -400,10 +767,13 @@ def cmd_pack_schema(args: argparse.Namespace) -> int:
         return 1
 
     has_plain_dict = any(True for _ in src_dir.rglob("*.dict.yaml"))
+    has_symbols_yaml = any(p.name.lower() == "symbols.yaml" for p in src_dir.rglob("*") if p.is_file())
+    has_essay_txt = any(p.name.lower() == "essay.txt" for p in src_dir.rglob("*") if p.is_file())
     out_zip = Path(args.out)
     out_zip.parent.mkdir(parents=True, exist_ok=True)
     packed_count = 0
     skipped: List[str] = []
+    healed_notes: List[str] = []
 
     with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for fp in sorted(src_dir.rglob("*")):
@@ -417,7 +787,7 @@ def cmd_pack_schema(args: argparse.Namespace) -> int:
                 or "__MACOSX" in parts
                 or ".git" in parts
                 or any(p.endswith(".userdb") for p in parts)
-                or name_lower in DESKTOP_FRONTEND_FILES
+                or is_desktop_frontend_file(fp.name)
             ):
                 skipped.append(rel)
                 continue
@@ -428,16 +798,36 @@ def cmd_pack_schema(args: argparse.Namespace) -> int:
             raw = fp.read_bytes()
             if name_lower.endswith((".yaml", ".yml", ".txt", ".tsv", ".lua", ".toml")):
                 txt = decode_smart_bytes(raw)
-                if name_lower.endswith(".dict.yaml"):
+                if name_lower == "typefree.toml":
+                    toml_issues = audit_typefree_toml(txt, field_prefix=rel)
+                    toml_errs = [i for i in toml_issues if i["severity"] == "ERROR"]
+                    if toml_errs:
+                        for err in toml_errs:
+                            print(f"[FAIL ✗] {err['field']}: {err['message']}", file=sys.stderr)
+                        return 1
+                elif name_lower.endswith(".schema.yaml"):
+                    txt, schema_heals = heal_schema_yaml(txt, has_symbols_yaml=has_symbols_yaml)
+                    for h in schema_heals:
+                        healed_notes.append(f"{rel}: {h}")
+                elif name_lower.endswith(".dict.yaml"):
                     if not any(ln.strip() == "..." for ln in txt.splitlines()):
                         print(f"[FAIL ✗] {rel} 缺失独立的 `...` YAML 表头结束行", file=sys.stderr)
                         return 1
+                    txt, vocab_healed = heal_dict_yaml_preset_vocab(txt, has_essay_txt=has_essay_txt)
+                    if vocab_healed:
+                        healed_notes.append(f"{rel}: use_preset_vocabulary: true -> false (no essay.txt in pack)")
                 zf.writestr(rel, txt.encode("utf-8"))
             else:
                 zf.writestr(rel, raw)
             packed_count += 1
 
-    print(f"✓ Packed {packed_count} clean Rime schema files -> {out_zip} (stripped {len(skipped)} desktop/cache files)")
+    heal_summary = f", healed {len(healed_notes)} compatibility items" if healed_notes else ""
+    print(
+        f"✓ Packed {packed_count} clean Rime schema files -> {out_zip} "
+        f"(stripped {len(skipped)} desktop/cache files{heal_summary})"
+    )
+    for note in healed_notes:
+        print(f"  [HEALED] {note}")
     return 0
 
 
@@ -452,28 +842,119 @@ def audit_single_dict_file(path: Path) -> List[Dict[str, str]]:
         return issues
 
     name_lower = path.name.lower()
+    if name_lower == "typefree.toml" or name_lower.endswith(".toml"):
+        if raw.startswith(b"\xef\xbb\xbf"):
+            issues.append({"severity": "ERROR", "field": "encoding", "message": "禁止包含 UTF-8 BOM 头 (请保存为无 BOM UTF-8)"})
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            issues.append({"severity": "ERROR", "field": "encoding", "message": "文件不是合法的 UTF-8 编码"})
+            return issues
+        issues.extend(audit_typefree_toml(text, field_prefix=path.name))
+        return issues
+
     if name_lower.endswith(".zip"):
         try:
             with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
                 names = [n for n in zf.namelist() if not n.endswith("/")]
+                base_names_lower = {Path(n).name.lower() for n in names}
+                has_symbols_yaml = "symbols.yaml" in base_names_lower
+                has_essay_txt = "essay.txt" in base_names_lower
+                has_typefree_toml = "typefree.toml" in base_names_lower
+
                 if not any(n.lower().endswith(".schema.yaml") for n in names):
                     issues.append({"severity": "ERROR", "field": "schema", "message": "ZIP 包内缺少 *.schema.yaml 主方案文件"})
                 has_dict = any(n.lower().endswith(".dict.yaml") for n in names)
                 has_bin = any(n.lower().endswith(".table.bin") for n in names)
                 if not has_dict and not has_bin:
                     issues.append({"severity": "ERROR", "field": "dict", "message": "ZIP 包内既无 *.dict.yaml 明文词库也无 build/*.table.bin"})
+
+                parsed_schemas: List[Tuple[str, Dict[str, Any]]] = []
+                max_dict_code_len = 0
+
                 for n in names:
                     if ".." in n:
                         issues.append({"severity": "ERROR", "field": n, "message": "ZIP 包含非法路径穿越 `..`"})
-                    if Path(n).name.lower() in DESKTOP_FRONTEND_FILES:
-                        issues.append({"severity": "WARNING", "field": n, "message": "包含桌面端多余配置文件，建议用 `tf-dict pack-schema` 自动剔除"})
-                    if n.lower().endswith(".dict.yaml"):
+                    base_name = Path(n).name
+                    base_lower = base_name.lower()
+                    if is_desktop_frontend_file(base_name):
+                        issues.append({"severity": "WARNING", "field": n, "message": "包含桌面/前端多余配置文件，建议用 `tf-dict pack-schema` 自动剔除"})
+                    if base_lower == "typefree.toml":
+                        t_txt = decode_smart_bytes(zf.read(n))
+                        issues.extend(audit_typefree_toml(t_txt, field_prefix=n))
+                    elif base_lower.endswith(".schema.yaml"):
+                        s_raw = zf.read(n)
+                        if s_raw.startswith(b"\xef\xbb\xbf"):
+                            issues.append({"severity": "WARNING", "field": n, "message": "存在 UTF-8 BOM 头"})
+                        s_txt = decode_smart_bytes(s_raw)
+                        meta = inspect_schema_yaml(s_txt)
+                        parsed_schemas.append((n, meta))
+                        if meta["punctuator_preset"] == "symbols" and not has_symbols_yaml:
+                            issues.append({
+                                "severity": "ERROR",
+                                "field": n,
+                                "message": "引用了 `punctuator/import_preset: symbols` 但包内缺少 `symbols.yaml`（旧版 TypeFree 会编译失败）；请改为 `import_preset: default` 或使用 `tf-dict pack-schema` 自动修复",
+                            })
+                        for dep in meta["dependencies"]:
+                            dep_l = dep.lower()
+                            has_dep = (
+                                f"{dep_l}.schema.yaml" in base_names_lower
+                                or f"{dep_l}.dict.yaml" in base_names_lower
+                                or f"{dep_l}.table.bin" in base_names_lower
+                            )
+                            if not has_dep:
+                                issues.append({
+                                    "severity": "WARNING",
+                                    "field": n,
+                                    "message": f"声明了外部依赖 `{dep}` 但压缩包未包含该方案/词库（主词库可编译，但依赖 `{dep}` 的反查等功能将不可用）",
+                                })
+                    elif base_lower.endswith(".dict.yaml"):
                         d_raw = zf.read(n)
                         if d_raw.startswith(b"\xef\xbb\xbf"):
                             issues.append({"severity": "WARNING", "field": n, "message": "存在 UTF-8 BOM 头"})
                         d_txt = decode_smart_bytes(d_raw)
-                        if not any(ln.strip() == "..." for ln in d_txt.splitlines()):
+                        d_meta = scan_dict_yaml_meta(d_txt)
+                        if not d_meta["has_ellipsis"]:
                             issues.append({"severity": "ERROR", "field": n, "message": "缺失独立的 `...` 表头结束分隔行"})
+                        if d_meta["uses_preset_vocab"] and not has_essay_txt:
+                            issues.append({
+                                "severity": "WARNING",
+                                "field": n,
+                                "message": "声明了 `use_preset_vocabulary: true` 但包内缺少 `essay.txt`，建议改为 `false` 或使用 `tf-dict pack-schema` 自动修复",
+                            })
+                        if d_meta["max_code_len"] > max_dict_code_len:
+                            max_dict_code_len = d_meta["max_code_len"]
+
+                if not has_typefree_toml:
+                    for s_name, meta in parsed_schemas:
+                        translators = meta["translators"]
+                        has_table = any(t == "table_translator" or t.startswith("table_translator@") for t in translators)
+                        if not has_table:
+                            continue
+                        is_native_topup = (
+                            meta["speller_auto_select"]
+                            and (meta["speller_max_code_length"] is None or meta["speller_max_code_length"] <= 0)
+                            and not meta["speller_auto_select_pattern"]
+                        )
+                        mentions_topup = "顶功" in meta["name"] or "顶功" in meta["description"]
+                        exceeds_4 = max_dict_code_len > 4 and (
+                            meta["speller_max_code_length"] is None or meta["speller_max_code_length"] < max_dict_code_len
+                        )
+                        if is_native_topup or mentions_topup or exceeds_4:
+                            reasons: List[str] = []
+                            if is_native_topup or mentions_topup:
+                                reasons.append("检测到 Rime 原生顶功特征（`speller/auto_select: true` 或顶功描述）")
+                            if exceeds_4:
+                                reasons.append(f"词库存在最长 {max_dict_code_len} 码词条（超过默认 4 码定长）")
+                            issues.append({
+                                "severity": "WARNING",
+                                "field": s_name,
+                                "message": (
+                                    f"{'且'.join(reasons)}，建议在压缩包根目录添加 `typefree.toml`（"
+                                    "archetype = \"PUSH_TOPUP_CODE\", max_code_length = 0, "
+                                    "fifth_key_top_commit = false, auto_commit_unique_full = false）以兼容所有 TypeFree 版本"
+                                ),
+                            })
         except zipfile.BadZipFile:
             issues.append({"severity": "ERROR", "field": "zip", "message": "损坏的 ZIP 压缩包"})
         return issues

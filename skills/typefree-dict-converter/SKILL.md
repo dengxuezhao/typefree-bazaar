@@ -43,15 +43,21 @@ Never deliver an unvalidated dictionary file. Execute these steps in order:
      - Verify polyphones in context (`银行 -> yin hang` vs `行动 -> xing dong`, `重庆 -> chong qing` vs `重要 -> zhong yao`).
      - Avoid digits/symbols inside Pinyin code columns.
 
-4. **Run Deterministic Audit (`lint`)**:
+4. **Rime Schema Migration Self-Check (When Using `pack-schema`)**:
+   - Before zipping a desktop or GitHub Rime schema repo (e.g., `rime-yi`, `KeyTao`, `rime-wubi`, custom shape tables), inspect `*.schema.yaml` and `*.dict.yaml`:
+     - **Missing `symbols.yaml` / `essay.txt`**: `tf-dict pack-schema` automatically rewrites `punctuator/import_preset: symbols` -> `import_preset: default` when `symbols.yaml` is absent, and `use_preset_vocabulary: true` -> `false` when `essay.txt` is absent.
+     - **External `schema/dependencies`**: Check `dependencies:` (e.g., `pinyin_simp`, `sucheng`) and `reverse_lookup` / `script_translator@*`. If missing from the pack, either bundle them or tell the user clearly which reverse-lookup features need extra dictionaries.
+     - **Variable-length topup / >4-code schemas**: Inspect `speller` (`auto_select: true` without `max_code_length`, `lua_processor@topup_processor`, or 5–6 code dictionary entries). Add an explicit `typefree.toml` using **exact** `DICT_SPEC.md` §4 keys and `SchemaArchetype` names (`PUSH_TOPUP_CODE`, `max_code_length = 0`, `fifth_key_top_commit = false`, `auto_commit_unique_full = false`, `reverse_split_enabled = false`) so both `v3.9.x` and `v4.0+` TypeFree builds handle it without truncating at 4 codes.
+
+5. **Run Deterministic Audit (`lint`)**:
    ```bash
    ./tools/tf-dict lint dicts/<id>.dict.yaml
    ./tools/tf-dict lint dicts/<schema_id>.zip
    ./tools/tf-dict lint dicts/<id>.hotwords.txt
    ```
-   - Fix every `[ERROR]` item until `lint` exits with code `0` (`[PASS ✓]`).
+   - Fix every `[ERROR]` item (including invalid `typefree.toml` keys/enums or unhealed `symbols.yaml` references) until `lint` exits with code `0` (`[PASS ✓]`), and surface any `[WARNING]` items (such as missing reverse-lookup dependencies or recommended `typefree.toml`) to the user.
 
-5. **Deliver Clean 1-Step Phone Import Instructions**:
+6. **Deliver Clean 1-Step Phone Import Instructions**:
    - **Pinyin / Shuangpin / T9 (`.dict.yaml`)**: Open **TypeFree → 键盘 → 词库 → `📥 导入自定义拼音词库`** and select `<id>.dict.yaml` (automatically active across 雾凇全拼、九键 T9 与全部 6 种双拼).
    - **Codetable Sub-Dict (`.dict.yaml` / `.tsv`)**: Open **TypeFree → 键盘 → 词库 → 码表进阶管理 → `分类子词库与扩展词库 (ext/)`** and import `<id>.dict.yaml`.
    - **Full Custom Rime Schema (`.zip`)**: Open **TypeFree → 键盘 → 词库 → `导入 Rime 方案包 (.zip)`** and select `<schema_id>.zip`.

@@ -254,4 +254,36 @@ When delivering a completed `.tftheme.json` or `.tflayout.json` to a human user,
 2. **Phone Clipboard 1-Tap Auto-Detect (Mobile AI Chat -> Keyboard Top Bar)**:
    - When the user copies your JSON block (even inside ```` ```json ```` fences) or `TF2:`/`TFL2:` string on their phone and pops up the TypeFree keyboard in any app, the keyboard top bar automatically shows **`🎨 发现皮肤「Name」· [一键试戴]`** (or **`⌨️ 发现配列「Name」· [一键启用]`**) for 1-tap activation without opening Settings.
 3. **Unified Clipboard Paste & Deep-Link (`📷 扫码/导入`)**:
-   - In **TypeFree → 键盘 → 外观集市 → `📷 扫码/导入`**, tapping **Paste Clipboard Code / JSON** (or expanding manual input) accepts **BOTH `.tftheme.json` themes and `.tflayout.json` layouts**, as well as `TF2:`/`TFL2:` strings and `typefree://theme-preview?t=...` / `typefree://theme-preview?l=...` URIs.
+   - In **TypeFree → 键盘 → 外观集市 → `📷 扫码/导入`**, tapping **Paste Clipboard Code / JSON** (or expanding manual input) accepts **BOTH `.tftheme.json` themes and `.tflayout.json` layouts**, as well as `TF2:`/`TFL2:`/`TFPACK:` strings and `typefree://theme-preview?t=...` / `typefree://theme-preview?l=...` URIs.
+
+---
+
+## 4. Theme Engine v2.0 Multi-Layer Vector Extensions & `.tfpack` Rich Asset Packs
+
+### 4.1 Theme Engine v2.0 Pure-Vector Fields (Zero Bitmap, `TF2:` `0x40` Wire Compatible)
+- **Vertical Keycap Micro-Gradients** (inside `colors` / `darkColors`): `keyCapBgBottom`, `keyCapSecondaryBgBottom`, `spaceBarBgBottom`, `accentKeyBgBottom`.
+- **Per-Key `keyAccents` v2 Overrides**: `bgBottom`, `border`, `shadow`, `subFg`, `cornerLabel` (`<= 4` chars), `iconLayers` (`<= 3` SVG layers in `24x24` viewBox), `iconReplaceLegend` (`true` replaces letter with icon + top-left `cornerLabel`).
+- **Multi-Color Vector Layers (`SvgVectorLayer`: `{ "path", "color", "fill", "strokeWidth", "alpha" }`)**:
+  - `backdropLayers` (`<= 4`, `360x220` viewBox)
+  - `spaceBarLayers` (`<= 5`, `200x44` viewBox)
+  - `enterKeyLayers` (`<= 4`, `64x44` viewBox)
+  - `topOverhangLayers` (`<= 4`, `360x28` viewBox — rendered inside the existing `28.dp` floating overhang above the top divider, zero extra layout height)
+- **Tactile & Shader Controls**:
+  - `shadowStyle`: `"hard_rim"` | `"soft_elevation"`
+  - `aspectMode`: `"meet"` | `"slice"` | `"stretch"`
+  - `shaderEffect`: `"none"` | `"frosted_refraction"` | `"gyro_holo_foil"`
+  - `soundPitch` (`0.75..1.35`), `soundBrightness` (`0.60..1.40`)
+  - `stickerColor`, `stickerTargets` (e.g. `["a","e","i","o","u"]`)
+
+### 4.2 `.tfpack` Rich Theme Archive (`<= 1.5 MB` ZIP, Zero Official Website Bandwidth)
+- **Archive Structure** (`<= 24` entries, `<= 1.5 MB` compressed, `<= 4.0 MB` uncompressed, allowed extensions `.json`, `.webp`, `.png`, `.ogg`, `.wav`):
+  - `theme.json` (root manifest with `"schema": "typefree.theme.v2"` and optional `"packAssets"`)
+  - `assets/backdrop.webp`, `assets/spacebar.webp`, `assets/enter.webp`, `assets/key_<id>.webp`
+  - `assets/overhang_idle.webp`, `assets/overhang_left.webp`, `assets/overhang_right.webp` (event-driven left/right paw animation on keystrokes, `0` redraw at rest)
+  - `audio/tap_1.ogg`, `audio/tap_2.ogg`, `audio/space.ogg`, `audio/enter.ogg` (`<= 48 KB` per sample)
+- **CLI Packaging & Verification**:
+  ```bash
+  python3 tools/tf_theme.py pack my-pack-dir/ --out my-pack.tfpack --qr-out previews/my-pack-qr.svg
+  python3 tools/tf_theme.py lint my-pack.tfpack
+  ```
+- **QR & Distribution**: `TFPACK:<theme_id_or_https_url>#<sha256_prefix16>` resolves via GitHub Releases (`tfpacks-v1`) + CDN mirrors (`ghfast.top` / `gh-proxy.com`), never via `typefree.xuezhao.space`.
