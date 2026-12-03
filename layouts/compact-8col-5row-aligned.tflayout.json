@@ -1,0 +1,250 @@
+{
+  "schema": "typefree.layout.v1",
+  "id": "compact-8col-5row-aligned",
+  "name": "8列5行大键对齐配列",
+  "nameEn": "8-Col 5-Row Big-Key Aligned",
+  "author": "郸行客",
+  "version": "1.0.1",
+  "updatedAt": "2026-12-03",
+  "description": "5行8列对齐配列：顶行2:3.5:3.5:5:2精确对齐，h键上滑输入中文书名号《》",
+  "tags": [
+    "5行",
+    "8列",
+    "定制"
+  ],
+  "rows": [
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {
+          "role": "char",
+          "text": "q",
+          "label": "q",
+          "swipeUpText": "1",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "shift_or_clear",
+          "label": "Shift",
+          "widthWeight": 3.5
+        },
+        {
+          "role": "language_toggle",
+          "label": "中/En",
+          "widthWeight": 3.5
+        },
+        {
+          "role": "backspace",
+          "label": "删除",
+          "widthWeight": 5.0
+        },
+        {
+          "role": "char",
+          "text": "p",
+          "label": "p",
+          "swipeUpText": "0",
+          "widthWeight": 2.0
+        }
+      ]
+    },
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {
+          "role": "char",
+          "text": "w",
+          "label": "w",
+          "swipeUpText": "2",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "e",
+          "label": "e",
+          "swipeUpText": "3",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "r",
+          "label": "r",
+          "swipeUpText": "4",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "t",
+          "label": "t",
+          "swipeUpText": "5",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "y",
+          "label": "y",
+          "swipeUpText": "6",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "u",
+          "label": "u",
+          "swipeUpText": "7",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "i",
+          "label": "i",
+          "swipeUpText": "8",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "o",
+          "label": "o",
+          "swipeUpText": "9",
+          "widthWeight": 2.0
+        }
+      ]
+    },
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {
+          "role": "char",
+          "text": "a",
+          "label": "a",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "s",
+          "label": "s",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "d",
+          "label": "d",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "f",
+          "label": "f",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "g",
+          "label": "g",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "h",
+          "label": "h",
+          "swipeUpText": "《》",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "j",
+          "label": "j",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "k",
+          "label": "k",
+          "widthWeight": 2.0
+        }
+      ]
+    },
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {
+          "role": "char",
+          "text": "z",
+          "label": "z",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "x",
+          "label": "x",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "c",
+          "label": "c",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "v",
+          "label": "v",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "b",
+          "label": "b",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "n",
+          "label": "n",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "m",
+          "label": "m",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "char",
+          "text": "l",
+          "label": "l",
+          "widthWeight": 2.0
+        }
+      ]
+    },
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {
+          "role": "layer_symbol_emoji",
+          "label": "123",
+          "widthWeight": 3.0
+        },
+        {
+          "role": "comma_smart",
+          "label": "，",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "space_smart",
+          "label": "空格",
+          "widthWeight": 6.0
+        },
+        {
+          "role": "period_smart",
+          "label": "。",
+          "widthWeight": 2.0
+        },
+        {
+          "role": "enter_smart",
+          "label": "回车",
+          "widthWeight": 3.0,
+          "isAccent": true
+        }
+      ]
+    }
+  ]
+}

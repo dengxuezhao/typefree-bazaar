@@ -1,9 +1,397 @@
 {
   "schema": "typefree.bazaar.index.v1",
-  "themeCount": 12,
-  "layoutCount": 5,
+  "themeCount": 16,
+  "layoutCount": 6,
   "schemaCount": 6,
   "themes": [
+    {
+      "schema": "typefree.theme.v1",
+      "id": "asm2-web-slinger",
+      "name": "超凡蜘蛛侠2·纽约战衣",
+      "nameEn": "ASM2: New York Suit",
+      "author": "abel · 老李定制",
+      "version": "1.1.0",
+      "updatedAt": "2026-12-03",
+      "description": "八角斜切高定机械风，银白战衣底配深海军蓝功能键与猩红回车，小蜘蛛无缝平铺",
+      "tags": [
+        "漫威",
+        "蜘蛛侠",
+        "纽约",
+        "撞色",
+        "自定义底纹"
+      ],
+      "shapeKind": "chamfered_mecha",
+      "cornerRadiusDp": 3.4,
+      "funcCornerRadiusDp": 4.0,
+      "bottomRimDp": 2.2,
+      "borderWidthDp": 1.15,
+      "pressDepthDp": 1.7,
+      "cornerSticker": "none",
+      "fontKind": "default",
+      "badgeAlpha": 0.92,
+      "candidateStyle": "first_only",
+      "candidateCornerDp": 4.0,
+      "candidateBorderWidthDp": 1.5,
+      "keyCapAlpha": 1.0,
+      "backdropPattern": "none",
+      "backdropPatternAlpha": 0.32,
+      "particleEffect": "star_sparks",
+      "maxParticles": 34,
+      "overhangMascot": "none",
+      "soundPackId": "hifi_thocky",
+      "hapticScale": 1.15,
+      "wallpaperDimAlpha": 0.35,
+      "particleColor": "#38BDF8",
+      "backdropPatternColor": "#DC2626",
+      "customStickerPath": "M10 9 L4 6 M14 9 L20 6 M9 12 L3 10 M15 12 L21 10 M9 14 L3 15 M15 14 L21 15 M9 17 L5 20 M14 17 L19 20 M12 2 L12 5 M12 19 L12 22 M2 12 L5 12 M19 12 L22 12 M12 8 C14 8 15.2 10.4 15.2 13 C15.2 15.6 14 18 12 18 C10 18 8.8 15.6 8.8 13 C8.8 10.4 10 8 12 8 Z",
+      "customStickerFill": false,
+      "customBackdropPath": "M16 5 C21.5 5 26 9.9 26 16 C26 22.1 21.5 27 16 27 C10.5 27 6 22.1 6 16 C6 9.9 10.5 5 16 5 Z M6.5 14 C7.5 9 12 7.5 15 13 C12.5 16.5 7.5 17.5 6.5 14 Z M17 13 C19.5 7.5 24 9 25.5 14 C24 16.5 19.5 16 17 13 Z M16 13 L16 5.5 M16 17 L16 27 M16 17 L9.5 25 M16 17 L22.5 25 M16 17 L6.5 20 M16 17 L25.5 20 M16 18.5 C17.4 18.5 18.5 19.6 18.5 21 C18.5 22.4 17.4 23.5 16 23.5 C14.6 23.5 13.5 22.4 13.5 21 C13.5 19.6 14.6 18.5 16 18.5 Z M16 17 C18.2 17 20 18.8 20 21 C20 23.2 18.2 25 16 25 C13.8 25 12 23.2 12 21 C12 18.8 13.8 17 16 17 Z",
+      "customBackdropMode": "tile",
+      "customBackdropFill": false,
+      "spaceBarLabel": "AMAZING SPIDER-MAN\n◆ NEW YORK GUARDIAN",
+      "spaceBarTicker": "◆ SPIDEY",
+      "spaceBarFontSizeSp": 9.0,
+      "spaceBarMaxLines": 2,
+      "keyAccents": {
+        "q": {
+          "bg": "#DC2626",
+          "fg": "#FFFFFF"
+        },
+        "p": {
+          "bg": "#DC2626",
+          "fg": "#FFFFFF"
+        },
+        "f": {
+          "bg": "#38BDF8",
+          "fg": "#061A2B"
+        },
+        "j": {
+          "bg": "#38BDF8",
+          "fg": "#061A2B"
+        },
+        "backspace": {
+          "bg": "#E8ECF3",
+          "fg": "#0A1E3F"
+        }
+      },
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#E8ECF3",
+        "keyboardCanvasBottom": "#D5DBE6",
+        "keyCapBg": "#F6F8FB",
+        "keyCapPressedBg": "#E2E7F0",
+        "keyCapSecondaryBg": "#132B57",
+        "accentKeyBg": "#DC2626",
+        "accentKeyText": "#FFFFFF",
+        "spaceBarBg": "#132B57",
+        "spaceBarText": "#FFFFFF",
+        "keyBorder": "#C2CAD8",
+        "keyTopHighlight": "#FFFFFF",
+        "keyShadow": "#A7B0C0",
+        "keyPopupBg": "#E2E7F0",
+        "keyTextPrimary": "#0A1E3F",
+        "keyTextMuted": "#5B6B85",
+        "capsuleTrackBg": "#DCE2EC",
+        "capsuleSelectedBg": "#C4CEDD",
+        "pulseHaloColor": "#DC2626",
+        "cardElevatedBg": "#E4E9F1",
+        "candidateChipBg": "#F0F3F8",
+        "candidateChipBorder": "#C2CAD8",
+        "candidateHighlightBg": "#DC2626",
+        "candidateHighlightBorder": "#DC2626",
+        "candidateText": "#0A1E3F",
+        "candidateHighlightText": "#FFFFFF",
+        "keyCapSecondaryText": "#38BDF8"
+      },
+      "darkColors": {
+        "isDark": true,
+        "keyboardCanvas": "#081020",
+        "keyboardCanvasBottom": "#040812",
+        "keyCapBg": "#17233E",
+        "keyCapPressedBg": "#243256",
+        "keyCapSecondaryBg": "#0E1830",
+        "accentKeyBg": "#38BDF8",
+        "accentKeyText": "#061A2B",
+        "spaceBarBg": "#101D36",
+        "spaceBarText": "#38BDF8",
+        "keyBorder": "#2E4468",
+        "keyTopHighlight": "#38BDF8",
+        "keyShadow": "#03050A",
+        "keyPopupBg": "#1C2944",
+        "keyTextPrimary": "#EAF2FF",
+        "keyTextMuted": "#8FA3C8",
+        "capsuleTrackBg": "#131D34",
+        "capsuleSelectedBg": "#223055",
+        "pulseHaloColor": "#38BDF8",
+        "cardElevatedBg": "#16213A",
+        "candidateChipBg": "#182440",
+        "candidateChipBorder": "#2E4468",
+        "candidateHighlightBg": "#38BDF8",
+        "candidateHighlightBorder": "#38BDF8",
+        "candidateText": "#EAF2FF",
+        "candidateHighlightText": "#061A2B",
+        "keyCapSecondaryText": "#38BDF8"
+      },
+      "path": "themes/asm2-web-slinger.tftheme.json",
+      "sha256": "1616903b6d8e83244d15e753f3d5d84c9e150ee5be17983884acc3815d137342"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "cinema-35mm-film",
+      "name": "35mm 胶片放映室·立体版",
+      "nameEn": "35mm Analog Cinema 3D",
+      "author": "郸行客",
+      "version": "1.1.0",
+      "updatedAt": "2026-12-03",
+      "description": "35mm胶片立体双模皮肤：3.2dp加厚PBT键帽侧裙、球面微渐变与2.4dp深键程，配青轴音效",
+      "tags": [
+        "胶片",
+        "立体",
+        "双模",
+        "青轴"
+      ],
+      "shapeKind": "rounded",
+      "shadowStyle": "soft_elevation",
+      "cornerRadiusDp": 5.5,
+      "funcCornerRadiusDp": 6.0,
+      "bottomRimDp": 3.2,
+      "borderWidthDp": 1.35,
+      "pressDepthDp": 2.4,
+      "cornerSticker": "star",
+      "customStickerPath": "M3 5 H21 V19 H3 Z M3 9 H21 M7 5 L5 9 M13 5 L11 9 M19 5 L17 9 M10 11.5 L15.5 14 L10 16.5 Z",
+      "customStickerFill": false,
+      "fontKind": "monospace",
+      "badgeAlpha": 0.88,
+      "candidateStyle": "underline",
+      "candidateCornerDp": 4.0,
+      "candidateBorderWidthDp": 1.2,
+      "keyCapAlpha": 1.0,
+      "backdropPattern": "dot_matrix",
+      "backdropPatternColor": "#D99429",
+      "backdropPatternAlpha": 0.18,
+      "customBackdropPath": "M0 1 H32 M0 8 H32 M4 2.5 H11 V6.5 H4 Z M20 2.5 H27 V6.5 H20 Z M0 24 H32 M0 31 H32 M4 25.5 H11 V29.5 H4 Z M20 25.5 H27 V29.5 H20 Z M16 9 V23 M14 16 H18",
+      "customBackdropMode": "tile",
+      "customBackdropFill": false,
+      "particleEffect": "ripple_ring",
+      "particleColor": "#E09F3E",
+      "maxParticles": 28,
+      "overhangMascot": "none",
+      "hideSpaceBarText": false,
+      "spaceBarLabel": "◀ 35MM · KODAK 500T · 24FPS ▶",
+      "spaceBarTicker": "● REC 24FPS",
+      "spaceBarFontSizeSp": 10.0,
+      "spaceBarMaxLines": 1,
+      "soundPackId": "cherry_blue",
+      "hapticScale": 1.2,
+      "keyAccents": {
+        "shift": {
+          "bg": "#D99429",
+          "fg": "#1A1308"
+        },
+        "backspace": {
+          "bg": "#C4362B",
+          "fg": "#FFF9F0"
+        },
+        "comma": {
+          "bg": "#1F565B",
+          "fg": "#F4EFE6"
+        },
+        "period": {
+          "bg": "#1F565B",
+          "fg": "#F4EFE6"
+        }
+      },
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#CFC5B5",
+        "keyboardCanvasBottom": "#BEB19D",
+        "keyCapBg": "#FAF6EE",
+        "keyCapBgBottom": "#EDE4D3",
+        "keyCapPressedBg": "#DFD3BE",
+        "keyCapSecondaryBg": "#3D362F",
+        "keyCapSecondaryBgBottom": "#29241F",
+        "keyCapSecondaryText": "#F7F1E6",
+        "spaceBarBg": "#2E2924",
+        "spaceBarBgBottom": "#1C1815",
+        "spaceBarText": "#F2B84E",
+        "accentKeyBg": "#C4362B",
+        "accentKeyBgBottom": "#96241B",
+        "accentKeyText": "#FFF9F0",
+        "keyBorder": "#B5A790",
+        "keyTopHighlight": "#FFFFFF",
+        "keyShadow": "#8C7D67",
+        "keyPopupBg": "#FFFDF8",
+        "keyTextPrimary": "#1F1B17",
+        "keyTextMuted": "#665B4E",
+        "capsuleTrackBg": "#C4B8A5",
+        "capsuleSelectedBg": "#FAF6EE",
+        "pulseHaloColor": "#C4362B",
+        "cardElevatedBg": "#EDE4D3",
+        "candidateChipBg": "#EDE4D3",
+        "candidateChipBorder": "#B5A790",
+        "candidateHighlightBg": "#FAF6EE",
+        "candidateHighlightBorder": "#C4362B",
+        "candidateText": "#26211D",
+        "candidateHighlightText": "#9E251B"
+      },
+      "darkColors": {
+        "isDark": true,
+        "keyboardCanvas": "#0D0C0A",
+        "keyboardCanvasBottom": "#060504",
+        "keyCapBg": "#2B2722",
+        "keyCapBgBottom": "#1E1B17",
+        "keyCapPressedBg": "#3D3730",
+        "keyCapSecondaryBg": "#1F2E30",
+        "keyCapSecondaryBgBottom": "#141E20",
+        "keyCapSecondaryText": "#9FD6D9",
+        "spaceBarBg": "#241E18",
+        "spaceBarBgBottom": "#15110E",
+        "spaceBarText": "#F5BA4E",
+        "accentKeyBg": "#D44030",
+        "accentKeyBgBottom": "#9E2B1E",
+        "accentKeyText": "#FFF9F2",
+        "keyBorder": "#594F41",
+        "keyTopHighlight": "#827460",
+        "keyShadow": "#020201",
+        "keyPopupBg": "#363029",
+        "keyTextPrimary": "#F5EBD8",
+        "keyTextMuted": "#B89F76",
+        "capsuleTrackBg": "#171512",
+        "capsuleSelectedBg": "#302B24",
+        "pulseHaloColor": "#F5BA4E",
+        "cardElevatedBg": "#1C1915",
+        "candidateChipBg": "#1C1915",
+        "candidateChipBorder": "#594F41",
+        "candidateHighlightBg": "#2B251D",
+        "candidateHighlightBorder": "#F5BA4E",
+        "candidateText": "#E8DEC9",
+        "candidateHighlightText": "#FFD27D"
+      },
+      "path": "themes/cinema-35mm-film.tftheme.json",
+      "sha256": "0ad0358b02330cbfa81fbbc85b337271efa208b7cee8ad156739719868afcc0a"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "doraemon-copter-bell",
+      "name": "哆啦A梦 · 竹蜻蜓与铃铛",
+      "nameEn": "Doraemon: Take-Copter & Bell",
+      "author": "纠结",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-03",
+      "description": "蓝白红黄四区撞色配铃铛角标与竹蜻蜓矢量底纹，日夜双模清晰易读",
+      "tags": [
+        "哆啦A梦",
+        "蓝白",
+        "撞色",
+        "双模",
+        "自定义底纹"
+      ],
+      "shapeKind": "rounded",
+      "cornerRadiusDp": 6.5,
+      "funcCornerRadiusDp": 7.5,
+      "bottomRimDp": 1.25,
+      "borderWidthDp": 0.65,
+      "pressDepthDp": 1.0,
+      "cornerSticker": "none",
+      "fontKind": "default",
+      "badgeAlpha": 0.85,
+      "candidateStyle": "chip_all",
+      "candidateCornerDp": 8.0,
+      "candidateBorderWidthDp": 1.0,
+      "keyCapAlpha": 1.0,
+      "backdropPattern": "none",
+      "backdropPatternAlpha": 0.24,
+      "particleEffect": "star_sparks",
+      "maxParticles": 32,
+      "overhangMascot": "none",
+      "soundPackId": "system",
+      "hapticScale": 1.0,
+      "wallpaperDimAlpha": 0.35,
+      "backdropPatternColor": "#0277BD",
+      "customStickerPath": "M12 2 C9 2 8 4 8 7 L8 8 C4 9 2 12 2 16 C2 21 6 23 12 23 C18 23 22 21 22 16 C22 12 20 9 16 8 L16 7 C16 4 15 2 12 2 Z M9 13 Q10 12 11 13 Q10 14 9 13 Z M13 13 Q14 12 15 13 Q14 14 13 13 Z M6 15 L18 15",
+      "customStickerFill": true,
+      "customBackdropPath": "M50 30 Q70 10 85 20 Q75 35 50 30 Z M50 30 Q30 10 15 20 Q25 35 50 30 Z M50 30 Q80 5 95 15 Q80 40 50 30 Z M50 30 Q20 5 5 15 Q20 40 50 30 Z M50 30 Q60 45 55 55 Q40 50 50 30 Z M50 30 Q40 15 35 5 Q50 10 50 30 Z M20 45 Q25 40 30 45 Q25 50 20 45 Z M70 15 Q75 10 80 15 Q75 20 70 15 Z M85 45 Q90 40 95 45 Q90 50 85 45 Z M15 25 Q10 20 5 25 Q10 30 15 25 Z",
+      "customBackdropMode": "cover",
+      "customBackdropFill": false,
+      "spaceBarLabel": "DORAEMON\nTAKE COPTER",
+      "spaceBarTicker": "Nobita",
+      "spaceBarFontSizeSp": 9.1,
+      "spaceBarMaxLines": 2,
+      "keyAccents": {
+        "q": {
+          "bg": "#FBC02D",
+          "fg": "#1A237E"
+        },
+        "p": {
+          "bg": "#FBC02D",
+          "fg": "#1A237E"
+        },
+        "f": {
+          "bg": "#D32F2F",
+          "fg": "#FFFFFF"
+        },
+        "j": {
+          "bg": "#D32F2F",
+          "fg": "#FFFFFF"
+        },
+        "row2": {
+          "bg": "#0277BD",
+          "fg": "#FFFFFF"
+        },
+        "backspace": {
+          "bg": "#29B6F6",
+          "fg": "#1A237E"
+        }
+      },
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#F0F8FF",
+        "keyboardCanvasBottom": "#F0F8FF",
+        "keyCapBg": "#FFFFFF",
+        "keyCapPressedBg": "#E1F5FE",
+        "keyCapSecondaryBg": "#E1F5FE",
+        "accentKeyBg": "#D32F2F",
+        "accentKeyText": "#FFFFFF",
+        "spaceBarBg": "#29B6F6",
+        "spaceBarText": "#FFFFFF",
+        "keyBorder": "#DFDFE6",
+        "keyTopHighlight": "#FFFFFF",
+        "keyShadow": "#B0BEC5",
+        "keyPopupBg": "#FFFFFF",
+        "keyTextPrimary": "#1A237E",
+        "keyTextMuted": "#6E6E75",
+        "capsuleTrackBg": "#FFFFFF",
+        "capsuleSelectedBg": "#EAEBEF",
+        "pulseHaloColor": "#DADAE2",
+        "cardElevatedBg": "#FFFFFF",
+        "keyCapSecondaryText": "#01579B"
+      },
+      "darkColors": {
+        "isDark": true,
+        "keyboardCanvas": "#0B0F19",
+        "keyboardCanvasBottom": "#0B0F19",
+        "keyCapBg": "#12121C",
+        "keyCapPressedBg": "#1A237E",
+        "keyCapSecondaryBg": "#1A237E",
+        "accentKeyBg": "#E53935",
+        "accentKeyText": "#FFFFFF",
+        "spaceBarBg": "#B71C1C",
+        "spaceBarText": "#FFFFFF",
+        "keyBorder": "#383A46",
+        "keyTopHighlight": "#2C3E50",
+        "keyShadow": "#000000",
+        "keyPopupBg": "#12121C",
+        "keyTextPrimary": "#E3F2FD",
+        "keyTextMuted": "#9A9AA2",
+        "capsuleTrackBg": "#202127",
+        "capsuleSelectedBg": "#32343E",
+        "pulseHaloColor": "#3A3C46",
+        "cardElevatedBg": "#1E1F25",
+        "keyCapSecondaryText": "#90CAF9"
+      },
+      "path": "themes/doraemon-copter-bell.tftheme.json",
+      "sha256": "123097147b2b14cfb9084d62186d042c21b8780d78ee132b03b2c0325a7c53be"
+    },
     {
       "schema": "typefree.theme.v1",
       "id": "dunhuang-ochre-paper",
@@ -221,6 +609,103 @@
       },
       "path": "themes/gmk-olivia-rose.tftheme.json",
       "sha256": "043023822ced96799a14fd7bb3e13229d5afea5c86f0fabb80cf3b3657633d8f"
+    },
+    {
+      "schema": "typefree.theme.v1",
+      "id": "ios-md3-calm-light",
+      "name": "轻云·MD3",
+      "nameEn": "Calm Cloud MD3",
+      "author": "after journey",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-03",
+      "description": "融合 Material 3 圆润层次与 iOS 输入法的清透白灰、柔和蓝",
+      "tags": [
+        "Material 3",
+        "iOS配色",
+        "浅色",
+        "简约"
+      ],
+      "shapeKind": "rounded",
+      "cornerRadiusDp": 12.0,
+      "funcCornerRadiusDp": 13.0,
+      "bottomRimDp": 0.6,
+      "borderWidthDp": 0.45,
+      "pressDepthDp": 0.8,
+      "cornerSticker": "none",
+      "fontKind": "rounded",
+      "badgeAlpha": 0.85,
+      "candidateStyle": "chip_all",
+      "candidateCornerDp": 12.0,
+      "candidateBorderWidthDp": 0.7,
+      "keyCapAlpha": 1.0,
+      "backdropPattern": "none",
+      "backdropPatternAlpha": 0.22,
+      "particleEffect": "ripple_ring",
+      "maxParticles": 12,
+      "overhangMascot": "none",
+      "soundPackId": "system",
+      "hapticScale": 0.85,
+      "wallpaperDimAlpha": 0.35,
+      "particleColor": "#3478F6",
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#F2F2F7",
+        "keyboardCanvasBottom": "#E8E9EF",
+        "keyCapBg": "#FFFFFF",
+        "keyCapPressedBg": "#E7EEFF",
+        "keyCapSecondaryBg": "#DDE2EC",
+        "accentKeyBg": "#3478F6",
+        "accentKeyText": "#FFFFFF",
+        "spaceBarBg": "#FFFFFF",
+        "spaceBarText": "#596170",
+        "keyBorder": "#D6D9E2",
+        "keyShadow": "#C9CDD7",
+        "keyPopupBg": "#FFFFFF",
+        "keyTextPrimary": "#202124",
+        "keyTextMuted": "#626A78",
+        "capsuleTrackBg": "#E4E6EC",
+        "capsuleSelectedBg": "#D7E5FF",
+        "pulseHaloColor": "#8DB5FF",
+        "cardElevatedBg": "#FFFFFF",
+        "candidateChipBg": "#FFFFFF",
+        "candidateChipBorder": "#E0E2E8",
+        "candidateHighlightBg": "#E7EEFF",
+        "candidateHighlightBorder": "#3478F6",
+        "candidateText": "#343944",
+        "candidateHighlightText": "#174EA6",
+        "keyCapSecondaryText": "#202536"
+      },
+      "darkColors": {
+        "isDark": true,
+        "keyboardCanvas": "#17181C",
+        "keyboardCanvasBottom": "#101114",
+        "keyCapBg": "#292B31",
+        "keyCapPressedBg": "#343A49",
+        "keyCapSecondaryBg": "#343741",
+        "accentKeyBg": "#8AB4FF",
+        "accentKeyText": "#102343",
+        "spaceBarBg": "#292B31",
+        "spaceBarText": "#D5D8E0",
+        "keyBorder": "#41444D",
+        "keyTopHighlight": "#535762",
+        "keyShadow": "#0C0D10",
+        "keyPopupBg": "#343741",
+        "keyTextPrimary": "#F1F2F5",
+        "keyTextMuted": "#B2B7C2",
+        "capsuleTrackBg": "#292B31",
+        "capsuleSelectedBg": "#35445E",
+        "pulseHaloColor": "#8AB4FF",
+        "cardElevatedBg": "#24262B",
+        "candidateChipBg": "#292B31",
+        "candidateChipBorder": "#41444D",
+        "candidateHighlightBg": "#35445E",
+        "candidateHighlightBorder": "#8AB4FF",
+        "candidateText": "#E2E4EA",
+        "candidateHighlightText": "#C6DBFF",
+        "keyCapSecondaryText": "#F2F3F7"
+      },
+      "path": "themes/ios-md3-calm-light.tftheme.json",
+      "sha256": "808100a6b264b95f7a431c2fa9b0de465b5aa54d7a9f4eb22ef3b05e713f5940"
     },
     {
       "schema": "typefree.theme.v1",
@@ -892,6 +1377,258 @@
     }
   ],
   "layouts": [
+    {
+      "schema": "typefree.layout.v1",
+      "id": "compact-8col-5row-aligned",
+      "name": "8列5行大键对齐配列",
+      "nameEn": "8-Col 5-Row Big-Key Aligned",
+      "author": "郸行客",
+      "version": "1.0.1",
+      "updatedAt": "2026-12-03",
+      "description": "5行8列对齐配列：顶行2:3.5:3.5:5:2精确对齐，h键上滑输入中文书名号《》",
+      "tags": [
+        "5行",
+        "8列",
+        "定制"
+      ],
+      "rows": [
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "char",
+              "text": "q",
+              "label": "q",
+              "swipeUpText": "1",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "shift_or_clear",
+              "label": "Shift",
+              "widthWeight": 3.5
+            },
+            {
+              "role": "language_toggle",
+              "label": "中/En",
+              "widthWeight": 3.5
+            },
+            {
+              "role": "backspace",
+              "label": "删除",
+              "widthWeight": 5.0
+            },
+            {
+              "role": "char",
+              "text": "p",
+              "label": "p",
+              "swipeUpText": "0",
+              "widthWeight": 2.0
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "char",
+              "text": "w",
+              "label": "w",
+              "swipeUpText": "2",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "e",
+              "label": "e",
+              "swipeUpText": "3",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "r",
+              "label": "r",
+              "swipeUpText": "4",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "t",
+              "label": "t",
+              "swipeUpText": "5",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "y",
+              "label": "y",
+              "swipeUpText": "6",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "u",
+              "label": "u",
+              "swipeUpText": "7",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "i",
+              "label": "i",
+              "swipeUpText": "8",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "o",
+              "label": "o",
+              "swipeUpText": "9",
+              "widthWeight": 2.0
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "char",
+              "text": "a",
+              "label": "a",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "s",
+              "label": "s",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "d",
+              "label": "d",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "f",
+              "label": "f",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "g",
+              "label": "g",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "h",
+              "label": "h",
+              "swipeUpText": "《》",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "j",
+              "label": "j",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "k",
+              "label": "k",
+              "widthWeight": 2.0
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "char",
+              "text": "z",
+              "label": "z",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "x",
+              "label": "x",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "c",
+              "label": "c",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "v",
+              "label": "v",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "b",
+              "label": "b",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "n",
+              "label": "n",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "m",
+              "label": "m",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "char",
+              "text": "l",
+              "label": "l",
+              "widthWeight": 2.0
+            }
+          ]
+        },
+        {
+          "rowWeight": 1.0,
+          "keys": [
+            {
+              "role": "layer_symbol_emoji",
+              "label": "123",
+              "widthWeight": 3.0
+            },
+            {
+              "role": "comma_smart",
+              "label": "，",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "space_smart",
+              "label": "空格",
+              "widthWeight": 6.0
+            },
+            {
+              "role": "period_smart",
+              "label": "。",
+              "widthWeight": 2.0
+            },
+            {
+              "role": "enter_smart",
+              "label": "回车",
+              "widthWeight": 3.0,
+              "isAccent": true
+            }
+          ]
+        }
+      ],
+      "path": "layouts/compact-8col-5row-aligned.tflayout.json",
+      "sha256": "05b99caa1b1291e8179a6477b257a250a7e91baa6bf09522442821099a2eb211"
+    },
     {
       "schema": "typefree.layout.v1",
       "id": "dvorak-2d-thumb",

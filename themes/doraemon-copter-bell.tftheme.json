@@ -1,0 +1,120 @@
+{
+  "schema": "typefree.theme.v1",
+  "id": "doraemon-copter-bell",
+  "name": "哆啦A梦 · 竹蜻蜓与铃铛",
+  "nameEn": "Doraemon: Take-Copter & Bell",
+  "author": "纠结",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-03",
+  "description": "蓝白红黄四区撞色配铃铛角标与竹蜻蜓矢量底纹，日夜双模清晰易读",
+  "tags": [
+    "哆啦A梦",
+    "蓝白",
+    "撞色",
+    "双模",
+    "自定义底纹"
+  ],
+  "shapeKind": "rounded",
+  "cornerRadiusDp": 6.5,
+  "funcCornerRadiusDp": 7.5,
+  "bottomRimDp": 1.25,
+  "borderWidthDp": 0.65,
+  "pressDepthDp": 1.0,
+  "cornerSticker": "none",
+  "fontKind": "default",
+  "badgeAlpha": 0.85,
+  "candidateStyle": "chip_all",
+  "candidateCornerDp": 8.0,
+  "candidateBorderWidthDp": 1.0,
+  "keyCapAlpha": 1.0,
+  "backdropPattern": "none",
+  "backdropPatternAlpha": 0.24,
+  "particleEffect": "star_sparks",
+  "maxParticles": 32,
+  "overhangMascot": "none",
+  "soundPackId": "system",
+  "hapticScale": 1.0,
+  "wallpaperDimAlpha": 0.35,
+  "backdropPatternColor": "#0277BD",
+  "customStickerPath": "M12 2 C9 2 8 4 8 7 L8 8 C4 9 2 12 2 16 C2 21 6 23 12 23 C18 23 22 21 22 16 C22 12 20 9 16 8 L16 7 C16 4 15 2 12 2 Z M9 13 Q10 12 11 13 Q10 14 9 13 Z M13 13 Q14 12 15 13 Q14 14 13 13 Z M6 15 L18 15",
+  "customStickerFill": true,
+  "customBackdropPath": "M50 30 Q70 10 85 20 Q75 35 50 30 Z M50 30 Q30 10 15 20 Q25 35 50 30 Z M50 30 Q80 5 95 15 Q80 40 50 30 Z M50 30 Q20 5 5 15 Q20 40 50 30 Z M50 30 Q60 45 55 55 Q40 50 50 30 Z M50 30 Q40 15 35 5 Q50 10 50 30 Z M20 45 Q25 40 30 45 Q25 50 20 45 Z M70 15 Q75 10 80 15 Q75 20 70 15 Z M85 45 Q90 40 95 45 Q90 50 85 45 Z M15 25 Q10 20 5 25 Q10 30 15 25 Z",
+  "customBackdropMode": "cover",
+  "customBackdropFill": false,
+  "spaceBarLabel": "DORAEMON\nTAKE COPTER",
+  "spaceBarTicker": "Nobita",
+  "spaceBarFontSizeSp": 9.1,
+  "spaceBarMaxLines": 2,
+  "keyAccents": {
+    "q": {
+      "bg": "#FBC02D",
+      "fg": "#1A237E"
+    },
+    "p": {
+      "bg": "#FBC02D",
+      "fg": "#1A237E"
+    },
+    "f": {
+      "bg": "#D32F2F",
+      "fg": "#FFFFFF"
+    },
+    "j": {
+      "bg": "#D32F2F",
+      "fg": "#FFFFFF"
+    },
+    "row2": {
+      "bg": "#0277BD",
+      "fg": "#FFFFFF"
+    },
+    "backspace": {
+      "bg": "#29B6F6",
+      "fg": "#1A237E"
+    }
+  },
+  "colors": {
+    "isDark": false,
+    "keyboardCanvas": "#F0F8FF",
+    "keyboardCanvasBottom": "#F0F8FF",
+    "keyCapBg": "#FFFFFF",
+    "keyCapPressedBg": "#E1F5FE",
+    "keyCapSecondaryBg": "#E1F5FE",
+    "accentKeyBg": "#D32F2F",
+    "accentKeyText": "#FFFFFF",
+    "spaceBarBg": "#29B6F6",
+    "spaceBarText": "#FFFFFF",
+    "keyBorder": "#DFDFE6",
+    "keyTopHighlight": "#FFFFFF",
+    "keyShadow": "#B0BEC5",
+    "keyPopupBg": "#FFFFFF",
+    "keyTextPrimary": "#1A237E",
+    "keyTextMuted": "#6E6E75",
+    "capsuleTrackBg": "#FFFFFF",
+    "capsuleSelectedBg": "#EAEBEF",
+    "pulseHaloColor": "#DADAE2",
+    "cardElevatedBg": "#FFFFFF",
+    "keyCapSecondaryText": "#01579B"
+  },
+  "darkColors": {
+    "isDark": true,
+    "keyboardCanvas": "#0B0F19",
+    "keyboardCanvasBottom": "#0B0F19",
+    "keyCapBg": "#12121C",
+    "keyCapPressedBg": "#1A237E",
+    "keyCapSecondaryBg": "#1A237E",
+    "accentKeyBg": "#E53935",
+    "accentKeyText": "#FFFFFF",
+    "spaceBarBg": "#B71C1C",
+    "spaceBarText": "#FFFFFF",
+    "keyBorder": "#383A46",
+    "keyTopHighlight": "#2C3E50",
+    "keyShadow": "#000000",
+    "keyPopupBg": "#12121C",
+    "keyTextPrimary": "#E3F2FD",
+    "keyTextMuted": "#9A9AA2",
+    "capsuleTrackBg": "#202127",
+    "capsuleSelectedBg": "#32343E",
+    "pulseHaloColor": "#3A3C46",
+    "cardElevatedBg": "#1E1F25",
+    "keyCapSecondaryText": "#90CAF9"
+  }
+}
