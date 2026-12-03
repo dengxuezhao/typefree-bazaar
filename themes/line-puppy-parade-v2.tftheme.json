@@ -1,0 +1,428 @@
+{
+  "schema": "typefree.theme.v1",
+  "id": "line-puppy-parade-v2",
+  "name": "线条小狗·满贯手账",
+  "nameEn": "线条小狗·满贯手账",
+  "author": "十三月凉",
+  "version": "1.0.0",
+  "description": "多姿态双狗大键帽+蜜桃Shift+汽水退格+波浪帘空格+写字小狗回车",
+  "tags": [
+    "线条小狗"
+  ],
+  "shapeKind": "rounded",
+  "cornerRadiusDp": 10.5,
+  "funcCornerRadiusDp": 11.5,
+  "bottomRimDp": 1.5,
+  "borderWidthDp": 0.85,
+  "pressDepthDp": 1.2,
+  "fontKind": "rounded",
+  "customStickerPath": "M7 14c-2 2.5 -4.5 1.5 -4 -2c0.5 -4.5 3.5 -6.5 9 -7c5.5 0.5 8.5 2.5 9 7c0.5 3.5 -2 4.5 -4 2c0 4 -2 6 -5 6s-5 -2 -5 -6Z M9.2 12a0.65 0.65 0 1 1 -0.1 0Z M14.8 12a0.65 0.65 0 1 1 -0.1 0Z M12 15.2a0.9 0.65 0 1 1 -0.1 0Z",
+  "customStickerFill": false,
+  "stickerColor": "#BF586B7E",
+  "stickerTargets": [
+    "w",
+    "r",
+    "y",
+    "i",
+    "p",
+    "f",
+    "h",
+    "j",
+    "k",
+    "l",
+    "z",
+    "x",
+    "c",
+    "v",
+    "b",
+    "n"
+  ],
+  "badgeAlpha": 0.86,
+  "candidateStyle": "first_only",
+  "candidateCornerDp": 11.0,
+  "candidateBorderWidthDp": 1.0,
+  "customBackdropPath": "M5 5a1.5 1.5 0 1 1 -0.1 0Z M22 20a1.5 1.5 0 1 1 -0.1 0Z M14 13a1.5 1.5 0 1 1 -0.1 0Z M11 8a1 1 0 1 1 -0.1 0Z M25 24a1 1 0 1 1 -0.1 0Z M18 28a1 1 0 1 1 -0.1 0Z M29 7a1 1 0 1 1 -0.1 0Z M7 21a1 1 0 1 1 -0.1 0Z M8 4a0.65 0.65 0 1 1 -0.1 0Z M6 12a0.65 0.65 0 1 1 -0.1 0Z M20 6a0.65 0.65 0 1 1 -0.1 0Z M26 17a0.65 0.65 0 1 1 -0.1 0Z M29 23a0.65 0.65 0 1 1 -0.1 0Z M3 27a0.65 0.65 0 1 1 -0.1 0Z M13 25a0.65 0.65 0 1 1 -0.1 0Z",
+  "customBackdropMode": "tile",
+  "customBackdropFill": true,
+  "backdropPatternColor": "#4C627A",
+  "backdropPatternAlpha": 0.28,
+  "spaceBarLayers": [
+    {
+      "path": "M76 5Q92 1 108 5Q124 9 140 5Q156 1 172 5Q188 9 204 5Q188 13 172 9Q156 13 140 9Q124 13 108 9Q92 13 76 5Z",
+      "color": "#CFD8E2",
+      "fill": true,
+      "alpha": 0.95
+    },
+    {
+      "path": "M96 42v-7c-3 2.5 -6 1 -5.5 -4c0.5 -6.5 5 -11 16.5 -11s16 4.5 16.5 11c0.5 5 -2.5 6.5 -5.5 4v7Z",
+      "color": "#FFFFFF",
+      "fill": true,
+      "alpha": 1.0
+    },
+    {
+      "path": "M156 42v-7c-3 2.5 -6 1 -5.5 -4c0.5 -6.5 5 -11 16.5 -11s16 4.5 16.5 11c0.5 5 -2.5 6.5 -5.5 4v7Z",
+      "color": "#E6BC7E",
+      "fill": true,
+      "alpha": 0.98
+    },
+    {
+      "path": "M70 22l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5 -3.5l-3.5 -1.5l3.5 -1.5Z M208 22l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5 -3.5l-3.5 -1.5l3.5 -1.5Z M167 35a2 2.2 0 1 1 -0.1 0Z",
+      "color": "#E0A05C",
+      "fill": true,
+      "alpha": 0.95
+    },
+    {
+      "path": "M78 42H202 M96 42v-7c-3 2.5 -6 1 -5.5 -4c0.5 -6.5 5 -11 16.5 -11s16 4.5 16.5 11c0.5 5 -2.5 6.5 -5.5 4v7 M94 42c0 -4.5 6.5 -4.5 6.5 0 M113.5 42c0 -4.5 6.5 -4.5 6.5 0 M100 29l3 2l-3 2 M114 29l-3 2l3 2 M104 35q3 2.5 6 0 M156 42v-7c-3 2.5 -6 1 -5.5 -4c0.5 -6.5 5 -11 16.5 -11s16 4.5 16.5 11c0.5 5 -2.5 6.5 -5.5 4v7 M154 42c0 -4.5 6.5 -4.5 6.5 0 M173.5 42c0 -4.5 6.5 -4.5 6.5 0 M162 30a1 1 0 1 1 -0.1 0Z M172 30a1 1 0 1 1 -0.1 0Z M167 33a1 1 0 1 1 -0.1 0Z M164 35q3 3 6 0",
+      "color": "#2E4257",
+      "fill": false,
+      "strokeWidth": 1.55,
+      "alpha": 0.95
+    }
+  ],
+  "enterKeyLayers": [
+    {
+      "path": "M33 36v-8c-3 2 -5.5 0.5 -5 -3.5c0.5 -5.5 4.5 -9.5 13 -9.5s12.5 4 13 9.5c0.5 4 -2 5.5 -5 3.5v8Z",
+      "color": "#E6BC7E",
+      "fill": true,
+      "alpha": 0.98
+    },
+    {
+      "path": "M6 30L56 41H6Z M15 32L32 36L28 40L11 36Z",
+      "color": "#FDFBF7",
+      "fill": true,
+      "alpha": 0.96
+    },
+    {
+      "path": "M29 27L22 35",
+      "color": "#E0A05C",
+      "fill": false,
+      "strokeWidth": 2.6,
+      "alpha": 1.0
+    },
+    {
+      "path": "M33 36v-8c-3 2 -5.5 0.5 -5 -3.5c0.5 -5.5 4.5 -9.5 13 -9.5s12.5 4 13 9.5c0.5 4 -2 5.5 -5 3.5v8Z M37 23a1 1 0 1 1 -0.1 0Z M45 23a1 1 0 1 1 -0.1 0Z M41 25.8a1 1 0 1 1 -0.1 0Z M39 28q2 1.8 4 0 M28 31c0 -3 5 -3 5 1 M6 30L56 41 M22 35L29 27 M17 8v5H9l3 -3M9 13l3 3",
+      "color": "#2E4257",
+      "fill": false,
+      "strokeWidth": 1.45,
+      "alpha": 0.95
+    }
+  ],
+  "topOverhangLayers": [
+    {
+      "path": "M268 28v-7c-3 2.5 -6 1 -5.5 -4c0.5 -6.5 5 -11 16.5 -11s16 4.5 16.5 11c0.5 5 -2.5 6.5 -5.5 4v7Z",
+      "color": "#FDFBF7",
+      "fill": true,
+      "alpha": 1.0
+    },
+    {
+      "path": "M314 28v-7c-3 2.5 -6 1 -5.5 -4c0.5 -6.5 5 -11 16.5 -11s16 4.5 16.5 11c0.5 5 -2.5 6.5 -5.5 4v7Z",
+      "color": "#E6BC7E",
+      "fill": true,
+      "alpha": 1.0
+    },
+    {
+      "path": "M250 9l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5 -3.5l-3.5 -1.5l3.5 -1.5Z M304 2l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5 -3.5l-3.5 -1.5l3.5 -1.5Z",
+      "color": "#E0A05C",
+      "fill": true,
+      "alpha": 0.96
+    },
+    {
+      "path": "M268 28v-7c-3 2.5 -6 1 -5.5 -4c0.5 -6.5 5 -11 16.5 -11s16 4.5 16.5 11c0.5 5 -2.5 6.5 -5.5 4v7 M274 16a1 1 0 1 1 -0.1 0Z M284 16a1 1 0 1 1 -0.1 0Z M279 19a1 1 0 1 1 -0.1 0Z M276 22q3 2 6 0 M314 28v-7c-3 2.5 -6 1 -5.5 -4c0.5 -6.5 5 -11 16.5 -11s16 4.5 16.5 11c0.5 5 -2.5 6.5 -5.5 4v7 M320 16a1 1 0 1 1 -0.1 0Z M330 16a1 1 0 1 1 -0.1 0Z M325 19a1 1 0 1 1 -0.1 0Z M322 22q3 2 6 0",
+      "color": "#2E4257",
+      "fill": false,
+      "strokeWidth": 1.5,
+      "alpha": 0.95
+    }
+  ],
+  "hideSpaceBarText": true,
+  "particleEffect": "star_sparks",
+  "particleColor": "#E0A05C",
+  "maxParticles": 40,
+  "soundPackId": "water_drop",
+  "soundPitch": 1.08,
+  "soundBrightness": 1.12,
+  "hapticScale": 0.92,
+  "keyAccents": {
+    "q": {
+      "bg": "#FDFBF7",
+      "bgBottom": "#F2ECE0",
+      "shadow": "#9EADBE",
+      "cornerLabel": "Q",
+      "iconLayers": [
+        {
+          "path": "M9 23v-5c-2.8 2 -5 1 -4.5 -3c0.5 -5 3.5 -8.5 9.5 -8.5s9 3.5 9.5 8.5c0.5 4 -1.7 5 -4.5 3v5Z",
+          "color": "#E6BC7E",
+          "fill": true
+        },
+        {
+          "path": "M9 23v-5c-2.8 2 -5 1 -4.5 -3c0.5 -5 3.5 -8.5 9.5 -8.5s9 3.5 9.5 8.5c0.5 4 -1.7 5 -4.5 3v5Z M11.5 13a0.65 0.65 0 1 1 -0.1 0Z M16.5 13a0.65 0.65 0 1 1 -0.1 0Z M14 15.2a0.65 0.65 0 1 1 -0.1 0Z M12 17.4q2 1.8 4 0",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true
+    },
+    "e": {
+      "bg": "#FDFBF7",
+      "bgBottom": "#F2ECE0",
+      "shadow": "#9EADBE",
+      "cornerLabel": "E",
+      "iconLayers": [
+        {
+          "path": "M8 23v-5c-2.5 2 -4.5 0.5 -4 -3.5c0.5 -4.5 3.5 -8 9 -8c4.5 0 7.5 2.5 8.5 6c1 -2 3 -2 3 0.5c0 2.5 -1.5 5 -3.5 5v5Z",
+          "color": "#FFFFFF",
+          "fill": true
+        },
+        {
+          "path": "M8 23v-5c-2.5 2 -4.5 0.5 -4 -3.5c0.5 -4.5 3.5 -8 9 -8c4.5 0 7.5 2.5 8.5 6c1 -2 3 -2 3 0.5c0 2.5 -1.5 5 -3.5 5v5Z M11.5 12.8a0.65 0.65 0 1 1 -0.1 0Z M16.5 12.8a0.65 0.65 0 1 1 -0.1 0Z M14 14.8a0.65 0.65 0 1 1 -0.1 0Z M14 17.8a1 1 0 1 1 -0.1 0Z",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true
+    },
+    "t": {
+      "bg": "#FDFBF7",
+      "bgBottom": "#F2ECE0",
+      "shadow": "#9EADBE",
+      "cornerLabel": "T",
+      "iconLayers": [
+        {
+          "path": "M8 23v-5c-2.5 2 -4.5 0.5 -4 -3.5c0.5 -4.5 3.5 -8 9 -8c4.5 0 7.5 2.5 8.5 6c1 -2 3 -2 3 0.5c0 2.5 -1.5 5 -3.5 5v5Z",
+          "color": "#E6BC7E",
+          "fill": true
+        },
+        {
+          "path": "M8 23v-5c-2.5 2 -4.5 0.5 -4 -3.5c0.5 -4.5 3.5 -8 9 -8c4.5 0 7.5 2.5 8.5 6c1 -2 3 -2 3 0.5c0 2.5 -1.5 5 -3.5 5v5Z M11.5 13a0.65 0.65 0 1 1 -0.1 0Z M16.5 13a0.65 0.65 0 1 1 -0.1 0Z M14 15.2a0.65 0.65 0 1 1 -0.1 0Z M12 17.4q2 1.8 4 0",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true
+    },
+    "u": {
+      "bg": "#FDFBF7",
+      "bgBottom": "#F2ECE0",
+      "shadow": "#9EADBE",
+      "cornerLabel": "U",
+      "iconLayers": [
+        {
+          "path": "M9 23v-5c-2.8 2 -5 1 -4.5 -3c0.5 -5 3.5 -8.5 9.5 -8.5s9 3.5 9.5 8.5c0.5 4 -1.7 5 -4.5 3v5Z",
+          "color": "#FFFFFF",
+          "fill": true
+        },
+        {
+          "path": "M9 23v-5c-2.8 2 -5 1 -4.5 -3c0.5 -5 3.5 -8.5 9.5 -8.5s9 3.5 9.5 8.5c0.5 4 -1.7 5 -4.5 3v5Z M10.5 12.6l2 1.2l-2 1.2 M17.5 12.6l-2 1.2l2 1.2 M14 15.2a0.65 0.65 0 1 1 -0.1 0Z M12 17.4q2 1.8 4 0",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true
+    },
+    "o": {
+      "bg": "#FDFBF7",
+      "bgBottom": "#F2ECE0",
+      "shadow": "#9EADBE",
+      "cornerLabel": "O",
+      "iconLayers": [
+        {
+          "path": "M9 23v-5c-2.8 2 -5 1 -4.5 -3c0.5 -5 3.5 -8.5 9.5 -8.5s9 3.5 9.5 8.5c0.5 4 -1.7 5 -4.5 3v5Z",
+          "color": "#E6BC7E",
+          "fill": true
+        },
+        {
+          "path": "M9 23v-5c-2.8 2 -5 1 -4.5 -3c0.5 -5 3.5 -8.5 9.5 -8.5s9 3.5 9.5 8.5c0.5 4 -1.7 5 -4.5 3v5Z M11.5 13a0.65 0.65 0 1 1 -0.1 0Z M16.5 13a0.65 0.65 0 1 1 -0.1 0Z M14 15.2a0.65 0.65 0 1 1 -0.1 0Z M12 17.4q2 1.8 4 0",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true
+    },
+    "a": {
+      "bg": "#FDFBF7",
+      "bgBottom": "#F2ECE0",
+      "shadow": "#9EADBE",
+      "cornerLabel": "A",
+      "iconLayers": [
+        {
+          "path": "M8 23v-5c-2.5 2 -4.5 0.5 -4 -3.5c0.5 -4.5 3.5 -8 9 -8c4.5 0 7.5 2.5 8.5 6c1 -2 3 -2 3 0.5c0 2.5 -1.5 5 -3.5 5v5Z",
+          "color": "#FFFFFF",
+          "fill": true
+        },
+        {
+          "path": "M8 23v-5c-2.5 2 -4.5 0.5 -4 -3.5c0.5 -4.5 3.5 -8 9 -8c4.5 0 7.5 2.5 8.5 6c1 -2 3 -2 3 0.5c0 2.5 -1.5 5 -3.5 5v5Z M11.5 13a0.65 0.65 0 1 1 -0.1 0Z M16.5 13a0.65 0.65 0 1 1 -0.1 0Z M14 15.2a0.65 0.65 0 1 1 -0.1 0Z M12 17.4q2 1.8 4 0",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true,
+      "fg": "#8A6A1E"
+    },
+    "s": {
+      "bg": "#FDFBF7",
+      "bgBottom": "#F2ECE0",
+      "shadow": "#9EADBE",
+      "cornerLabel": "S",
+      "iconLayers": [
+        {
+          "path": "M9 23v-5c-2.8 2 -5 1 -4.5 -3c0.5 -5 3.5 -8.5 9.5 -8.5s9 3.5 9.5 8.5c0.5 4 -1.7 5 -4.5 3v5Z",
+          "color": "#E6BC7E",
+          "fill": true
+        },
+        {
+          "path": "M9 23v-5c-2.8 2 -5 1 -4.5 -3c0.5 -5 3.5 -8.5 9.5 -8.5s9 3.5 9.5 8.5c0.5 4 -1.7 5 -4.5 3v5Z M10.5 12.6l2 1.2l-2 1.2 M17.5 12.6l-2 1.2l2 1.2 M14 15.2a0.65 0.65 0 1 1 -0.1 0Z M12 17.4q2 1.8 4 0",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true,
+      "fg": "#5F6B78"
+    },
+    "d": {
+      "bg": "#FDFBF7",
+      "bgBottom": "#F2ECE0",
+      "shadow": "#9EADBE",
+      "cornerLabel": "D",
+      "iconLayers": [
+        {
+          "path": "M9 23v-5c-2.8 2 -5 1 -4.5 -3c0.5 -5 3.5 -8.5 9.5 -8.5s9 3.5 9.5 8.5c0.5 4 -1.7 5 -4.5 3v5Z",
+          "color": "#FFFFFF",
+          "fill": true
+        },
+        {
+          "path": "M9 23v-5c-2.8 2 -5 1 -4.5 -3c0.5 -5 3.5 -8.5 9.5 -8.5s9 3.5 9.5 8.5c0.5 4 -1.7 5 -4.5 3v5Z M11.5 13a0.65 0.65 0 1 1 -0.1 0Z M16.5 13a0.65 0.65 0 1 1 -0.1 0Z M14 15.2a0.65 0.65 0 1 1 -0.1 0Z M12 17.4q2 1.8 4 0",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true,
+      "fg": "#8A6A1E"
+    },
+    "g": {
+      "bg": "#FDFBF7",
+      "bgBottom": "#F2ECE0",
+      "shadow": "#9EADBE",
+      "cornerLabel": "G",
+      "iconLayers": [
+        {
+          "path": "M8 23v-5c-2.5 2 -4.5 0.5 -4 -3.5c0.5 -4.5 3.5 -8 9 -8c4.5 0 7.5 2.5 8.5 6c1 -2 3 -2 3 0.5c0 2.5 -1.5 5 -3.5 5v5Z",
+          "color": "#FFFFFF",
+          "fill": true
+        },
+        {
+          "path": "M8 23v-5c-2.5 2 -4.5 0.5 -4 -3.5c0.5 -4.5 3.5 -8 9 -8c4.5 0 7.5 2.5 8.5 6c1 -2 3 -2 3 0.5c0 2.5 -1.5 5 -3.5 5v5Z M11.5 12.8a0.65 0.65 0 1 1 -0.1 0Z M16.5 12.8a0.65 0.65 0 1 1 -0.1 0Z M14 14.8a0.65 0.65 0 1 1 -0.1 0Z M14 17.8a1 1 0 1 1 -0.1 0Z",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true,
+      "fg": "#8A6A1E"
+    },
+    "m": {
+      "bg": "#FDFBF7",
+      "bgBottom": "#F2ECE0",
+      "shadow": "#9EADBE",
+      "cornerLabel": "M",
+      "iconLayers": [
+        {
+          "path": "M8 23v-5c-2.5 2 -4.5 0.5 -4 -3.5c0.5 -4.5 3.5 -8 9 -8c4.5 0 7.5 2.5 8.5 6c1 -2 3 -2 3 0.5c0 2.5 -1.5 5 -3.5 5v5Z",
+          "color": "#E6BC7E",
+          "fill": true
+        },
+        {
+          "path": "M8 23v-5c-2.5 2 -4.5 0.5 -4 -3.5c0.5 -4.5 3.5 -8 9 -8c4.5 0 7.5 2.5 8.5 6c1 -2 3 -2 3 0.5c0 2.5 -1.5 5 -3.5 5v5Z M11.5 13a0.65 0.65 0 1 1 -0.1 0Z M16.5 13a0.65 0.65 0 1 1 -0.1 0Z M14 15.2a0.65 0.65 0 1 1 -0.1 0Z M12 17.4q2 1.8 4 0",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true
+    },
+    "shift": {
+      "bg": "#9EB0C2",
+      "bgBottom": "#8EA1B5",
+      "shadow": "#9EADBE",
+      "iconLayers": [
+        {
+          "path": "M6.5 15c0 -4.5 3 -7.2 6.5 -6.8c3.5 -0.4 6.5 2.3 6.5 6.8c0 4 -3 6.5 -6.5 6.5s-6.5 -2.5 -6.5 -6.5Z",
+          "color": "#F2A78E",
+          "fill": true
+        },
+        {
+          "path": "M14 18c2.5 -2 6 -1.5 6.5 1.5c-2.5 2 -5.5 1.5 -6.5 -1.5Z",
+          "color": "#84AE78",
+          "fill": true
+        },
+        {
+          "path": "M6.5 15c0 -4.5 3 -7.2 6.5 -6.8c3.5 -0.4 6.5 2.3 6.5 6.8c0 4 -3 6.5 -6.5 6.5s-6.5 -2.5 -6.5 -6.5Z M13 9q-1.5 3.5 0 6.5 M5 2.5L8 5.5H6.2V8H3.8V5.5H2Z",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.35
+        }
+      ],
+      "iconReplaceLegend": true
+    },
+    "backspace": {
+      "bg": "#9EB0C2",
+      "bgBottom": "#8EA1B5",
+      "shadow": "#9EADBE",
+      "iconLayers": [
+        {
+          "path": "M11 8L19 10.5L16 21L8 18.5Z",
+          "color": "#FDFBF7",
+          "fill": true
+        },
+        {
+          "path": "M10.2 11.2L17.8 13.5L15.6 20.4L8.4 18.1Z",
+          "color": "#E0A05C",
+          "fill": true
+        },
+        {
+          "path": "M11 8L19 10.5L16 21L8 18.5Z M14.5 12L17 4L20 5 M3 5.5L7 9.5 M7 5.5L3 9.5",
+          "color": "#2E4257",
+          "fill": false,
+          "strokeWidth": 1.4
+        }
+      ],
+      "iconReplaceLegend": true
+    }
+  },
+  "colors": {
+    "isDark": false,
+    "keyboardCanvas": "#CFD8E2",
+    "keyboardCanvasBottom": "#BDC8D6",
+    "keyCapBg": "#FDFBF7",
+    "keyCapBgBottom": "#F2ECE0",
+    "keyCapPressedBg": "#E6DFD2",
+    "keyCapSecondaryBg": "#9EB0C2",
+    "keyCapSecondaryBgBottom": "#8EA1B5",
+    "keyCapSecondaryText": "#223447",
+    "accentKeyBg": "#4A627A",
+    "accentKeyBgBottom": "#3B5168",
+    "accentKeyText": "#FDFBF7",
+    "keyBorder": "#D6CEC0",
+    "keyTopHighlight": "#FFFFFF",
+    "keyShadow": "#9EADBE",
+    "keyPopupBg": "#FDFBF7",
+    "keyTextPrimary": "#2E4257",
+    "keyTextMuted": "#6B7C8E",
+    "capsuleTrackBg": "#BFCBD8",
+    "capsuleSelectedBg": "#FDFBF7",
+    "pulseHaloColor": "#E0A05C",
+    "cardElevatedBg": "#FDFBF7",
+    "candidateText": "#2E4257",
+    "candidateHighlightBg": "#4A627A",
+    "candidateHighlightBorder": "#3B5168",
+    "candidateHighlightText": "#FDFBF7"
+  },
+  "updatedAt": "2026-12-03"
+}
