@@ -64,7 +64,7 @@ use_preset_vocabulary: false
 
 ## 3. Standard 2: Codetable Extension Sub-Dictionary (`ext/<id>.dict.yaml` or `.tsv`)
 
-For shape or sound-shape codetables (`wubi86`, `tigress`, `tiger`, `xkjd6`, `flypy`, or custom Rime schemas), TypeFree mounts hot-swappable Layer +1 sub-dictionaries via `SubDictToggleManager`.
+For shape or sound-shape codetables (`wubi86`, `tigress`, `tiger`, `xkjd6`, `flypy`, or custom Rime schemas including precompiled `build/*.table.bin` bundles), TypeFree mounts hot-swappable Layer +1 sub-dictionaries via `SubDictToggleManager` (`table_translator@ext_dict_*` with `initial_quality: -1`, leaving primary table ordering and precompiled `.table.bin` untouched).
 
 - **Option A — Rime `.dict.yaml` (recommended)**:
   ```yaml
@@ -81,7 +81,10 @@ For shape or sound-shape codetables (`wubi86`, `tigress`, `tiger`, `xkjd6`, `fly
   ```
 - **Option B — Plain `.tsv` / `.txt`**:
   - Either `词条\t编码[\t权重]` or `编码\t词条1\t词条2` (TypeFree auto-detects which column is the ASCII code `[a-zA-Z;']`).
-  - Note: For standalone high-speed memory TSV replacement (`导入 TSV 码表`), use `编码\t词条1\t词条2` sorted by priority.
+  - Note: For standalone high-speed memory TSV replacement (`导入 TSV 码表`), use `编码\t词条1\t词条2` sorted by priority; for incremental mounting onto an imported Rime schema bundle, always use `码表进阶管理 → 分类子词库与扩展词库 (ext/)`.
+- **Encoding Rules & Caveats for Imported Bundles**:
+  - Entries MUST carry the target schema's codes (never raw Pinyin with spaces or bare unencoded words). When deriving 4-code phrases for Xiaohe YinXing (`flypy`) from plain Chinese words, use each character's 2-letter Xiaohe Shuangpin prefix (`Aa` = initial, `Ab` = final): 2-char `AaAbBaBb`, 3-char `AaBaCaCb`, 4+-char `AaBaCaZa` (resolving polyphones by word context).
+  - Enabling/importing `ext/` sub-dicts rewrites `<schema_id>.custom.yaml`; if a custom `.zip` bundle carries manual patches in `<schema_id>.custom.yaml`, merge them into `<schema_id>.schema.yaml` before packaging.
 
 ---
 

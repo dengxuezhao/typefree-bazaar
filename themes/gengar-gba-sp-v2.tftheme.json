@@ -1,0 +1,466 @@
+{
+  "schema": "typefree.theme.v2",
+  "id": "gengar-gba-sp-v2",
+  "name": "耿鬼紫 SP 掌机 · 元素满配",
+  "nameEn": "Gengar Purple SP Handheld v2",
+  "author": "TypeFree Studio",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-05",
+  "description": "耿鬼紫翻盖掌机：顶栏探头耿鬼与电源红灯、白屏空格、双精灵球标点、洋红十字键、4x4扬声器与微动青轴",
+  "tags": [
+    "耿鬼",
+    "掌机复古",
+    "精灵球",
+    "v2全矢量"
+  ],
+  "shapeKind": "rounded",
+  "cornerRadiusDp": 8.5,
+  "funcCornerRadiusDp": 10.0,
+  "bottomRimDp": 2.1,
+  "borderWidthDp": 0.9,
+  "pressDepthDp": 1.4,
+  "shadowStyle": "hard_rim",
+  "aspectMode": "meet",
+  "shaderEffect": "gyro_holo_foil",
+  "fontKind": "monospace",
+  "badgeAlpha": 0.88,
+  "candidateStyle": "chip_all",
+  "candidateCornerDp": 6.5,
+  "candidateBorderWidthDp": 1.2,
+  "keyCapAlpha": 1.0,
+  "cornerLabelAlign": "bottom_end",
+  "cornerLabelFg": "#FFFDF8",
+  "cornerLabelOutlineColor": "#1A0A3B",
+  "cornerLabelOutlineWidthDp": 2.2,
+  "customStickerPath": "M12 4a8 8 0 1 0 .1 0ZM4 12h5.5M14.5 12H20M12 9.5a2.5 2.5 0 1 0 .1 0Z",
+  "customStickerFill": false,
+  "stickerColor": "#75C9A8FF",
+  "stickerTargets": [
+    "e",
+    "r",
+    "y",
+    "u",
+    "i",
+    "o",
+    "f",
+    "h",
+    "j",
+    "k",
+    "l",
+    "z",
+    "x",
+    "c",
+    "v",
+    "n",
+    "m"
+  ],
+  "customBackdropMode": "cover",
+  "backdropLayers": [
+    {
+      "path": "M0 0H100V4.5H0ZM19 16a14 14 0 1 0 .1 0ZM64 25L89 17a7 7 0 0 1 4 14L68 39a7 7 0 0 1-4-14ZM50 8a4 4 0 1 0 .1 0ZM44 35a1 1 0 1 0 .1 0ZM48 35a1 1 0 1 0 .1 0ZM52 35a1 1 0 1 0 .1 0ZM56 35a1 1 0 1 0 .1 0ZM44 39a1 1 0 1 0 .1 0ZM48 39a1 1 0 1 0 .1 0ZM52 39a1 1 0 1 0 .1 0ZM56 39a1 1 0 1 0 .1 0ZM44 43a1 1 0 1 0 .1 0ZM48 43a1 1 0 1 0 .1 0ZM52 43a1 1 0 1 0 .1 0ZM56 43a1 1 0 1 0 .1 0ZM44 47a1 1 0 1 0 .1 0ZM48 47a1 1 0 1 0 .1 0ZM52 47a1 1 0 1 0 .1 0ZM56 47a1 1 0 1 0 .1 0Z",
+      "color": "#190842",
+      "fill": true,
+      "alpha": 0.72
+    },
+    {
+      "path": "M0 5H100M20 0V5M80 0V5M19 15.5a14.5 14.5 0 1 0 .1 0ZM50 8a4 4 0 1 0 .1 0ZM35 51a4.5 4.5 0 1 0 .1 0ZM65 51a4.5 4.5 0 1 0 .1 0Z",
+      "color": "#7450D4",
+      "fill": false,
+      "strokeWidth": 0.9,
+      "alpha": 0.48
+    },
+    {
+      "path": "M96 10H100V14.5H96ZM97 16.5H100V19H97Z",
+      "color": "#FF3B30",
+      "fill": true,
+      "alpha": 0.94
+    },
+    {
+      "path": "M16 20h6v7h6v5h-6v7h-6v-7h-6v-5h6ZM70 29a4.5 4.5 0 1 0 .1 0ZM85 23a4.5 4.5 0 1 0 .1 0Z",
+      "color": "#D426AE",
+      "fill": true,
+      "alpha": 0.22
+    }
+  ],
+  "hideSpaceBarText": true,
+  "spaceBarLayers": [
+    {
+      "path": "M72 6H208q6 0 6 6v22q0 6-6 6H72q-6 0-6-6V12q0-6 6-6ZM16 23H38a11 11 0 0 1-22 0Z",
+      "color": "#FAF2F5",
+      "fill": true,
+      "alpha": 0.98
+    },
+    {
+      "path": "M44 42q0-7 7-8l-8-18l19 4l4-5l4 4l4-5l4 5l4-4l4 5l19-4l-8 18q7 1 7 8Z",
+      "color": "#6D4BB8",
+      "fill": true,
+      "alpha": 1.0
+    },
+    {
+      "path": "M59 24l13 4.5q-8 3-13-4.5ZM89 24l-13 4.5q8 3 13-4.5ZM16 23a11 11 0 0 1 22 0ZM231 15h6v6h6v6h-6v6h-6v-6h-6v-6h6ZM251 24a4.5 4.5 0 1 0 .1 0ZM263 17a4.5 4.5 0 1 0 .1 0Z",
+      "color": "#EC2674",
+      "fill": true,
+      "alpha": 1.0
+    },
+    {
+      "path": "M58 32q16 5.5 32 0q-4 8.5-16 8.5q-12 0-16-8.5ZM27 19.5a3.5 3.5 0 1 0 .1 0ZM250 26a1.1 1.1 0 1 0 .1 0ZM262 19a1.1 1.1 0 1 0 .1 0Z",
+      "color": "#FFFFFF",
+      "fill": true,
+      "alpha": 1.0
+    },
+    {
+      "path": "M44 42q0-7 7-8l-8-18l19 4l4-5l4 4l4-5l4 5l4-4l4 5l19-4l-8 18q7 1 7 8M58 32q16 5.5 32 0q-4 8.5-16 8.5q-12 0-16-8.5ZM65 34.5v4.8M71 35.5v5M77 35.5v5M83 34.5v4.8M16 23h7.5M30.5 23H38M27 12a11 11 0 1 0 .1 0ZM27 19.5a3.5 3.5 0 1 0 .1 0ZM124 27l6 3.5l-6 3.5ZM135 30.5h36M75 11h20M190 10h14v4.5h-14ZM204 11.5h2v1.5h-2",
+      "color": "#1E103D",
+      "fill": false,
+      "strokeWidth": 1.45,
+      "alpha": 0.96
+    }
+  ],
+  "enterKeyLayers": [
+    {
+      "path": "M32 5.5a16.5 16.5 0 1 0 .1 0Z",
+      "color": "#680953",
+      "fill": true,
+      "alpha": 0.56
+    },
+    {
+      "path": "M32 7.5a13.5 13.5 0 1 0 .1 0Z",
+      "color": "#E238BC",
+      "fill": true,
+      "alpha": 0.96
+    },
+    {
+      "path": "M22 14a11.5 11.5 0 0 1 16-3.5",
+      "color": "#FFA8EC",
+      "fill": false,
+      "strokeWidth": 1.6,
+      "alpha": 0.8
+    },
+    {
+      "path": "M40 16v8H24m5-5l-5 5l5 5",
+      "color": "#FFF8FE",
+      "fill": false,
+      "strokeWidth": 2.3,
+      "alpha": 1.0
+    }
+  ],
+  "topOverhangLayers": [
+    {
+      "path": "M0 24.5H360V28H0ZM226 28q0-7 8-8.5l-10-18l24 5.5l6-4.5l6 4l6-5.5l6 5.5l6-4l6 4.5l24-5.5l-10 18q8 1.5 8 8.5ZM36 8.5a9.5 9.5 0 1 0 .1 0ZM339 14h16v8h-16Z",
+      "color": "#1B0940",
+      "fill": true,
+      "alpha": 0.98
+    },
+    {
+      "path": "M229 28q0-6 7.5-7l-9-16.5l22 5.5l5.5-4.5l5.5 4l5.5-5l5.5 5l5.5-4l5.5 4.5l22-5.5l-9 16.5q7.5 1 7.5 7ZM12 25.6H220v1.8H12Z",
+      "color": "#6E4CB8",
+      "fill": true,
+      "alpha": 1.0
+    },
+    {
+      "path": "M248 12.5l18 5.3q-11 3.2-18-5.3ZM294 12.5l-18 5.3q11 3.2 18-5.3ZM28 18a8 8 0 0 1 16 0ZM341 16h12v4h-12Z",
+      "color": "#EF276B",
+      "fill": true,
+      "alpha": 1.0
+    },
+    {
+      "path": "M248 20.5l7.5 1.6v3.7q-4.5-1.3-7.5-5.3ZM257 22.4l8 .7v3.7q-4-.1-8-.8ZM266.5 23.2h9v3.8q-4.5.3-9 0ZM277 23.1l8-.7v3.6q-4 .7-8 .8ZM286.5 22.1l7.5-1.6q-3 4-7.5 5.3ZM28 19h16a8 8 0 0 1-16 0ZM36 15.2a2.8 2.8 0 1 0 .1 0Z",
+      "color": "#FFFDFC",
+      "fill": true,
+      "alpha": 1.0
+    }
+  ],
+  "particleEffect": "pixel_blocks",
+  "particleColor": "#F038B0",
+  "maxParticles": 36,
+  "overhangMascot": "none",
+  "soundPackId": "cherry_blue",
+  "soundPitch": 1.18,
+  "soundBrightness": 1.22,
+  "hapticScale": 1.15,
+  "keyAccents": {
+    "q": {
+      "bg": "#241152",
+      "bgBottom": "#180A3B",
+      "border": "#FF4B40",
+      "iconReplaceLegend": false,
+      "iconLayers": [
+        {
+          "path": "M2.5 2.5h7v3.2h-7Z",
+          "color": "#FF3B30",
+          "fill": true,
+          "alpha": 0.94
+        }
+      ]
+    },
+    "w": {
+      "bg": "#C61D9E",
+      "bgBottom": "#921076",
+      "border": "#F07AD6",
+      "iconReplaceLegend": false,
+      "iconLayers": [
+        {
+          "path": "M8.5 3.8L12 .8l3.5 3",
+          "color": "#FFB8F0",
+          "fill": false,
+          "strokeWidth": 1.8,
+          "alpha": 0.72
+        }
+      ]
+    },
+    "a": {
+      "bg": "#C61D9E",
+      "bgBottom": "#921076",
+      "border": "#F07AD6",
+      "iconReplaceLegend": false,
+      "iconLayers": [
+        {
+          "path": "M3.8 8.5L.8 12l3 3.5",
+          "color": "#FFB8F0",
+          "fill": false,
+          "strokeWidth": 1.8,
+          "alpha": 0.72
+        }
+      ]
+    },
+    "s": {
+      "bg": "#C61D9E",
+      "bgBottom": "#921076",
+      "border": "#F07AD6",
+      "iconReplaceLegend": false,
+      "iconLayers": [
+        {
+          "path": "M8.5 20.2L12 23.2l3.5-3",
+          "color": "#FFB8F0",
+          "fill": false,
+          "strokeWidth": 1.8,
+          "alpha": 0.72
+        }
+      ]
+    },
+    "d": {
+      "bg": "#C61D9E",
+      "bgBottom": "#921076",
+      "border": "#F07AD6",
+      "iconReplaceLegend": false,
+      "iconLayers": [
+        {
+          "path": "M20.2 8.5L23.2 12l-3 3.5",
+          "color": "#FFB8F0",
+          "fill": false,
+          "strokeWidth": 1.8,
+          "alpha": 0.72
+        }
+      ]
+    },
+    "b": {
+      "bg": "#C61D9E",
+      "bgBottom": "#921076",
+      "border": "#F07AD6",
+      "iconReplaceLegend": false,
+      "iconLayers": [
+        {
+          "path": "M12 2.5a9.5 9.5 0 1 0 .1 0Z",
+          "color": "#FFB8F0",
+          "fill": false,
+          "strokeWidth": 1.4,
+          "alpha": 0.45
+        }
+      ]
+    },
+    "t": {
+      "bg": "#2C253D",
+      "bgBottom": "#1B1629",
+      "border": "#786E94",
+      "cornerLabel": "T",
+      "iconReplaceLegend": true,
+      "iconLayers": [
+        {
+          "path": "M12 4.5a7.5 7.5 0 1 0 .1 0Z",
+          "color": "#5E5673",
+          "fill": true
+        },
+        {
+          "path": "M12 9.2a2.8 2.8 0 1 0 .1 0ZM12 6.5v1.3m0 8.4v1.3M6.5 12h1.3m8.4 0h1.3M8 8l1 1m6 6l1 1m0-8l-1 1m-6 6l-1 1",
+          "color": "#161221",
+          "fill": false,
+          "strokeWidth": 1.45
+        }
+      ]
+    },
+    "g": {
+      "bg": "#5D3AB0",
+      "bgBottom": "#43228C",
+      "border": "#A884FF",
+      "cornerLabel": "G",
+      "iconReplaceLegend": true,
+      "iconLayers": [
+        {
+          "path": "M3.5 21q0-5.5 2.8-6.5L3 4.5l6.5 3L12 5l2.5 2.5l6.5-3l-3.3 10q2.8 1 2.8 6.5Z",
+          "color": "#8C6CE6",
+          "fill": true
+        },
+        {
+          "path": "M6.5 11l5 2q-3 1.8-5-2ZM17.5 11l-5 2q3 1.8 5-2Z",
+          "color": "#F0286E",
+          "fill": true
+        },
+        {
+          "path": "M6.6 15.5l3.2 1.1v2.6q-2-.6-3.2-3.7ZM10.7 16.8h2.6v2.8q-1.3.3-2.6 0ZM14.2 16.6l3.2-1.1q-1.2 3.1-3.2 3.7Z",
+          "color": "#FFFFFF",
+          "fill": true
+        }
+      ]
+    },
+    "p": {
+      "bg": "#F2C929",
+      "bgBottom": "#D9A712",
+      "fg": "#18388A",
+      "border": "#FFE675",
+      "subFg": "#254FB0",
+      "iconReplaceLegend": false,
+      "iconLayers": [
+        {
+          "path": "M14 3L8.5 12h4L10 21l6.5-10h-4Z",
+          "color": "#2554B8",
+          "fill": true,
+          "alpha": 0.18
+        }
+      ]
+    },
+    "comma": {
+      "bg": "#241152",
+      "bgBottom": "#180A3B",
+      "border": "#6C4BC4",
+      "cornerLabel": "，",
+      "iconReplaceLegend": true,
+      "iconLayers": [
+        {
+          "path": "M4.5 12a7.5 7.5 0 0 1 15 0Z",
+          "color": "#E82E3A",
+          "fill": true
+        },
+        {
+          "path": "M4.5 12h15a7.5 7.5 0 0 1-15 0ZM12 9.5a2.5 2.5 0 1 0 .1 0Z",
+          "color": "#FFFFFF",
+          "fill": true
+        },
+        {
+          "path": "M12 4.5a7.5 7.5 0 1 0 .1 0ZM4.5 12h5m5 0h5M12 9.5a2.5 2.5 0 1 0 .1 0Z",
+          "color": "#1A0A3B",
+          "fill": false,
+          "strokeWidth": 1.65
+        }
+      ]
+    },
+    "period": {
+      "bg": "#241152",
+      "bgBottom": "#180A3B",
+      "border": "#6C4BC4",
+      "cornerLabel": "。",
+      "iconReplaceLegend": true,
+      "iconLayers": [
+        {
+          "path": "M4.5 12a7.5 7.5 0 0 1 15 0Z",
+          "color": "#E82E3A",
+          "fill": true
+        },
+        {
+          "path": "M4.5 12h15a7.5 7.5 0 0 1-15 0ZM12 9.5a2.5 2.5 0 1 0 .1 0Z",
+          "color": "#FFFFFF",
+          "fill": true
+        },
+        {
+          "path": "M12 4.5a7.5 7.5 0 1 0 .1 0ZM4.5 12h5m5 0h5M12 9.5a2.5 2.5 0 1 0 .1 0Z",
+          "color": "#1A0A3B",
+          "fill": false,
+          "strokeWidth": 1.65
+        }
+      ]
+    },
+    "shift": {
+      "bg": "#1E1138",
+      "bgBottom": "#130926",
+      "border": "#C61D9E",
+      "iconReplaceLegend": true,
+      "iconLayers": [
+        {
+          "path": "M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z",
+          "color": "#C61D9E",
+          "fill": true
+        },
+        {
+          "path": "M9.5 4.8h5M4.8 9.5h3.7m7 0h3.7",
+          "color": "#FFA6EC",
+          "fill": false,
+          "strokeWidth": 1.2,
+          "alpha": 0.78
+        },
+        {
+          "path": "M12 10a2 2 0 1 0 .1 0Z",
+          "color": "#7A0C61",
+          "fill": true,
+          "alpha": 0.8
+        }
+      ]
+    },
+    "backspace": {
+      "bg": "#1E1138",
+      "bgBottom": "#130926",
+      "border": "#E6336E",
+      "iconReplaceLegend": true,
+      "iconLayers": [
+        {
+          "path": "M9 6h11v12H9L3.5 12Z",
+          "color": "#5B38AB",
+          "fill": true
+        },
+        {
+          "path": "M11.4 9.4l5.2 5.2m0-5.2l-5.2 5.2",
+          "color": "#FFFDFC",
+          "fill": false,
+          "strokeWidth": 1.85
+        },
+        {
+          "path": "M9 6h11v12H9L3.5 12Z",
+          "color": "#F0286E",
+          "fill": false,
+          "strokeWidth": 1.25
+        }
+      ]
+    }
+  },
+  "colors": {
+    "isDark": true,
+    "keyboardCanvas": "#3A1E80",
+    "keyboardCanvasBottom": "#26105B",
+    "keyCapBg": "#4C2A9B",
+    "keyCapBgBottom": "#391C7E",
+    "keyCapPressedBg": "#6A3BC2",
+    "keyCapSecondaryBg": "#1E1138",
+    "keyCapSecondaryBgBottom": "#130926",
+    "keyCapSecondaryText": "#ECE5FF",
+    "accentKeyBg": "#C61D9E",
+    "accentKeyBgBottom": "#921076",
+    "accentKeyText": "#FFF7FE",
+    "spaceBarBg": "#150D26",
+    "spaceBarBgBottom": "#0D071A",
+    "spaceBarText": "#FAF2F5",
+    "keyBorder": "#6D4AC9",
+    "keyTopHighlight": "#9D7FF0",
+    "keyShadow": "#1B0945",
+    "keyPopupBg": "#C61D9E",
+    "keyTextPrimary": "#FAF7FF",
+    "keyTextMuted": "#CBB8FF",
+    "capsuleTrackBg": "#1B0D3D",
+    "capsuleSelectedBg": "#C61D9E",
+    "pulseHaloColor": "#F02E8A",
+    "cardElevatedBg": "#251256",
+    "candidateChipBg": "#22104D",
+    "candidateChipBorder": "#5F3EB5",
+    "candidateHighlightBg": "#FAF2F5",
+    "candidateHighlightBorder": "#F2C929",
+    "candidateText": "#F2ECFF",
+    "candidateHighlightText": "#1E103A"
+  }
+}

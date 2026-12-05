@@ -38,20 +38,27 @@ SAFE_ANON_TOKEN_RE = re.compile(r"^[a-zA-Z0-9._:-]{8,128}$")
 LOOPBACK_HOSTS: Set[str] = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
 
 OFFICIAL_STARTER_IDS: Set[str] = {
-    # 10 official Bazaar launch themes (+ v3.9.4 legacy zelda id)
+    # 19 official Bazaar themes (+ v3.9.4 legacy zelda id)
+    "asm2-web-slinger",
+    "cinema-35mm-film",
+    "doraemon-copter-bell",
     "dunhuang-ochre-paper",
     "eva-unit01-mecha",
     "gameboy-8bit-dmg",
+    "gengar-gba-sp-v2",
     "gmk-olivia-rose",
+    "ios-md3-calm-light",
+    "kuromi-argyle-ombre",
+    "line-puppy-parade-v2",
+    "miku-01-holo-stage",
     "nordic-frost-ice",
     "oled-zero-void",
+    "p5r-phantom-calling-card",
     "sakura-neko-pbt",
     "xuan-paper-song-ink",
     "yugioh-millennium-duel",
     "zelda-tears-zonai",
     "zelda-sheikah-slate",
-    "p5r-phantom-calling-card",
-    "kuromi-argyle-ombre",
     # 11 built-in APK theme presets (BuiltinThemeCatalog)
     "system_auto",
     "classic_light",
@@ -64,7 +71,8 @@ OFFICIAL_STARTER_IDS: Set[str] = {
     "oled-void-keyless",
     "kyoto-matcha-ink",
     "rime-ink-underline",
-    # 5 official Bazaar launch 2D/ergo layouts + 6 built-in APK layout presets
+    # 6 official Bazaar 2D/ergo layouts + 6 built-in APK layout presets
+    "compact-8col-5row-aligned",
     "dvorak-2d-thumb",
     "ergo-dual-space-center-bs",
     "left-thumb-onehand-2d",

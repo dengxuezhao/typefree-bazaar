@@ -788,15 +788,18 @@ def _pack_u8_utf8(buf: bytearray, text: str, max_chars: int = 64) -> None:
 
 
 def _parse_argb32(val: Any) -> int:
-    if val is None or val == "" or val == 0:
+    if val is None or val == "" or val == 0 or isinstance(val, bool):
         return 0
     if isinstance(val, int):
         return val & 0xFFFFFFFF
     s = str(val).strip().lstrip("#")
-    if len(s) == 6:
-        return 0xFF000000 | int(s, 16)
-    if len(s) == 8:
-        return int(s, 16) & 0xFFFFFFFF
+    try:
+        if len(s) == 6:
+            return 0xFF000000 | int(s, 16)
+        if len(s) == 8:
+            return int(s, 16) & 0xFFFFFFFF
+    except ValueError:
+        return 0
     return 0
 
 
@@ -837,8 +840,8 @@ def _idx_or_zero(order: List[str], code: Any) -> int:
 
 
 def _q_dp20(val: Any, default: float) -> int:
-    v = float(val if val is not None else default)
-    return max(0, min(65535, int(round(max(0.0, min(120.0, v)) * 20.0))))
+    v = _safe_float(val, default, 0.0, 120.0)
+    return max(0, min(65535, int(round(v * 20.0))))
 
 
 def encode_offline_qr_payload(data: Dict[str, Any]) -> str:
@@ -883,8 +886,8 @@ def _sanitize_svg_layer_list(raw_list: Any, max_cnt: int, max_len: int, max_cmds
             continue
         col = _parse_argb32(item.get("color"))
         fill = _as_bool(item.get("fill"), True)
-        sw = max(0.2, min(12.0, float(item.get("strokeWidth", 1.4))))
-        alpha = max(0.05, min(1.0, float(item.get("alpha", 1.0))))
+        sw = _safe_float(item.get("strokeWidth"), 1.4, 0.2, 12.0)
+        alpha = _safe_float(item.get("alpha"), 1.0, 0.05, 1.0)
         out.append({"path": p, "color": col, "fill": fill, "strokeWidth": sw, "alpha": alpha})
     return out
 
@@ -914,8 +917,8 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
     shadow_style = str(t.get("shadowStyle", "hard_rim")).strip().lower()
     aspect_mode = str(t.get("aspectMode", "meet")).strip().lower()
     shader_effect = str(t.get("shaderEffect", "none")).strip().lower()
-    s_pitch = float(t.get("soundPitch", 1.0) if t.get("soundPitch") is not None else 1.0)
-    s_bright = float(t.get("soundBrightness", 1.0) if t.get("soundBrightness") is not None else 1.0)
+    s_pitch = _safe_float(t.get("soundPitch"), 1.0, 0.5, 2.0)
+    s_bright = _safe_float(t.get("soundBrightness"), 1.0, 0.5, 2.0)
     has_style_audio = (
         (shadow_style in QR_SHADOW_STYLE_ORDER and shadow_style != "hard_rim")
         or (aspect_mode in QR_ASPECT_MODE_ORDER and aspect_mode != "meet")
@@ -965,17 +968,14 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
                     "iconReplaceLegend": rep_leg,
                 }))
 
-    kb_ratio_raw = float(t.get("keyBaseHeightRatio", 1.0) if t.get("keyBaseHeightRatio") is not None else 1.0)
-    kb_ratio = max(0.45, min(1.0, kb_ratio_raw if math.isfinite(kb_ratio_raw) else 1.0))
-    ov_top_raw = float(t.get("keyArtOverflowTopDp", 0.0) if t.get("keyArtOverflowTopDp") is not None else 0.0)
-    ov_top_dp = max(0.0, min(10.0, ov_top_raw if math.isfinite(ov_top_raw) else 0.0))
+    kb_ratio = _safe_float(t.get("keyBaseHeightRatio"), 1.0, 0.45, 1.0)
+    ov_top_dp = _safe_float(t.get("keyArtOverflowTopDp"), 0.0, 0.0, 10.0)
     c_align_raw = str(t.get("cornerLabelAlign") or "top_start").strip().lower()
     c_align = c_align_raw if c_align_raw in QR_CORNER_ALIGN_ORDER else "top_start"
     c_fg_raw = _parse_argb32(t.get("cornerLabelFg"))
     c_fg = (0xFF000000 | (c_fg_raw & 0xFFFFFF)) if c_fg_raw != 0 else 0
     c_out_col = _parse_argb32(t.get("cornerLabelOutlineColor"))
-    c_out_w_raw = float(t.get("cornerLabelOutlineWidthDp", 0.0) if t.get("cornerLabelOutlineWidthDp") is not None else 0.0)
-    c_out_w = max(0.0, min(3.5, c_out_w_raw if math.isfinite(c_out_w_raw) else 0.0))
+    c_out_w = _safe_float(t.get("cornerLabelOutlineWidthDp"), 0.0, 0.0, 3.5)
     auto_c_leg = _as_bool(t.get("autoCornerLegend"), False)
     has_key_art_v2 = (
         abs(kb_ratio - 1.0) > 0.005
@@ -1113,8 +1113,8 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
     clean_sp_label = "\n".join(sp_lines[:3])[:56]
     clean_sp_ticker = re.sub(r"<[^>]*>", "", str(t.get("spaceBarTicker") or "")).strip()[:14]
     hide_sp_text = _as_bool(t.get("hideSpaceBarText"), False)
-    sp_max_lines = max(1, min(3, int(t.get("spaceBarMaxLines", 1))))
-    sp_font_sp = float(t.get("spaceBarFontSizeSp", 0.0) or 0.0)
+    sp_max_lines = _safe_int(t.get("spaceBarMaxLines"), 1, 1, 3)
+    sp_font_sp = _safe_float(t.get("spaceBarFontSizeSp"), 0.0, 0.0, 32.0)
     has_sp_ext = bool(clean_sp_label or clean_sp_ticker or hide_sp_text or sp_font_sp > 0.0 or sp_max_lines > 1)
     clean_accents: List[Tuple[str, int, int]] = []
     if isinstance(t.get("keyAccents"), dict):
@@ -1159,11 +1159,11 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
         _q_dp20(t.get("candidateCornerDp"), 8.0),
         _q_dp20(t.get("candidateBorderWidthDp"), 1.0),
     ))
-    buf.append(max(0, min(200, int(round(float(t.get("badgeAlpha", 0.85)) * 200.0)))))
-    buf.append(max(0, min(200, int(round(float(t.get("keyCapAlpha", 1.0)) * 200.0)))))
-    buf.append(max(0, min(200, int(round(float(t.get("wallpaperDimAlpha", 0.35)) * 200.0)))))
-    buf.append(max(0, min(250, int(round(float(t.get("hapticScale", 1.0)) * 100.0)))))
-    buf.append(max(0, min(120, int(t.get("maxParticles", 36)))))
+    buf.append(max(0, min(200, int(round(_safe_float(t.get("badgeAlpha"), 0.85, 0.0, 1.0) * 200.0)))))
+    buf.append(max(0, min(200, int(round(_safe_float(t.get("keyCapAlpha"), 1.0, 0.0, 1.0) * 200.0)))))
+    buf.append(max(0, min(200, int(round(_safe_float(t.get("wallpaperDimAlpha"), 0.35, 0.0, 1.0) * 200.0)))))
+    buf.append(max(0, min(250, int(round(_safe_float(t.get("hapticScale"), 1.0, 0.0, 2.5) * 100.0)))))
+    buf.append(_safe_int(t.get("maxParticles"), 36, 0, 120))
 
     if p_col != 0:
         buf.extend(struct.pack(">I", p_col & 0xFFFFFFFF))
@@ -1174,7 +1174,7 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
             _pack_u8_utf8(buf, rv, 64)
     if has_backdrop:
         buf.append(_idx_or_zero(QR_BACKDROP_ORDER, pat_kind))
-        buf.append(max(0, min(200, int(round(float(t.get("backdropPatternAlpha", 0.22)) * 200.0)))))
+        buf.append(max(0, min(200, int(round(_safe_float(t.get("backdropPatternAlpha"), 0.22, 0.0, 1.0) * 200.0)))))
         pat_col = _parse_argb32(t.get("backdropPatternColor"))
         buf.append(1 if pat_col != 0 else 0)
         if pat_col != 0:
@@ -1769,54 +1769,312 @@ def render_backdrop_pattern_svg(
     return f'<g clip-path="url(#{clip_id})">{"".join(elems)}</g>'
 
 
+def _svg_color_and_alpha(hex_color: Optional[str], extra_alpha: float = 1.0, fallback: str = "#FFFFFF") -> Tuple[str, float]:
+    """Converts Android `#RRGGBB` or `#AARRGGBB` to SVG-safe `#RRGGBB` + combined opacity."""
+    rgba = parse_hex_rgb(hex_color) if isinstance(hex_color, str) and hex_color else None
+    if rgba is None:
+        rgba = parse_hex_rgb(fallback) or (255, 255, 255, 255)
+    a, r, g, b = rgba
+    combined_alpha = max(0.0, min(1.0, (a / 255.0) * float(extra_alpha)))
+    return f"#{r:02X}{g:02X}{b:02X}", combined_alpha
+
+
+def _safe_hex_color(val: Any, fallback: str) -> str:
+    """Sanitizes any untrusted palette color value into a strict `#RRGGBB` hex string (SVG injection guard)."""
+    rgb, _ = _svg_color_and_alpha(val if isinstance(val, str) else None, 1.0, fallback=fallback)
+    return rgb
+
+
+def _safe_opt_hex_color(val: Any) -> Optional[str]:
+    """Sanitizes an optional palette color value into `#RRGGBB`, or None if absent/invalid."""
+    if not isinstance(val, str) or parse_hex_rgb(val) is None:
+        return None
+    rgb, _ = _svg_color_and_alpha(val, 1.0)
+    return rgb
+
+
+def _safe_float(val: Any, default: float, lo: float, hi: float) -> float:
+    """Parses and clamps numeric theme parameters safely without crashing on non-numeric unlinted input."""
+    if val is None or isinstance(val, bool):
+        return default
+    try:
+        parsed = float(val)
+    except (TypeError, ValueError):
+        return default
+    if not math.isfinite(parsed):
+        return default
+    return max(lo, min(hi, parsed))
+
+
+def _safe_int(val: Any, default: int, lo: int, hi: int) -> int:
+    if val is None or isinstance(val, bool):
+        return default
+    try:
+        parsed = int(val)
+    except (TypeError, ValueError):
+        return default
+    return max(lo, min(hi, parsed))
+
+
+def _normalize_svg_layers(raw_layers: Any, max_layers: int = 8, max_len: int = 640, max_cmds: int = 72) -> List[Dict[str, Any]]:
+    if not isinstance(raw_layers, list):
+        return []
+    out: List[Dict[str, Any]] = []
+    for item in raw_layers[:max_layers]:
+        if not isinstance(item, dict):
+            continue
+        clean_path, _ = sanitize_svg_path(item.get("path"), max_len, max_cmds)
+        if not clean_path:
+            continue
+        raw_col = item.get("color")
+        col_str = str(raw_col).strip() if isinstance(raw_col, str) and parse_hex_rgb(raw_col) is not None else None
+        fill = _as_bool(item.get("fill"), True)
+        try:
+            sw = float(item.get("strokeWidth", 1.5))
+        except (TypeError, ValueError):
+            sw = 1.5
+        try:
+            alpha = float(item.get("alpha", 1.0))
+        except (TypeError, ValueError):
+            alpha = 1.0
+        out.append({
+            "path": clean_path,
+            "color": col_str,
+            "fill": fill,
+            "strokeWidth": max(0.2, min(12.0, sw)),
+            "alpha": max(0.0, min(1.0, alpha)),
+        })
+    return out
+
+
+def _render_vector_layers_svg(
+    layers: List[Dict[str, Any]],
+    ox: float,
+    oy: float,
+    box_w: float,
+    box_h: float,
+    vb_w: float,
+    vb_h: float,
+    fallback_color: str,
+    aspect_mode: str = "meet",
+    padding: float = 0.0,
+    clip_id: Optional[str] = None,
+    layer_id_attr: Optional[str] = None,
+) -> str:
+    """Matches Android `DrawScope.drawSvgVectorLayers` viewBox scaling and centering."""
+    if not layers or box_w <= 0.0 or box_h <= 0.0 or vb_w <= 0.0 or vb_h <= 0.0:
+        return ""
+    avail_w = max(1.0, box_w - padding * 2.0)
+    avail_h = max(1.0, box_h - padding * 2.0)
+    raw_sx = avail_w / vb_w
+    raw_sy = avail_h / vb_h
+    am = str(aspect_mode or "meet").strip().lower()
+    if am == "slice":
+        s = max(raw_sx, raw_sy)
+        sx, sy = s, s
+    elif am == "stretch":
+        sx, sy = raw_sx, raw_sy
+    else:
+        s = min(raw_sx, raw_sy)
+        sx, sy = s, s
+    tx = ox + padding + (avail_w - vb_w * sx) * 0.5
+    ty = oy + padding + (avail_h - vb_h * sy) * 0.5
+    path_elems: List[str] = []
+    for layer in layers:
+        col_hex, op = _svg_color_and_alpha(layer["color"], layer["alpha"], fallback=fallback_color)
+        if op <= 0.005:
+            continue
+        if layer["fill"]:
+            op_attr = f' fill-opacity="{op:.3f}"' if op < 0.995 else ""
+            path_elems.append(f'<path d="{html.escape(layer["path"])}" fill="{col_hex}"{op_attr}/>')
+        else:
+            op_attr = f' stroke-opacity="{op:.3f}"' if op < 0.995 else ""
+            path_elems.append(
+                f'<path d="{html.escape(layer["path"])}" fill="none" stroke="{col_hex}" '
+                f'stroke-width="{layer["strokeWidth"]:.2f}" stroke-linecap="round" stroke-linejoin="round"{op_attr}/>'
+            )
+    if not path_elems:
+        return ""
+    inner = f'<g transform="translate({tx:.2f},{ty:.2f}) scale({sx:.4f},{sy:.4f})">{"".join(path_elems)}</g>'
+    attrs: List[str] = []
+    if layer_id_attr:
+        attrs.append(f'data-tf-layer="{html.escape(layer_id_attr)}"')
+    if clip_id:
+        attrs.append(f'clip-path="url(#{clip_id})"')
+    if attrs:
+        return f'<g {" ".join(attrs)}>{inner}</g>'
+    return inner
+
+
+def _render_backdrop_layers_svg(
+    layers: List[Dict[str, Any]],
+    ox: float,
+    oy: float,
+    kw: float,
+    kh: float,
+    clip_id: str,
+    mode: str,
+    aspect_mode: str,
+    fallback_color: str,
+) -> str:
+    if not layers:
+        return ""
+    if str(mode or "tile").strip().lower() == "cover":
+        return _render_vector_layers_svg(
+            layers=layers,
+            ox=ox,
+            oy=oy,
+            box_w=kw,
+            box_h=kh,
+            vb_w=100.0,
+            vb_h=60.0,
+            fallback_color=fallback_color,
+            aspect_mode=aspect_mode,
+            padding=0.0,
+            clip_id=clip_id,
+            layer_id_attr="backdropLayers",
+        )
+    # Tile 32x32 repeating multi-layer pattern across the keybed
+    cell = 36.0
+    sc = cell / 32.0
+    cols = min(18, max(1, int(kw / cell) + 1))
+    rows = min(10, max(1, int(kh / cell) + 1))
+    path_parts: List[str] = []
+    for layer in layers:
+        col_hex, op = _svg_color_and_alpha(layer["color"], layer["alpha"], fallback=fallback_color)
+        if op <= 0.005:
+            continue
+        if layer["fill"]:
+            op_attr = f' fill-opacity="{op:.3f}"' if op < 0.995 else ""
+            path_parts.append(f'<path d="{html.escape(layer["path"])}" fill="{col_hex}"{op_attr}/>')
+        else:
+            op_attr = f' stroke-opacity="{op:.3f}"' if op < 0.995 else ""
+            path_parts.append(
+                f'<path d="{html.escape(layer["path"])}" fill="none" stroke="{col_hex}" '
+                f'stroke-width="{layer["strokeWidth"]:.2f}" stroke-linecap="round" stroke-linejoin="round"{op_attr}/>'
+            )
+    if not path_parts:
+        return ""
+    tile_inner = "".join(path_parts)
+    tiles: List[str] = []
+    for r in range(rows):
+        for c_idx in range(cols):
+            tiles.append(
+                f'<g transform="translate({ox + c_idx * cell:.1f},{oy + r * cell:.1f}) scale({sc:.4f},{sc:.4f})">{tile_inner}</g>'
+            )
+    return f'<g data-tf-layer="backdropLayers" clip-path="url(#{clip_id})">{"".join(tiles)}</g>'
+
+
 def render_stress_matrix_svg(
     theme: Dict[str, Any],
     layout: Optional[Dict[str, Any]] = None,
     qr_payload_override: Optional[str] = None,
 ) -> str:
-    c = theme.get("colors", {})
+    c = theme.get("colors") if isinstance(theme.get("colors"), dict) else {}
     dark_c = theme.get("darkColors") if isinstance(theme.get("darkColors"), dict) else None
-    canvas_top = c.get("keyboardCanvas", "#141519")
-    canvas_bot = c.get("keyboardCanvasBottom", canvas_top)
-    cap_bg = c.get("keyCapBg", "#262830")
-    sec_bg = c.get("keyCapSecondaryBg", "#31333E")
-    acc_bg = c.get("accentKeyBg", "#10B981")
-    acc_fg = c.get("accentKeyText", "#FFFFFF")
-    border_col = c.get("keyBorder", "#383A46")
-    txt_pri = c.get("keyTextPrimary", "#F4F4F6")
-    txt_mut = c.get("keyTextMuted", "#9A9AA2")
-    card_bg = c.get("cardElevatedBg", cap_bg)
-    halo_col = c.get("pulseHaloColor", acc_bg)
+    canvas_top = _safe_hex_color(c.get("keyboardCanvas"), "#141519")
+    canvas_bot = _safe_hex_color(c.get("keyboardCanvasBottom"), canvas_top)
+    cap_bg = _safe_hex_color(c.get("keyCapBg"), "#262830")
+    sec_bg = _safe_hex_color(c.get("keyCapSecondaryBg"), "#31333E")
+    acc_bg = _safe_hex_color(c.get("accentKeyBg"), "#10B981")
+    acc_fg = _safe_hex_color(c.get("accentKeyText"), "#FFFFFF")
+    border_col = _safe_hex_color(c.get("keyBorder"), "#383A46")
+    txt_pri = _safe_hex_color(c.get("keyTextPrimary"), "#F4F4F6")
+    txt_mut = _safe_hex_color(c.get("keyTextMuted"), "#9A9AA2")
+    card_bg = _safe_hex_color(c.get("cardElevatedBg"), cap_bg)
+    halo_col = _safe_hex_color(c.get("pulseHaloColor"), acc_bg)
 
     shape_kind = str(theme.get("shapeKind", "rounded")).lower()
+    aspect_mode = str(theme.get("aspectMode", "meet")).strip().lower()
     sticker_kind = str(theme.get("cornerSticker", "none")).lower()
     custom_sticker_path, _ = sanitize_svg_path(theme.get("customStickerPath"), 280, 36)
     custom_sticker_fill = _as_bool(theme.get("customStickerFill"), False)
+    raw_sticker_col = theme.get("stickerColor")
+    sticker_color_override = str(raw_sticker_col).strip() if isinstance(raw_sticker_col, str) and parse_hex_rgb(raw_sticker_col) is not None else None
+    raw_sticker_targets = theme.get("stickerTargets")
+    sticker_targets: Optional[set] = None
+    if isinstance(raw_sticker_targets, list) and len(raw_sticker_targets) > 0:
+        cleaned_targets = {str(t).strip().lower() for t in raw_sticker_targets if str(t).strip()}
+        if cleaned_targets:
+            sticker_targets = cleaned_targets
+
+    corner_label_align = str(theme.get("cornerLabelAlign", "top_start")).strip().lower()
+    raw_cl_fg = theme.get("cornerLabelFg")
+    corner_label_fg = str(raw_cl_fg).strip() if isinstance(raw_cl_fg, str) and parse_hex_rgb(raw_cl_fg) is not None else None
+    raw_cl_outline = theme.get("cornerLabelOutlineColor")
+    corner_label_outline = str(raw_cl_outline).strip() if isinstance(raw_cl_outline, str) and parse_hex_rgb(raw_cl_outline) is not None else None
+    corner_label_outline_dp = _safe_float(theme.get("cornerLabelOutlineWidthDp"), 0.0, 0.0, 6.0)
+
     pat_kind = str(theme.get("backdropPattern", "none")).lower()
-    pat_alpha = float(theme.get("backdropPatternAlpha", 0.22))
-    pat_override = theme.get("backdropPatternColor")
+    pat_alpha = _safe_float(theme.get("backdropPatternAlpha"), 0.22, 0.0, 1.0)
+    pat_override = _safe_opt_hex_color(theme.get("backdropPatternColor"))
     custom_bd_path, _ = sanitize_svg_path(theme.get("customBackdropPath"), 640, 72)
     custom_bd_mode = str(theme.get("customBackdropMode", "tile")).strip().lower()
     custom_bd_fill = _as_bool(theme.get("customBackdropFill"), False)
+
+    backdrop_layers = _normalize_svg_layers(theme.get("backdropLayers"), max_layers=6, max_len=640, max_cmds=72)
+    space_bar_layers = _normalize_svg_layers(theme.get("spaceBarLayers"), max_layers=6, max_len=640, max_cmds=72)
+    enter_key_layers = _normalize_svg_layers(theme.get("enterKeyLayers"), max_layers=6, max_len=480, max_cmds=72)
+    top_overhang_layers = _normalize_svg_layers(theme.get("topOverhangLayers"), max_layers=6, max_len=640, max_cmds=72)
+
     sp_hide_default = _as_bool(theme.get("hideSpaceBarText"), False)
     sp_custom_label = str(theme.get("spaceBarLabel") or "").replace("\r\n", "\n").strip()[:56]
     sp_custom_ticker = str(theme.get("spaceBarTicker") or "").strip()[:14]
-    sp_font_sp = float(theme.get("spaceBarFontSizeSp", 0.0) or 0.0)
-    sp_max_lines = max(1, min(3, int(theme.get("spaceBarMaxLines", 1))))
+    sp_font_sp = _safe_float(theme.get("spaceBarFontSizeSp"), 0.0, 0.0, 32.0)
+    sp_max_lines = _safe_int(theme.get("spaceBarMaxLines"), 1, 1, 3)
+
     raw_accents = theme.get("keyAccents") if isinstance(theme.get("keyAccents"), dict) else {}
-    accent_map: Dict[str, Tuple[str, Optional[str]]] = {}
+    accent_map: Dict[str, Dict[str, Any]] = {}
     for ak, av in list(raw_accents.items())[:MAX_KEY_OVERRIDES]:
         ck = str(ak).strip().lower()
-        bg_s = av if isinstance(av, str) else (av.get("bg") if isinstance(av, dict) else None)
-        fg_s = av.get("fg") if isinstance(av, dict) else None
-        if bg_s and parse_hex_rgb(bg_s) is not None:
-            accent_map[ck] = (str(bg_s), str(fg_s) if (fg_s and parse_hex_rgb(fg_s)) else None)
+        if isinstance(av, str):
+            safe_av = _safe_opt_hex_color(av)
+            if safe_av is not None:
+                accent_map[ck] = {"bg": safe_av}
+        elif isinstance(av, dict):
+            safe_bg = _safe_opt_hex_color(av.get("bg"))
+            if safe_bg is not None:
+                icon_layers = _normalize_svg_layers(av.get("iconLayers"), max_layers=4, max_len=360, max_cmds=48)
+                corner_lbl = str(av.get("cornerLabel") or "").strip()[:4]
+                accent_map[ck] = {
+                    "bg": safe_bg,
+                    "bgBottom": _safe_opt_hex_color(av.get("bgBottom")),
+                    "fg": _safe_opt_hex_color(av.get("fg")),
+                    "border": _safe_opt_hex_color(av.get("border")),
+                    "subFg": _safe_opt_hex_color(av.get("subFg")),
+                    "iconLayers": icon_layers,
+                    "iconReplaceLegend": _as_bool(av.get("iconReplaceLegend"), True),
+                    "cornerLabel": corner_lbl,
+                }
 
-    rx = 18.0 if shape_kind == "retro_round" else (14.0 if shape_kind == "pill_capsule" else float(theme.get("cornerRadiusDp", 6.5)))
-    rim = 0.0 if shape_kind == "keyless_borderless" else float(theme.get("bottomRimDp", 1.5))
+    rx = 18.0 if shape_kind == "retro_round" else (14.0 if shape_kind == "pill_capsule" else _safe_float(theme.get("cornerRadiusDp"), 6.5, 0.0, 28.0))
+    rim = 0.0 if shape_kind == "keyless_borderless" else _safe_float(theme.get("bottomRimDp"), 1.5, 0.0, 8.0)
     mascot = str(theme.get("overhangMascot", "none"))
     particle = str(theme.get("particleEffect", "none"))
     sound_pack = str(theme.get("soundPackId", "system"))
+
+    dynamic_defs: List[str] = []
+    grad_cache: Dict[Tuple[str, str], str] = {}
+
+    def register_vgrad(top_hex: str, bot_hex: Optional[str]) -> str:
+        top_rgb, _ = _svg_color_and_alpha(top_hex)
+        if not bot_hex or parse_hex_rgb(bot_hex) is None:
+            return top_rgb
+        bot_rgb, _ = _svg_color_and_alpha(bot_hex)
+        if top_rgb == bot_rgb:
+            return top_rgb
+        key_pair = (top_rgb, bot_rgb)
+        gid = grad_cache.get(key_pair)
+        if gid is None:
+            gid = f"kg{len(grad_cache)}"
+            grad_cache[key_pair] = gid
+            dynamic_defs.append(
+                f'  <linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1">'
+                f'<stop offset="0%" stop-color="{top_rgb}"/>'
+                f'<stop offset="100%" stop-color="{bot_rgb}"/>'
+                f"</linearGradient>"
+            )
+        return f"url(#{gid})"
 
     default_layout = {
         "rows": [
@@ -1844,34 +2102,49 @@ def render_stress_matrix_svg(
     boxes_std, _ = compile_layout_boxes(default_layout)
     boxes_custom, _ = compile_layout_boxes(layout) if layout else (boxes_std, [])
 
-    def resolve_key_accent(b: Dict[str, Any], default_fg: str) -> Optional[Tuple[str, str]]:
+    def key_lookup_ids(b: Dict[str, Any]) -> List[str]:
+        role = b["role"]
+        if role == "char":
+            ch = str(b.get("text", "")).strip().lower()
+            return [ch] if ch else []
+        role_aliases = {
+            "shift_or_clear": ["shift"],
+            "backspace": ["backspace"],
+            "space_smart": ["space"],
+            "enter_smart": ["enter"],
+            "layer_symbol_emoji": ["123"],
+            "language_toggle": ["lang"],
+            "escape": ["esc"],
+            "tab": ["tab"],
+            "comma_smart": [",", "comma"],
+            "period_smart": [".", "period"],
+        }
+        return role_aliases.get(role, [role])
+
+    def resolve_key_accent(b: Dict[str, Any], default_fg: str) -> Optional[Dict[str, Any]]:
         if not accent_map:
             return None
-        role = b["role"]
-        role_alias = {
-            "shift_or_clear": "shift",
-            "backspace": "backspace",
-            "space_smart": "space",
-            "enter_smart": "enter",
-            "layer_symbol_emoji": "123",
-            "language_toggle": "lang",
-            "escape": "esc",
-            "tab": "tab",
-            "comma_smart": ",",
-            "period_smart": ".",
-        }
-        key_id = b.get("text", "").lower() if role == "char" else role_alias.get(role, role)
-        ov = accent_map.get(key_id) or accent_map.get(f"row{b.get('rowIdx', -1)}")
+        ov = None
+        for kid in key_lookup_ids(b):
+            if kid in accent_map:
+                ov = accent_map[kid]
+                break
+        if ov is None:
+            ov = accent_map.get(f"row{b.get('rowIdx', -1)}")
         if not ov:
             return None
-        ov_bg, ov_fg = ov
-        if ov_fg:
-            return ov_bg, ov_fg
-        bg_rgba = parse_hex_rgb(ov_bg) or (255, 40, 40, 40)
-        def_rgba = parse_hex_rgb(default_fg) or (255, 240, 240, 240)
-        if contrast_ratio(def_rgba, bg_rgba) >= 3.4:
-            return ov_bg, default_fg
-        return ov_bg, ("#141519" if rel_luminance(bg_rgba) > 0.36 else "#F8FAFC")
+        ov_bg = ov["bg"]
+        ov_fg = ov.get("fg")
+        if not ov_fg:
+            bg_rgba = parse_hex_rgb(ov_bg) or (255, 40, 40, 40)
+            def_rgba = parse_hex_rgb(default_fg) or (255, 240, 240, 240)
+            if contrast_ratio(def_rgba, bg_rgba) >= 3.4:
+                ov_fg = default_fg
+            else:
+                ov_fg = "#141519" if rel_luminance(bg_rgba) > 0.36 else "#F8FAFC"
+        res = dict(ov)
+        res["fg"] = ov_fg
+        return res
 
     def draw_keybed(
         ox: float,
@@ -1885,37 +2158,67 @@ def render_stress_matrix_svg(
         clip_id: str,
         compact_squeeze: bool = False,
     ) -> str:
-        p_cap_bg = pal.get("keyCapBg", "#262830")
-        p_sec_bg = pal.get("keyCapSecondaryBg", "#31333E")
-        p_acc_bg = pal.get("accentKeyBg", "#10B981")
-        p_acc_fg = pal.get("accentKeyText", "#FFFFFF")
-        p_space_bg = pal.get("spaceBarBg") or p_cap_bg
-        p_txt_pri = pal.get("keyTextPrimary", "#F4F4F6")
-        p_txt_mut = pal.get("keyTextMuted", "#9A9AA2")
-        p_sec_fg = pal.get("keyCapSecondaryText") or p_txt_pri
-        p_space_fg = pal.get("spaceBarText") or p_txt_pri
-        p_border = pal.get("keyBorder", "#383A46")
-        p_top_hi = pal.get("keyTopHighlight")
-        p_shadow = pal.get("keyShadow", "#090A0D")
-        p_halo = pal.get("pulseHaloColor", p_acc_bg)
+        p_cap_bg = _safe_hex_color(pal.get("keyCapBg"), "#262830")
+        p_cap_bg_bot = _safe_opt_hex_color(pal.get("keyCapBgBottom"))
+        p_sec_bg = _safe_hex_color(pal.get("keyCapSecondaryBg"), "#31333E")
+        p_sec_bg_bot = _safe_opt_hex_color(pal.get("keyCapSecondaryBgBottom"))
+        p_acc_bg = _safe_hex_color(pal.get("accentKeyBg"), "#10B981")
+        p_acc_bg_bot = _safe_opt_hex_color(pal.get("accentKeyBgBottom"))
+        p_acc_fg = _safe_hex_color(pal.get("accentKeyText"), "#FFFFFF")
+        p_space_bg = _safe_hex_color(pal.get("spaceBarBg"), p_cap_bg)
+        p_space_bg_bot = _safe_opt_hex_color(pal.get("spaceBarBgBottom"))
+        p_txt_pri = _safe_hex_color(pal.get("keyTextPrimary"), "#F4F4F6")
+        p_txt_mut = _safe_hex_color(pal.get("keyTextMuted"), "#9A9AA2")
+        p_sec_fg = _safe_hex_color(pal.get("keyCapSecondaryText"), p_txt_pri)
+        p_space_fg = _safe_hex_color(pal.get("spaceBarText"), p_txt_pri)
+        p_border = _safe_hex_color(pal.get("keyBorder"), "#383A46")
+        p_top_hi = _safe_opt_hex_color(pal.get("keyTopHighlight"))
+        p_shadow = _safe_hex_color(pal.get("keyShadow"), "#090A0D")
+        p_halo = _safe_hex_color(pal.get("pulseHaloColor"), p_acc_bg)
         pat_pri = (pat_override if (pat_override and pal is c) else None) or p_acc_bg
 
+        bd_svg = (
+            _render_backdrop_layers_svg(backdrop_layers, ox, oy, kw, kh, clip_id, custom_bd_mode, aspect_mode, pat_pri)
+            if backdrop_layers
+            else render_backdrop_pattern_svg(pat_kind, ox, oy, kw, kh, clip_id, pat_pri, p_halo, pat_alpha, custom_bd_path, custom_bd_mode, custom_bd_fill)
+        )
         parts = [
             f'<text x="{ox}" y="{oy - 8}" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">{html.escape(title)}</text>',
             f'<rect x="{ox}" y="{oy}" width="{kw}" height="{kh}" rx="12" fill="url(#{grad_id})" stroke="{p_border}" stroke-width="1"/>',
-            render_backdrop_pattern_svg(pat_kind, ox, oy, kw, kh, clip_id, pat_pri, p_halo, pat_alpha, custom_bd_path, custom_bd_mode, custom_bd_fill),
+            bd_svg,
         ]
         top_h = 28.0
+        if top_overhang_layers:
+            parts.append(
+                _render_vector_layers_svg(
+                    layers=top_overhang_layers,
+                    ox=ox,
+                    oy=oy,
+                    box_w=kw,
+                    box_h=top_h,
+                    vb_w=360.0,
+                    vb_h=28.0,
+                    fallback_color=p_acc_bg,
+                    aspect_mode=aspect_mode,
+                    padding=0.0,
+                    clip_id=clip_id,
+                    layer_id_attr="topOverhangLayers",
+                )
+            )
+
         cand_style = str(theme.get("candidateStyle", "chip_all")).lower()
-        cand_rx = float(theme.get("candidateCornerDp", 8.0))
-        cand_bw = float(theme.get("candidateBorderWidthDp", 1.0))
-        cand_chip_bg = pal.get("candidateChipBg") or p_cap_bg
-        cand_chip_bd = pal.get("candidateChipBorder") or p_border
-        cand_hi_bg = pal.get("candidateHighlightBg") or p_sec_bg
-        cand_hi_bd = pal.get("candidateHighlightBorder") or p_acc_bg
-        cand_txt = pal.get("candidateText") or p_txt_pri
-        cand_hi_txt = pal.get("candidateHighlightText") or (cand_hi_bd if cand_style in ("borderless", "underline") else p_txt_pri)
-        cand_items = [(ox + 10, 66, "1. 客制化", True), (ox + 82, 74, "2. 主题工坊", False), (ox + 162, 74, "3. 声触联动", False)]
+        cand_rx = _safe_float(theme.get("candidateCornerDp"), 8.0, 0.0, 24.0)
+        cand_bw = _safe_float(theme.get("candidateBorderWidthDp"), 1.0, 0.0, 6.0)
+        cand_chip_bg = _safe_hex_color(pal.get("candidateChipBg"), p_cap_bg)
+        cand_chip_bd = _safe_hex_color(pal.get("candidateChipBorder"), p_border)
+        cand_hi_bg = _safe_hex_color(pal.get("candidateHighlightBg"), p_sec_bg)
+        cand_hi_bd = _safe_hex_color(pal.get("candidateHighlightBorder"), p_acc_bg)
+        cand_txt = _safe_hex_color(pal.get("candidateText"), p_txt_pri)
+        cand_hi_txt = _safe_hex_color(
+            pal.get("candidateHighlightText"),
+            cand_hi_bd if cand_style in ("borderless", "underline") else p_txt_pri,
+        )
+        cand_items = [(ox + 10, 62, "1. 客制化", True), (ox + 78, 70, "2. 主题工坊", False), (ox + 154, 68, "3. 声触联动", False)]
         for cx_p, cw_p, c_lbl, is_1st in cand_items:
             show_box = cand_style == "chip_all" or (cand_style == "first_only" and is_1st)
             if show_box:
@@ -1926,12 +2229,12 @@ def render_stress_matrix_svg(
             elif is_1st and cand_style == "underline":
                 parts.append(f'<rect x="{cx_p + 10}" y="{oy + 23.5}" width="{cw_p - 20}" height="2.6" rx="1.3" fill="{cand_hi_bd}"/>')
             fg_c = cand_hi_txt if is_1st else cand_txt
-            parts.append(f'<text x="{cx_p + cw_p/2:.1f}" y="{oy + 19}" fill="{fg_c}" font-size="11.5" font-weight="{"bold" if is_1st else "normal"}" text-anchor="middle">{c_lbl}</text>')
+            parts.append(f'<text x="{cx_p + cw_p/2:.1f}" y="{oy + 19}" fill="{fg_c}" font-size="11.0" font-weight="{"bold" if is_1st else "normal"}" text-anchor="middle">{c_lbl}</text>')
 
         grid_y = oy + top_h + 4
         grid_h = kh - top_h - 10
         pad = 2.2 if compact_squeeze else 3.0
-        key_alpha = float(theme.get("keyCapAlpha", 1.0))
+        key_alpha = _safe_float(theme.get("keyCapAlpha"), 1.0, 0.0, 1.0)
         op_attr = f' fill-opacity="{key_alpha:.2f}"' if key_alpha < 0.99 else ""
         font_kind = str(theme.get("fontKind", "default")).lower()
         font_attr = (
@@ -1944,16 +2247,26 @@ def render_stress_matrix_svg(
             by = grid_y + b["y"] * grid_h + pad
             bw = max(4.0, b["w"] * (kw - 12) - pad * 2)
             bh = max(6.0, b["h"] * grid_h - pad * 2)
+            face_h = max(4.0, bh - rim)
             role = b["role"]
             is_acc = b.get("isAccent") or role == "enter_smart"
             is_punct_char = role in ("comma_smart", "period_smart")
             is_func = role not in ("char",) and not is_punct_char
             k_ov = resolve_key_accent(b, p_txt_pri) if pal is c else None
             if k_ov and not is_acc:
-                fill, fg = k_ov
+                fill_top = k_ov["bg"]
+                fill_bot = k_ov.get("bgBottom")
+                fg = k_ov["fg"]
+                k_border = k_ov.get("border") or p_border
+                k_sub_fg = k_ov.get("subFg") or p_txt_mut
             else:
-                fill = p_acc_bg if is_acc else (p_space_bg if role == "space_smart" else (p_sec_bg if is_func else p_cap_bg))
+                fill_top = p_acc_bg if is_acc else (p_space_bg if role == "space_smart" else (p_sec_bg if is_func else p_cap_bg))
+                fill_bot = p_acc_bg_bot if is_acc else (p_space_bg_bot if role == "space_smart" else (p_sec_bg_bot if is_func else p_cap_bg_bot))
                 fg = p_acc_fg if is_acc else (p_space_fg if role == "space_smart" else (p_sec_fg if is_func else p_txt_pri))
+                k_border = p_border
+                k_sub_fg = p_txt_mut
+
+            fill_paint = register_vgrad(fill_top, fill_bot)
 
             if shape_kind != "keyless_borderless":
                 if rim > 0 and key_alpha > 0.25:
@@ -1965,22 +2278,86 @@ def render_stress_matrix_svg(
                         parts.append(f'<rect x="{bx:.1f}" y="{by + rim:.1f}" width="{bw:.1f}" height="{bh - rim:.1f}" rx="{rx:.1f}" fill="{p_shadow}"{op_attr}/>')
                 if shape_kind == "chamfered_mecha":
                     c_cut = min(5.0, bw * 0.22, bh * 0.22)
-                    pts = f"{bx+c_cut:.1f},{by:.1f} {bx+bw-c_cut:.1f},{by:.1f} {bx+bw:.1f},{by+c_cut:.1f} {bx+bw:.1f},{by+bh-rim-c_cut:.1f} {bx+bw-c_cut:.1f},{by+bh-rim:.1f} {bx+c_cut:.1f},{by+bh-rim:.1f} {bx:.1f},{by+bh-rim-c_cut:.1f} {bx:.1f},{by+c_cut:.1f}"
-                    parts.append(f'<polygon points="{pts}" fill="{fill}"{op_attr} stroke="{p_border}" stroke-width="0.95"/>')
+                    pts = f"{bx+c_cut:.1f},{by:.1f} {bx+bw-c_cut:.1f},{by:.1f} {bx+bw:.1f},{by+c_cut:.1f} {bx+bw:.1f},{by+face_h-c_cut:.1f} {bx+bw-c_cut:.1f},{by+face_h:.1f} {bx+c_cut:.1f},{by+face_h:.1f} {bx:.1f},{by+face_h-c_cut:.1f} {bx:.1f},{by+c_cut:.1f}"
+                    parts.append(f'<polygon points="{pts}" fill="{fill_paint}"{op_attr} stroke="{k_border}" stroke-width="0.95"/>')
                 else:
-                    parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh - rim:.1f}" rx="{rx:.1f}" fill="{fill}"{op_attr} stroke="{p_border}" stroke-width="0.75"/>')
+                    parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{face_h:.1f}" rx="{rx:.1f}" fill="{fill_paint}"{op_attr} stroke="{k_border}" stroke-width="0.75"/>')
                 if p_top_hi and not is_acc:
                     parts.append(f'<line x1="{bx + bw*0.18:.1f}" y1="{by + 1.2:.1f}" x2="{bx + bw*0.82:.1f}" y2="{by + 1.2:.1f}" stroke="{p_top_hi}" stroke-width="0.9" opacity="0.5"/>')
 
-            if role == "char" and (custom_sticker_path or sticker_kind != "none") and not compact_squeeze:
+            ov_icon_layers = (k_ov.get("iconLayers") or []) if (k_ov and not is_acc) else []
+            ov_replace_legend = bool(ov_icon_layers) and bool(k_ov.get("iconReplaceLegend", True)) if k_ov else False
+            ov_corner_label = str(k_ov.get("cornerLabel") or "") if k_ov else ""
+
+            if role == "space_smart" and space_bar_layers:
+                parts.append(
+                    _render_vector_layers_svg(
+                        layers=space_bar_layers,
+                        ox=bx,
+                        oy=by,
+                        box_w=bw,
+                        box_h=face_h,
+                        vb_w=280.0,
+                        vb_h=46.0,
+                        fallback_color=fg,
+                        aspect_mode=aspect_mode,
+                        padding=2.0,
+                        layer_id_attr="spaceBarLayers",
+                    )
+                )
+            elif is_acc and enter_key_layers:
+                parts.append(
+                    _render_vector_layers_svg(
+                        layers=enter_key_layers,
+                        ox=bx,
+                        oy=by,
+                        box_w=bw,
+                        box_h=face_h,
+                        vb_w=64.0,
+                        vb_h=44.0,
+                        fallback_color=fg,
+                        aspect_mode=aspect_mode,
+                        padding=2.5,
+                        layer_id_attr="enterKeyLayers",
+                    )
+                )
+            elif ov_icon_layers:
+                icon_pad = 2.6 if not compact_squeeze else 1.8
+                parts.append(
+                    _render_vector_layers_svg(
+                        layers=ov_icon_layers,
+                        ox=bx,
+                        oy=by,
+                        box_w=bw,
+                        box_h=face_h,
+                        vb_w=24.0,
+                        vb_h=24.0,
+                        fallback_color=fg,
+                        aspect_mode=aspect_mode,
+                        padding=icon_pad,
+                        layer_id_attr="keyIconLayers",
+                    )
+                )
+
+            k_ids = key_lookup_ids(b)
+            sticker_allowed = (sticker_targets is None) or any(kid in sticker_targets for kid in k_ids)
+            if role == "char" and not ov_icon_layers and sticker_allowed and (custom_sticker_path or sticker_kind != "none") and not compact_squeeze:
                 if custom_sticker_path:
-                    st_paint = f'fill="{fg}" opacity="0.42"' if custom_sticker_fill else f'fill="none" stroke="{fg}" stroke-width="2.1" opacity="0.46"'
+                    if sticker_color_override:
+                        st_col, st_op = _svg_color_and_alpha(sticker_color_override, 1.0, fallback=fg)
+                    else:
+                        st_col, st_op = _svg_color_and_alpha(fg, 0.42 if custom_sticker_fill else 0.46)
+                    st_paint = (
+                        f'fill="{st_col}" fill-opacity="{st_op:.2f}"'
+                        if custom_sticker_fill
+                        else f'fill="none" stroke="{st_col}" stroke-width="2.1" stroke-opacity="{st_op:.2f}"'
+                    )
                     st_sc = 6.8 / 24.0
                     parts.append(
-                        f'<g transform="translate({bx + bw - 9.4:.1f},{by + (bh - rim) - 9.4:.1f}) scale({st_sc:.3f},{st_sc:.3f})"><path d="{html.escape(custom_sticker_path)}" {st_paint}/></g>'
+                        f'<g transform="translate({bx + bw - 9.4:.1f},{by + face_h - 9.4:.1f}) scale({st_sc:.3f},{st_sc:.3f})"><path d="{html.escape(custom_sticker_path)}" {st_paint}/></g>'
                     )
                 else:
-                    sx, sy = bx + bw - 5.2, by + (bh - rim) - 5.2
+                    sx, sy = bx + bw - 5.2, by + face_h - 5.2
                     if sticker_kind == "relic_spiral":
                         parts.append(f'<polygon points="{sx:.1f},{sy-2.6:.1f} {sx+2.6:.1f},{sy:.1f} {sx:.1f},{sy+2.6:.1f} {sx-2.6:.1f},{sy:.1f}" fill="none" stroke="{p_txt_mut}" stroke-width="0.85" opacity="0.55"/>')
                         parts.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="0.85" fill="{p_txt_mut}" opacity="0.65"/>')
@@ -2016,13 +2393,35 @@ def render_stress_matrix_svg(
                         lbl = f"{base_sp} · {m_idle}"
                     else:
                         lbl = base_sp
+            if is_acc and enter_key_layers:
+                lbl = ""
             if b.get("swipe"):
-                parts.append(f'<text x="{bx + bw/2:.1f}" y="{by + 9:.1f}" fill="{p_txt_mut}" font-size="8" text-anchor="middle">{html.escape(str(b["swipe"]))}</text>')
-            if role == "space_smart" and "\n" in lbl:
+                parts.append(f'<text x="{bx + bw/2:.1f}" y="{by + 9:.1f}" fill="{k_sub_fg}" font-size="8" text-anchor="middle">{html.escape(str(b["swipe"]))}</text>')
+            if ov_replace_legend:
+                if ov_corner_label:
+                    cl_fill, cl_op = _svg_color_and_alpha(corner_label_fg, 1.0, fallback=fg)
+                    if corner_label_align == "bottom_end":
+                        cl_x, cl_y, cl_anchor = bx + bw - 2.6, by + face_h - 2.4, "end"
+                    elif corner_label_align == "bottom_start":
+                        cl_x, cl_y, cl_anchor = bx + 2.6, by + face_h - 2.4, "start"
+                    elif corner_label_align == "top_end":
+                        cl_x, cl_y, cl_anchor = bx + bw - 2.6, by + 9.2, "end"
+                    else:
+                        cl_x, cl_y, cl_anchor = bx + 2.8, by + 9.2, "start"
+                    outline_attr = ""
+                    if corner_label_outline and corner_label_outline_dp > 0.05:
+                        ol_hex, ol_op = _svg_color_and_alpha(corner_label_outline, 1.0)
+                        ol_w = max(0.8, min(4.0, corner_label_outline_dp * 1.15))
+                        outline_attr = f' stroke="{ol_hex}" stroke-opacity="{ol_op:.2f}" stroke-width="{ol_w:.2f}" stroke-linejoin="round" paint-order="stroke fill"'
+                    op_cl = f' fill-opacity="{cl_op:.2f}"' if cl_op < 0.995 else ""
+                    parts.append(
+                        f'<text x="{cl_x:.1f}" y="{cl_y:.1f}" fill="{cl_fill}"{op_cl}{outline_attr}{font_attr} font-size="8.6" font-weight="bold" text-anchor="{cl_anchor}">{html.escape(ov_corner_label)}</text>'
+                    )
+            elif role == "space_smart" and "\n" in lbl:
                 sp_lns = lbl.split("\n")[:3]
                 f_sz = sp_font_sp if sp_font_sp >= 7.5 else (8.0 if len(sp_lns) >= 3 else 8.8)
                 line_gap = f_sz * 1.15
-                start_y = by + (bh - rim) / 2.0 - ((len(sp_lns) - 1) * line_gap) / 2.0 + f_sz * 0.36
+                start_y = by + face_h / 2.0 - ((len(sp_lns) - 1) * line_gap) / 2.0 + f_sz * 0.36
                 for li, ln_txt in enumerate(sp_lns):
                     parts.append(f'<text x="{bx + bw/2:.1f}" y="{start_y + li * line_gap:.1f}" fill="{fg}"{font_attr} font-size="{f_sz:.1f}" font-weight="600" text-anchor="middle">{html.escape(ln_txt)}</text>')
             elif lbl:
@@ -2031,10 +2430,10 @@ def render_stress_matrix_svg(
                     if (role == "space_smart" and sp_font_sp >= 7.5)
                     else (8.2 if (role == "space_smart" and len(lbl) > 18) else (9.4 if (role == "space_smart" and len(lbl) > 10) else (11 if len(lbl) > 1 else 13.5)))
                 )
-                parts.append(f'<text x="{bx + bw/2:.1f}" y="{by + (bh - rim)/2 + 4.2:.1f}" fill="{fg}"{font_attr} font-size="{f_sz}" font-weight="600" text-anchor="middle">{html.escape(lbl)}</text>')
+                parts.append(f'<text x="{bx + bw/2:.1f}" y="{by + face_h/2 + 4.2:.1f}" fill="{fg}"{font_attr} font-size="{f_sz}" font-weight="600" text-anchor="middle">{html.escape(lbl)}</text>')
 
         if particle != "none":
-            p_col = (theme.get("particleColor") if pal is c else None) or p_halo
+            p_col = (_safe_opt_hex_color(theme.get("particleColor")) if pal is c else None) or p_halo
             parts.append(f'<circle cx="{ox + kw * 0.46:.1f}" cy="{grid_y + grid_h * 0.35:.1f}" r="14" fill="none" stroke="{p_col}" stroke-width="1.6" stroke-dasharray="3,2" opacity="0.85"/>')
         return "\n".join(parts)
 
@@ -2044,7 +2443,7 @@ def render_stress_matrix_svg(
     status_col = "#10B981" if err_cnt == 0 else "#FB7185"
     status_txt = f"PASS (0 Errors, {warn_cnt} Warnings)" if err_cnt == 0 else f"FAIL ({err_cnt} Errors, {warn_cnt} Warnings)"
     cand_mode = str(theme.get("candidateStyle", "chip_all"))
-    pat_badge = f"custom:{custom_bd_mode}" if custom_bd_path else pat_kind
+    pat_badge = f"v2-layers:{custom_bd_mode}" if backdrop_layers else (f"custom:{custom_bd_mode}" if custom_bd_path else pat_kind)
     qr_code = qr_payload_override or encode_offline_qr_payload(theme)
     qr_svg_block = render_qr_svg_group(qr_code, 620.0, 326.0, 160.0)
 
@@ -2056,15 +2455,30 @@ def render_stress_matrix_svg(
         else f"2. 紧凑 88% 极限高度 + 自由配列 ({layout.get('name', '标准') if layout else '标准26键'})"
     )
     panel2_h = 206 if (dark_c and layout is None) else 172
-    d_top = panel2_pal.get("keyboardCanvas", canvas_top)
-    d_bot = panel2_pal.get("keyboardCanvasBottom", d_top)
+    d_top = _safe_hex_color(panel2_pal.get("keyboardCanvas"), canvas_top)
+    d_bot = _safe_hex_color(panel2_pal.get("keyboardCanvasBottom"), d_top)
     pat_pri_main = pat_override or acc_bg
+
+    # Pre-render keybeds so any dynamically registered keycap gradients populate `dynamic_defs`
+    keybed1_svg = draw_keybed(24, 76, 372, 206, boxes_std, "1. 主色盘 100% 视口 + 四色撞色/底纹/挂件态", c, "kbGrad", "clipP1")
+    keybed2_svg = draw_keybed(420, 76, 372, panel2_h, boxes_custom, panel2_title, panel2_pal, panel2_grad_id, "clipP2", compact_squeeze=(not (dark_c and layout is None)))
+    bd_p3_svg = (
+        _render_backdrop_layers_svg(backdrop_layers, 24, 314, 372, 222, "clipP3", custom_bd_mode, aspect_mode, pat_pri_main)
+        if backdrop_layers
+        else render_backdrop_pattern_svg(pat_kind, 24, 314, 372, 222, "clipP3", pat_pri_main, halo_col, pat_alpha * 1.15, custom_bd_path, custom_bd_mode, custom_bd_fill)
+    )
+    bd_p4_svg = (
+        _render_backdrop_layers_svg(backdrop_layers, 420, 314, 372, 222, "clipP4", custom_bd_mode, aspect_mode, pat_pri_main)
+        if backdrop_layers
+        else render_backdrop_pattern_svg(pat_kind, 420, 314, 372, 222, "clipP4", pat_pri_main, halo_col, pat_alpha, custom_bd_path, custom_bd_mode, custom_bd_fill)
+    )
 
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560">',
         "<defs>",
         f'  <linearGradient id="kbGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="{canvas_top}"/><stop offset="100%" stop-color="{canvas_bot}"/></linearGradient>',
         f'  <linearGradient id="kbGradDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="{d_top}"/><stop offset="100%" stop-color="{d_bot}"/></linearGradient>',
+        *dynamic_defs,
         '  <clipPath id="clipP1"><rect x="24" y="76" width="372" height="206" rx="12"/></clipPath>',
         f'  <clipPath id="clipP2"><rect x="420" y="76" width="372" height="{panel2_h}" rx="12"/></clipPath>',
         '  <clipPath id="clipP3"><rect x="24" y="314" width="372" height="222" rx="12"/></clipPath>',
@@ -2072,12 +2486,12 @@ def render_stress_matrix_svg(
         "</defs>",
         '<rect width="820" height="560" fill="#0B0D12"/>',
         f'<text x="24" y="30" fill="#F8FAFC" font-size="16" font-family="sans-serif" font-weight="bold">TypeFree Local Stress-Matrix Preview · {html.escape(str(theme.get("name", "")))} ({html.escape(str(theme.get("id", "")))})</text>',
-        f'<text x="24" y="48" fill="{status_col}" font-size="11" font-family="monospace">Audit: {status_txt} | Shape: {shape_kind} | Pattern: {pat_badge} | Cand: {cand_mode} | Sound: {sound_pack}</text>',
-        draw_keybed(24, 76, 372, 206, boxes_std, "1. 主色盘 100% 视口 + 四色撞色/底纹/挂件态", c, "kbGrad", "clipP1"),
-        draw_keybed(420, 76, 372, panel2_h, boxes_custom, panel2_title, panel2_pal, panel2_grad_id, "clipP2", compact_squeeze=(not (dark_c and layout is None))),
+        f'<text x="24" y="48" fill="{status_col}" font-size="11" font-family="monospace">Audit: {html.escape(status_txt)} | Shape: {html.escape(shape_kind)} | Pattern: {html.escape(pat_badge)} | Cand: {html.escape(cand_mode)} | Sound: {html.escape(sound_pack)}</text>',
+        keybed1_svg,
+        keybed2_svg,
         '<text x="24" y="306" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">3. 语音脉冲面板 + 底纹显影 &amp; 报错横幅可读性巡检</text>',
         f'<rect x="24" y="314" width="372" height="222" rx="12" fill="url(#kbGrad)" stroke="{border_col}"/>',
-        render_backdrop_pattern_svg(pat_kind, 24, 314, 372, 222, "clipP3", pat_pri_main, halo_col, pat_alpha * 1.15, custom_bd_path, custom_bd_mode, custom_bd_fill),
+        bd_p3_svg,
         f'<rect x="36" y="326" width="348" height="28" rx="8" fill="#E11D48" fill-opacity="0.16" stroke="#E11D48" stroke-width="0.9"/>',
         f'<text x="48" y="344" fill="{txt_pri}" font-size="11">⚠ 网络波动提示横幅可读性测试 · 点击重试</text>',
         f'<circle cx="210" cy="436" r="40" fill="{halo_col}" fill-opacity="0.24"/>',
@@ -2085,7 +2499,7 @@ def render_stress_matrix_svg(
         f'<text x="210" y="441" fill="{acc_fg}" font-size="12" font-weight="bold" text-anchor="middle">按住说</text>',
         '<text x="420" y="306" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">4. ✦ 子面板材质 &amp; 离线无损二维码 (扫码直装)</text>',
         f'<rect x="420" y="314" width="372" height="222" rx="12" fill="url(#kbGrad)" stroke="{border_col}"/>',
-        render_backdrop_pattern_svg(pat_kind, 420, 314, 372, 222, "clipP4", pat_pri_main, halo_col, pat_alpha, custom_bd_path, custom_bd_mode, custom_bd_fill),
+        bd_p4_svg,
         f'<rect x="432" y="326" width="176" height="96" rx="10" fill="{card_bg}" stroke="{acc_bg}" stroke-width="1.2"/>',
         f'<text x="442" y="346" fill="{acc_bg}" font-size="11" font-weight="bold">✦ 上策 · 得体推进</text>',
         f'<text x="442" y="366" fill="{txt_pri}" font-size="11.5">确认关键边界，把选择权</text>',

@@ -42,11 +42,12 @@ Never deliver an untested JSON or `.tfpack` file. Execute these steps in order:
    ```
    - Fix every `[ERROR]` and aim for `0` `[WARNING]` items (`contrast(keyTextPrimary, eff_bg) >= 4.2:1`, `contrast(accentKeyText, accentKeyBg) >= 3.2:1`, `contrast(keyCapSecondaryText ?? keyTextPrimary, keyCapSecondaryBg) >= 3.2:1` when `shapeKind != "keyless_borderless"`, `contrast(keyTextMuted, eff_bg) >= 2.4:1`, opaque `#RRGGBB` core colors, and `0` hitbox overlaps on 2D layouts).
 
-4. **Render Stress-Matrix Preview & Standalone Crisp Offline QR (`render` + `qr`)**:
+4. **Render Stress-Matrix Preview, Visually Self-Inspect & Emit Standalone Crisp Offline QR (`render` + `qr`)**:
    ```bash
    ./tools/tf-theme render themes/<id>.tftheme.json --out previews/<id>.svg
    ./tools/tf-theme qr themes/<id>.tftheme.json --size 720 --out previews/<id>-qr.svg
    ```
+   - `render` renders the full Theme Engine v2.0 vector stack (`backdropLayers`, `topOverhangLayers`, `spaceBarLayers`, `enterKeyLayers`, `*BgBottom` micro-gradients, per-key `iconLayers`, `iconReplaceLegend` + outlined `cornerLabel`, and `stickerTargets`). **Before delivering**, convert `previews/<id>.svg` to PNG (or open/inspect it directly) and **visually self-check** character/face proportions, zero icon-over-legend overlap, top overhang clearance over left candidates, and crisp corner-label contrast; refine SVG paths and re-render if anything looks misaligned.
    - Always generate and share the standalone `<id>-qr.svg` alongside `<id>.svg` whenever QR version exceeds v15 (`> ~758` chars) so phone cameras scan effortlessly (`>= 5px` per module).
 
 5. **Deliver Clean Phone Loading Instructions & Proactively Guide Iteration (`Official Full Edition`)**:
