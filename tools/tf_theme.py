@@ -57,6 +57,10 @@ VALID_SHADOW_STYLES = {"hard_rim", "soft_elevation"}
 VALID_ASPECT_MODES = {"meet", "slice", "stretch"}
 VALID_SHADER_EFFECTS = {"none", "frosted_refraction", "gyro_holo_foil"}
 VALID_CORNER_LABEL_ALIGNS = {"top_start", "bottom_end", "bottom_start", "top_end"}
+VALID_DYNAMIC_TARGETS = {"space_bar", "space", "spacebar", "top_overhang", "overhang", "enter", "enter_key", "backdrop", "canvas"}
+VALID_DYNAMIC_KINDS = {"weekday_progress", "month_progress"}
+VALID_DYNAMIC_SHAPES = {"dot", "pill", "bar", "check_dot", "star", "heart", "custom"}
+MAX_DYNAMIC_SLOTS = 4
 MAX_KEY_OVERRIDES = 48
 SAFE_REL_ASSET_RE = re.compile(r"^[a-zA-Z0-9._/-]{3,96}$")
 SAFE_KEY_ID_RE = re.compile(r"^[a-z0-9_]{1,16}$")
@@ -250,6 +254,11 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         b_alpha = _req_float(data, "badgeAlpha", 0.85)
         if b_alpha is not None and not (0.30 <= b_alpha <= 1.0):
             issues.append({"field": "badgeAlpha", "severity": "ERROR", "message": f"副标透明度 {b_alpha} 超出安全区间 [0.30, 1.0]"})
+    for font_scale_key in ("keyFontScale", "subFontScale"):
+        if font_scale_key in data and data[font_scale_key] is not None:
+            fs_val = _req_float(data, font_scale_key, 1.0)
+            if fs_val is not None and not (0.80 <= fs_val <= 1.25):
+                issues.append({"field": font_scale_key, "severity": "ERROR", "message": f"{font_scale_key}={fs_val} 超出安全区间 [0.80, 1.25]"})
     if "hapticScale" in data and data["hapticScale"] is not None:
         h_scale = _req_float(data, "hapticScale", 1.0)
         if h_scale is not None and not (0.4 <= h_scale <= 1.6):
@@ -280,7 +289,7 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         bd_mode = str(data.get("customBackdropMode", "tile")).strip().lower()
         if bd_mode not in ("tile", "cover"):
             issues.append({"field": "customBackdropMode", "severity": "ERROR", "message": f"customBackdropMode 仅允许 'tile' 或 'cover'，当前为 '{bd_mode}'"})
-    for sp_field, max_sp_len in (("spaceBarLabel", 56), ("spaceBarTicker", 14)):
+    for sp_field, max_sp_len in (("spaceBarLabel", 140), ("spaceBarTicker", 32)):
         sp_val = str(data.get(sp_field) or "")
         if SCRIPT_RE.search(sp_val):
             issues.append({"field": sp_field, "severity": "ERROR", "message": f"{sp_field} 包含不安全标签"})
@@ -359,6 +368,41 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
     _audit_svg_layers("spaceBarLayers", data.get("spaceBarLayers"), 5, 640, 72)
     _audit_svg_layers("enterKeyLayers", data.get("enterKeyLayers"), 4, 480, 56)
     _audit_svg_layers("topOverhangLayers", data.get("topOverhangLayers"), 4, 640, 72)
+
+    raw_dyn = data.get("dynamicSlots")
+    if raw_dyn is not None:
+        if not isinstance(raw_dyn, list):
+            issues.append({"field": "dynamicSlots", "severity": "ERROR", "message": "dynamicSlots 必须是动态槽位对象数组"})
+        else:
+            if len(raw_dyn) > MAX_DYNAMIC_SLOTS:
+                issues.append({"field": "dynamicSlots", "severity": "WARNING", "message": f"dynamicSlots 数量 ({len(raw_dyn)}) 超出上限 {MAX_DYNAMIC_SLOTS}"})
+            for idx_d, ds in enumerate(raw_dyn[:MAX_DYNAMIC_SLOTS]):
+                if not isinstance(ds, dict):
+                    issues.append({"field": f"dynamicSlots[{idx_d}]", "severity": "ERROR", "message": "动态槽位必须是对象"})
+                    continue
+                d_tgt = str(ds.get("target", "space_bar")).strip().lower().replace("-", "_")
+                if d_tgt not in VALID_DYNAMIC_TARGETS:
+                    issues.append({"field": f"dynamicSlots[{idx_d}].target", "severity": "ERROR", "message": f"未知 target '{d_tgt}'，可选: space_bar, top_overhang, enter, backdrop"})
+                d_kind = str(ds.get("kind", "weekday_progress")).strip().lower().replace("-", "_")
+                if d_kind not in VALID_DYNAMIC_KINDS:
+                    issues.append({"field": f"dynamicSlots[{idx_d}].kind", "severity": "ERROR", "message": f"未知 kind '{d_kind}'，可选: {sorted(VALID_DYNAMIC_KINDS)}"})
+                d_shape = str(ds.get("shape", "bar" if d_kind == "month_progress" else "dot")).strip().lower().replace("-", "_")
+                if d_shape not in VALID_DYNAMIC_SHAPES:
+                    issues.append({"field": f"dynamicSlots[{idx_d}].shape", "severity": "ERROR", "message": f"未知 shape '{d_shape}'，可选: {sorted(VALID_DYNAMIC_SHAPES)}"})
+                if "count" in ds and ds["count"] is not None:
+                    d_cnt = _req_int(ds, "count", 0 if d_kind == "month_progress" else 7, f"dynamicSlots[{idx_d}].count")
+                    if d_cnt is not None:
+                        if d_kind == "month_progress" and not (d_cnt in (0, 1) or 2 <= d_cnt <= 14):
+                            issues.append({"field": f"dynamicSlots[{idx_d}].count", "severity": "ERROR", "message": f"month_progress count={d_cnt} 需为 0(连续条) 或 [2, 14]"})
+                        elif d_kind != "month_progress" and not (2 <= d_cnt <= 14):
+                            issues.append({"field": f"dynamicSlots[{idx_d}].count", "severity": "ERROR", "message": f"weekday_progress count={d_cnt} 超出安全区间 [2, 14]"})
+                for d_col in ("activeColor", "inactiveColor", "todayColor"):
+                    if ds.get(d_col) is not None and ds.get(d_col) != "" and parse_hex_rgb(ds.get(d_col)) is None:
+                        issues.append({"field": f"dynamicSlots[{idx_d}].{d_col}", "severity": "ERROR", "message": f"颜色格式非法: {ds.get(d_col)}"})
+                for d_path_key in ("activePath", "inactivePath"):
+                    _, dp_err = sanitize_svg_path(ds.get(d_path_key), 220, 24)
+                    if dp_err:
+                        issues.append({"field": f"dynamicSlots[{idx_d}].{d_path_key}", "severity": "ERROR", "message": dp_err})
 
     def _check_rel_asset_path(field_label: str, raw_path: Any) -> None:
         pv = str(raw_path or "").strip().replace("\\", "/")
@@ -758,6 +802,9 @@ QR_SHADOW_STYLE_ORDER = ["hard_rim", "soft_elevation"]
 QR_ASPECT_MODE_ORDER = ["meet", "slice", "stretch"]
 QR_SHADER_EFFECT_ORDER = ["none", "frosted_refraction", "gyro_holo_foil"]
 QR_CORNER_ALIGN_ORDER = ["top_start", "top_end", "bottom_start", "bottom_end"]
+QR_DYNAMIC_TARGET_ORDER = ["space_bar", "top_overhang", "enter", "backdrop"]
+QR_DYNAMIC_KIND_ORDER = ["weekday_progress", "month_progress"]
+QR_DYNAMIC_SHAPE_ORDER = ["dot", "pill", "bar", "check_dot", "star", "heart", "custom"]
 QR_ROLE_ORDER = [
     "char", "shift_or_clear", "backspace", "space_smart", "enter_smart",
     "comma_smart", "period_smart", "layer_symbol_emoji", "language_toggle",
@@ -782,7 +829,12 @@ def _pack_u16_utf8(buf: bytearray, text: str, max_chars: int = 140) -> None:
 
 
 def _pack_u8_utf8(buf: bytearray, text: str, max_chars: int = 64) -> None:
-    b = str(text or "")[:max_chars].encode("utf-8")[:250]
+    b = str(text or "")[:max_chars].encode("utf-8")
+    if len(b) > 252:
+        end = 252
+        while end > 0 and (b[end] & 0xC0) == 0x80:
+            end -= 1
+        b = b[:end]
     buf.append(len(b))
     buf.extend(b)
 
@@ -987,6 +1039,60 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
         or auto_c_leg
     )
 
+    key_font_scale = _safe_float(t.get("keyFontScale"), 1.0, 0.80, 1.25)
+    sub_font_scale = _safe_float(t.get("subFontScale"), 1.0, 0.80, 1.25)
+    clean_dyn_slots: List[Dict[str, Any]] = []
+    if isinstance(t.get("dynamicSlots"), list):
+        for ds in t["dynamicSlots"][:MAX_DYNAMIC_SLOTS]:
+            if not isinstance(ds, dict):
+                continue
+            raw_t = str(ds.get("target", "space_bar")).strip().lower().replace("-", "_")
+            norm_t = {
+                "space": "space_bar", "spacebar": "space_bar", "space_bar": "space_bar",
+                "overhang": "top_overhang", "top_overhang": "top_overhang",
+                "enter": "enter", "enter_key": "enter",
+                "backdrop": "backdrop", "canvas": "backdrop",
+            }.get(raw_t, "space_bar")
+            raw_k = str(ds.get("kind", "weekday_progress")).strip().lower().replace("-", "_")
+            norm_k = raw_k if raw_k in QR_DYNAMIC_KIND_ORDER else "weekday_progress"
+            def_shape = "bar" if (norm_k == "month_progress" and "shape" not in ds) else "dot"
+            raw_s = str(ds.get("shape", def_shape)).strip().lower().replace("-", "_")
+            norm_s = raw_s if raw_s in QR_DYNAMIC_SHAPE_ORDER else "dot"
+            act_p, _ = sanitize_svg_path(ds.get("activePath"), 220, 24)
+            inact_p, _ = sanitize_svg_path(ds.get("inactivePath"), 220, 24)
+            if norm_s == "custom" and not act_p:
+                norm_s = "dot"
+            raw_cnt = _safe_int(ds.get("count"), 0 if norm_k == "month_progress" else 7, 0, 31)
+            cnt = (0 if raw_cnt <= 1 else max(2, min(14, raw_cnt))) if norm_k == "month_progress" else max(2, min(14, raw_cnt))
+            max_canvas = {"top_overhang": 360.0, "space_bar": 280.0, "backdrop": 100.0}.get(norm_t, 64.0)
+            bw = _safe_float(ds.get("width"), 0.0, 0.0, max_canvas)
+            bh = _safe_float(ds.get("height"), 0.0, 0.0, max_canvas)
+            has_box = bw > 0.05 and bh > 0.05
+            clean_dyn_slots.append({
+                "target": norm_t,
+                "kind": norm_k,
+                "count": cnt,
+                "startMonday": _as_bool(ds.get("startMonday"), True),
+                "shape": norm_s,
+                "activeColor": _parse_argb32(ds.get("activeColor")),
+                "inactiveColor": _parse_argb32(ds.get("inactiveColor")),
+                "todayColor": _parse_argb32(ds.get("todayColor")),
+                "inactiveAlpha": _safe_float(ds.get("inactiveAlpha"), 0.28, 0.08, 0.90),
+                "strokeWidth": _safe_float(ds.get("strokeWidth"), 1.5, 0.4, 6.0),
+                "x": _safe_float(ds.get("x"), 0.0, 0.0, max_canvas) if has_box else 0.0,
+                "y": _safe_float(ds.get("y"), 0.0, 0.0, max_canvas) if has_box else 0.0,
+                "width": max(4.0, bw) if has_box else 0.0,
+                "height": max(2.0, bh) if has_box else 0.0,
+                "activePath": act_p,
+                "inactivePath": inact_p,
+                "replaceStaticLayers": _as_bool(ds.get("replaceStaticLayers"), True),
+            })
+    has_typo_dyn_v2 = (
+        abs(key_font_scale - 1.0) > 0.005
+        or abs(sub_font_scale - 1.0) > 0.005
+        or len(clean_dyn_slots) > 0
+    )
+
     v2_flags = (
         (0x0001 if has_colors_bottom else 0)
         | (0x0002 if has_dark_bottom else 0)
@@ -998,6 +1104,7 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
         | (0x0080 if ovh_layers else 0)
         | (0x0100 if accent_v2_list else 0)
         | (0x0200 if has_key_art_v2 else 0)
+        | (0x0400 if has_typo_dyn_v2 else 0)
     )
     if v2_flags == 0:
         return b""
@@ -1073,6 +1180,45 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
             ext.extend(struct.pack(">I", c_fg & 0xFFFFFFFF))
         if c_out_col != 0:
             ext.extend(struct.pack(">I", c_out_col & 0xFFFFFFFF))
+    if has_typo_dyn_v2:
+        ext.append(max(60, min(150, int(round((key_font_scale - 0.50) * 200.0)))))
+        ext.append(max(60, min(150, int(round((sub_font_scale - 0.50) * 200.0)))))
+        ext.append(len(clean_dyn_slots))
+        for ds in clean_dyn_slots:
+            hdr_bits = (
+                (_idx_or_zero(QR_DYNAMIC_TARGET_ORDER, ds["target"]) & 0x03)
+                | ((_idx_or_zero(QR_DYNAMIC_KIND_ORDER, ds["kind"]) & 0x03) << 2)
+                | (0x10 if ds["startMonday"] else 0)
+                | (0x20 if ds["replaceStaticLayers"] else 0)
+            )
+            ext.append(hdr_bits)
+            shape_and_cnt = (_idx_or_zero(QR_DYNAMIC_SHAPE_ORDER, ds["shape"]) & 0x07) | ((ds["count"] & 0x1F) << 3)
+            ext.append(shape_and_cnt)
+            has_box = ds["width"] > 0.05 and ds["height"] > 0.05
+            opt_mask = (
+                (0x01 if ds["activeColor"] != 0 else 0)
+                | (0x02 if ds["inactiveColor"] != 0 else 0)
+                | (0x04 if has_box else 0)
+                | (0x08 if ds["activePath"] else 0)
+                | (0x10 if ds["inactivePath"] else 0)
+                | (0x20 if ds["todayColor"] != 0 else 0)
+            )
+            ext.append(opt_mask)
+            ext.append(max(16, min(180, int(round(ds["inactiveAlpha"] * 200.0)))))
+            ext.append(max(8, min(120, int(round(ds["strokeWidth"] * 20.0)))))
+            if opt_mask & 0x01:
+                ext.extend(struct.pack(">I", ds["activeColor"] & 0xFFFFFFFF))
+            if opt_mask & 0x02:
+                ext.extend(struct.pack(">I", ds["inactiveColor"] & 0xFFFFFFFF))
+            if opt_mask & 0x04:
+                for bv in (ds["x"], ds["y"], ds["width"], ds["height"]):
+                    ext.extend(struct.pack(">H", max(0, min(3600, int(round(bv * 10.0))))))
+            if opt_mask & 0x08:
+                _pack_u16_utf8(ext, ds["activePath"], 220)
+            if opt_mask & 0x10:
+                _pack_u16_utf8(ext, ds["inactivePath"], 220)
+            if opt_mask & 0x20:
+                ext.extend(struct.pack(">I", ds["todayColor"] & 0xFFFFFFFF))
     return bytes(ext)
 
 
@@ -1110,8 +1256,8 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
         sp_lines.pop(0)
     while sp_lines and not sp_lines[-1]:
         sp_lines.pop()
-    clean_sp_label = "\n".join(sp_lines[:3])[:56]
-    clean_sp_ticker = re.sub(r"<[^>]*>", "", str(t.get("spaceBarTicker") or "")).strip()[:14]
+    clean_sp_label = "\n".join(sp_lines[:3])[:140]
+    clean_sp_ticker = re.sub(r"<[^>]*>", "", str(t.get("spaceBarTicker") or "")).strip()[:32]
     hide_sp_text = _as_bool(t.get("hideSpaceBarText"), False)
     sp_max_lines = _safe_int(t.get("spaceBarMaxLines"), 1, 1, 3)
     sp_font_sp = _safe_float(t.get("spaceBarFontSizeSp"), 0.0, 0.0, 32.0)
@@ -1197,7 +1343,7 @@ def _encode_theme_qr_inner(t: Dict[str, Any], desc: str) -> bytes:
             )
             buf.append(mode_bits)
         if ext_flags & 0x04:
-            _pack_u8_utf8(buf, clean_sp_label, 56)
+            _pack_u8_utf8(buf, clean_sp_label, 140)
             _pack_u8_utf8(buf, clean_sp_ticker, 14)
             sp_style = (0x80 if hide_sp_text else 0) | (sp_max_lines & 0x07)
             buf.append(sp_style)

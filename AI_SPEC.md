@@ -282,6 +282,14 @@ When delivering a completed `.tftheme.json` or `.tflayout.json` to a human user,
   - `shaderEffect`: `"none"` | `"frosted_refraction"` (`O(1)` pre-blurred backdrop refraction per keycap) | `"gyro_holo_foil"` (event-driven AGSL holographic foil on Space/Enter/art keys, `0` redraw at rest).
   - `soundPitch` (`0.75..1.35`, default `1.0`), `soundBrightness` (`0.60..1.40`, default `1.0`).
   - `stickerColor` (`#RRGGBB` / `#AARRGGBB`), `stickerTargets` (`<= 48` lowercase key IDs, e.g. `["q","p","a","l"]`; when omitted/empty, corner stickers render on all eligible keys).
+- **Typography Scales & Day-Level Dynamic Progress (`v4.0.3+`, `TF2:` `0x0400` Wire Extension, Zero Timers / Zero Idle Redraws)**:
+  - `keyFontScale` (`0.80..1.25`, default `1.0`), `subFontScale` (`0.80..1.25`, default `1.0`).
+  - `dynamicSlots` (`<= 4` declarative day-level progress widgets evaluated once per `epochDay`; keep static `spaceBarLayers` / `topOverhangLayers` as fallback for older clients):
+    - `target`: `"space_bar"` (default, `280×46`) | `"top_overhang"` (`360×28`) | `"enter"` (`64×44`) | `"backdrop"` (`100×60`).
+    - `kind`: `"weekday_progress"` (`count` in `2..14`, default `7`, `startMonday`: `true` [default]) | `"month_progress"` (`count`: `0` for continuous bar, or `2..14` discrete segments).
+    - `shape`: `"dot"` | `"pill"` | `"bar"` | `"check_dot"` | `"star"` | `"heart"` | `"custom"` (with `activePath` / `inactivePath`, `<= 220` chars & `<= 24` cmds each).
+    - Styling & placement: `activeColor`, `inactiveColor`, `todayColor` (optional `#RRGGBB` / `#AARRGGBB` bookmark accent highlighting the current weekday in `weekday_progress`), `inactiveAlpha` (`0.08..0.90`, default `0.28`), `strokeWidth` (`0.4..6.0`, default `1.5`), optional bounding box `x` / `y` / `width` / `height` inside the target viewBox, and `replaceStaticLayers` (`true` [default] or `false` to overlay onto static layers).
+  - `spaceBarLabel` (`<= 140` chars) & `spaceBarTicker` (`<= 32` chars) day-level text placeholders: `{weekday_zh}`, `{weekday_en}`, `{weekday_mood}`, `{weekday_mood_en}`, `{weekday:Mon|Tue|Wed|Thu|Fri|Sat|Sun}` (or 2-part `{weekday:Workday|Weekend}`), `{month_day}`, `{week_progress}`, `{days_until:YYYY-MM-DD}`, `{days_since:YYYY-MM-DD}`.
 - **QR Density Tip**: `./tools/tf-theme qr` encodes ISO/IEC 18004 Versions 1..40 (`<= 4,296` Base32 chars; aim for `<= 1,852` chars / Version 25 for effortless phone camera scanning). Reuse shared relative SVG sub-paths (`c`, `s`, `q`, `l`, `a`) across repeated motifs so `zlib` LZ77 deduplicates multi-layer art tightly.
 
 ### 4.2 `.tfpack` Rich Theme Archive & 32-Key Pop-Out Pedestal System (`<= 1.5 MB` ZIP)
@@ -310,6 +318,7 @@ When delivering a completed `.tftheme.json` or `.tflayout.json` to a human user,
 | `colors` / `darkColors` (`*BgBottom`), `shapeKind`, `shadowStyle`, `aspectMode`, `shaderEffect`, `soundPitch`, `soundBrightness`, `stickerColor`, `stickerTargets`, `backdropLayers`, `spaceBarLayers`, `enterKeyLayers`, `topOverhangLayers`, `keyAccents` (`iconLayers`, `cornerLabel`) | Yes (`0x40` / `0x0001..0x0100`) | Active immediately | Active immediately |
 | `cornerLabelAlign`, `cornerLabelFg`, `cornerLabelOutlineColor`, `cornerLabelOutlineWidthDp` (`0.0..3.5`) | Yes (`0x40` / `0x0200`) | Styles `keyAccents[*].cornerLabel` bubble badges | Styles both `autoCornerLegend` dynamic labels and `keyAccents[*].cornerLabel` |
 | `keyBaseHeightRatio` (`0.45..1.0`), `keyArtOverflowTopDp` (`0.0..10.0`), `autoCornerLegend` | Yes (`0x40` / `0x0200`) | Stored losslessly; visual pop-out pedestal activates only when key has raster sprite art (`hasKeyArt`) | Active on all keys backed by `keyAtlasImage` or `keyImages` |
+| `keyFontScale` (`0.80..1.25`), `subFontScale` (`0.80..1.25`), `dynamicSlots` (`weekday_progress` + `todayColor`, `month_progress`), `spaceBarLabel` (`<= 140` chars) weekday/date placeholders | Yes (`0x40` / `0x0400` + `ext_flags 0x04`) | Active immediately (`0` timers / `0` idle redraws; static layers remain backward-compatible fallback) | Active immediately |
 | `packAssets` (`keyAtlasImage`, `keyImages`, `backdropImage`, `spaceBarImage`, `enterKeyImage`, `overhang*Image`, `audio*`) | No (use `TFPACK:` QR or `.tfpack` file) | Ignored (no archive assets present) | Loaded from `.tfpack` ZIP (`<= 16 MB` bounded bitmap cache) |
 | `wallpaperLocalPath` | No (device-local only) | Ignored in Bazaar / QR | Ignored in Bazaar / QR |
 

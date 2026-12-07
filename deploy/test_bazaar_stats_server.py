@@ -28,6 +28,8 @@ class BazaarStatsServerTest(unittest.TestCase):
             ok, st = store.record_download("zelda-tears-zonai", "theme", "tok_device_01", "203.0.113.9", today=day10)
             self.assertTrue(ok)
             self.assertEqual(st["downloadsTotal"], 1)
+            ok_wk, _ = store.record_download("weekday-almanac-v2", "theme", "tok_device_01", "203.0.113.9", today=day10)
+            self.assertTrue(ok_wk)
 
             # 2. Same device same day deduplicated
             ok_dup, _ = store.record_download("p5r-phantom-red", "theme", "tok_device_01", "198.51.100.8", today=day10)
@@ -66,6 +68,7 @@ class BazaarStatsServerTest(unittest.TestCase):
             board = store.community_leaderboard(today=day10, exclude_official=True)
             ids = [row["itemId"] for row in board]
             self.assertNotIn("zelda-tears-zonai", ids)
+            self.assertNotIn("weekday-almanac-v2", ids)
             self.assertEqual(board[0]["itemId"], "miku-cyan-cat")
             self.assertEqual(board[0]["downloads14d"], 4)
             self.assertEqual(board[0]["downloads7d"], 1)

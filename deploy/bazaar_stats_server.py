@@ -59,7 +59,7 @@ OFFICIAL_STARTER_IDS: Set[str] = {
     "yugioh-millennium-duel",
     "zelda-tears-zonai",
     "zelda-sheikah-slate",
-    # 11 built-in APK theme presets (BuiltinThemeCatalog)
+    # 12 built-in APK theme presets (BuiltinThemeCatalog)
     "system_auto",
     "classic_light",
     "obsidian_dark",
@@ -71,6 +71,7 @@ OFFICIAL_STARTER_IDS: Set[str] = {
     "oled-void-keyless",
     "kyoto-matcha-ink",
     "rime-ink-underline",
+    "weekday-almanac-v2",
     # 6 official Bazaar 2D/ergo layouts + 6 built-in APK layout presets
     "compact-8col-5row-aligned",
     "dvorak-2d-thumb",
