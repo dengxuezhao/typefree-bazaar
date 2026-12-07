@@ -1,6 +1,6 @@
 {
   "schema": "typefree.bazaar.index.v1",
-  "themeCount": 19,
+  "themeCount": 21,
   "layoutCount": 6,
   "schemaCount": 6,
   "themes": [
@@ -1079,6 +1079,202 @@
       "sha256": "043023822ced96799a14fd7bb3e13229d5afea5c86f0fabb80cf3b3657633d8f"
     },
     {
+      "schema": "typefree.theme.v2",
+      "id": "graphite-exoskeleton",
+      "name": "石墨外骨骼",
+      "nameEn": "Graphite Exoskeleton",
+      "author": "小飞驴",
+      "version": "1.1.1",
+      "updatedAt": "2026-12-05",
+      "description": "石墨深空×浅灰工作台日夜双盘，薄荷极光跳色与 HUD 网格底纹，致敬思源外骨骼",
+      "tags": [
+        "外骨骼",
+        "石墨暗黑",
+        "日夜双盘",
+        "薄荷荧光",
+        "工具风"
+      ],
+      "shapeKind": "chamfered_mecha",
+      "cornerRadiusDp": 6.0,
+      "funcCornerRadiusDp": 6.5,
+      "bottomRimDp": 2.0,
+      "borderWidthDp": 0.8,
+      "pressDepthDp": 1.6,
+      "shadowStyle": "hard_rim",
+      "fontKind": "monospace",
+      "badgeAlpha": 0.9,
+      "candidateStyle": "underline",
+      "candidateCornerDp": 4.0,
+      "candidateBorderWidthDp": 1.2,
+      "customBackdropMode": "tile",
+      "backdropLayers": [
+        {
+          "path": "M8 0 V32 M16 0 V32 M24 0 V32 M0 8 H32 M0 16 H32 M0 24 H32",
+          "color": "#5E6E7E",
+          "fill": false,
+          "strokeWidth": 0.8,
+          "alpha": 0.2
+        },
+        {
+          "path": "M6 26 L12 20 M26 6 L20 12",
+          "color": "#5E6E7E",
+          "fill": false,
+          "strokeWidth": 1.0,
+          "alpha": 0.25
+        },
+        {
+          "path": "M26 6 m1 0 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0",
+          "color": "#45E0A4",
+          "fill": true,
+          "alpha": 0.3
+        }
+      ],
+      "hideSpaceBarText": true,
+      "spaceBarLayers": [
+        {
+          "path": "M14 30 C60 16 100 40 150 26 C200 12 240 32 266 20",
+          "color": "#0C8F63",
+          "fill": false,
+          "strokeWidth": 2.0,
+          "alpha": 0.9
+        },
+        {
+          "path": "M14 34 C60 20 100 44 150 30 C200 16 240 36 266 24",
+          "color": "#0284C7",
+          "fill": false,
+          "strokeWidth": 1.4,
+          "alpha": 0.7
+        },
+        {
+          "path": "M60 22 m1 0 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M200 18 m0.9 0 a0.9 0.9 0 1 0 1.8 0 a0.9 0.9 0 1 0 -1.8 0",
+          "color": "#0C8F63",
+          "fill": true,
+          "alpha": 0.7
+        }
+      ],
+      "enterKeyLayers": [
+        {
+          "path": "M20 22 L34 22 L34 16 L44 26 L34 36 L34 30 L20 30 Z",
+          "color": "#06070A",
+          "fill": true,
+          "alpha": 0.92
+        }
+      ],
+      "keyAccents": {
+        "q": {
+          "bg": "#131822",
+          "fg": "#45E0A4",
+          "border": "#45E0A4"
+        },
+        "p": {
+          "bg": "#131822",
+          "fg": "#45E0A4",
+          "border": "#45E0A4"
+        },
+        "f": {
+          "bg": "#131822",
+          "fg": "#38BDF8"
+        },
+        "j": {
+          "bg": "#131822",
+          "fg": "#38BDF8"
+        },
+        "backspace": {
+          "bg": "#0284C7",
+          "fg": "#E8F2EE",
+          "bgBottom": "#036AA1"
+        },
+        "shift": {
+          "bg": "#1A2332",
+          "fg": "#38BDF8"
+        }
+      },
+      "cornerSticker": "mecha_crosshair",
+      "stickerColor": "#45E0A4",
+      "stickerTargets": [
+        "q",
+        "p",
+        "z",
+        "m"
+      ],
+      "particleEffect": "star_sparks",
+      "particleColor": "#45E0A4",
+      "maxParticles": 32,
+      "overhangMascot": "none",
+      "soundPackId": "hifi_thocky",
+      "soundPitch": 0.95,
+      "soundBrightness": 1.02,
+      "hapticScale": 1.15,
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#E7ECF0",
+        "keyboardCanvasBottom": "#DEE5EA",
+        "keyCapBg": "#FCFDFE",
+        "keyCapBgBottom": "#EFF3F6",
+        "keyCapPressedBg": "#DFE6EB",
+        "keyCapSecondaryBg": "#E7EDF1",
+        "keyCapSecondaryBgBottom": "#DAE1E7",
+        "keyCapSecondaryText": "#2A3A4A",
+        "spaceBarBg": "#F3F6F8",
+        "spaceBarBgBottom": "#E7EDF1",
+        "spaceBarText": "#0C8F63",
+        "accentKeyBg": "#0C8F63",
+        "accentKeyBgBottom": "#0A7A54",
+        "accentKeyText": "#FFFFFF",
+        "keyBorder": "#BEC9D3",
+        "keyTopHighlight": "#FFFFFF",
+        "keyShadow": "#A0AEBA",
+        "keyPopupBg": "#FFFFFF",
+        "keyTextPrimary": "#1A2332",
+        "keyTextMuted": "#5A6B7C",
+        "capsuleTrackBg": "#E2E8EE",
+        "capsuleSelectedBg": "#FFFFFF",
+        "pulseHaloColor": "#0C8F63",
+        "cardElevatedBg": "#FFFFFF",
+        "candidateChipBg": "#F1F5F8",
+        "candidateChipBorder": "#BEC9D3",
+        "candidateHighlightBg": "#EAF1F5",
+        "candidateHighlightBorder": "#0C8F63",
+        "candidateText": "#1A2332",
+        "candidateHighlightText": "#0A6B4C"
+      },
+      "darkColors": {
+        "isDark": true,
+        "keyboardCanvas": "#06070A",
+        "keyboardCanvasBottom": "#0A0C11",
+        "keyCapBg": "#131822",
+        "keyCapBgBottom": "#0E1118",
+        "keyCapPressedBg": "#1A2332",
+        "keyCapSecondaryBg": "#141920",
+        "keyCapSecondaryBgBottom": "#0E1118",
+        "keyCapSecondaryText": "#C9D6E2",
+        "spaceBarBg": "#0E1118",
+        "spaceBarBgBottom": "#0A0C11",
+        "spaceBarText": "#45E0A4",
+        "accentKeyBg": "#45E0A4",
+        "accentKeyBgBottom": "#0C8F63",
+        "accentKeyText": "#06070A",
+        "keyBorder": "#1E2633",
+        "keyTopHighlight": "#2A3444",
+        "keyShadow": "#040507",
+        "keyPopupBg": "#1A2332",
+        "keyTextPrimary": "#E8F2EE",
+        "keyTextMuted": "#7A8A99",
+        "capsuleTrackBg": "#0E1118",
+        "capsuleSelectedBg": "#1A2332",
+        "pulseHaloColor": "#45E0A4",
+        "cardElevatedBg": "#131822",
+        "candidateChipBg": "#0E1118",
+        "candidateChipBorder": "#1E2633",
+        "candidateHighlightBg": "#141920",
+        "candidateHighlightBorder": "#45E0A4",
+        "candidateText": "#E8F2EE",
+        "candidateHighlightText": "#45E0A4"
+      },
+      "path": "themes/graphite-exoskeleton.tftheme.json",
+      "sha256": "9316979a0102655dae66c74f9952c63d36392800f775a42b62b4e821c21556a8"
+    },
+    {
       "schema": "typefree.theme.v1",
       "id": "ios-md3-calm-light",
       "name": "轻云·MD3",
@@ -2087,6 +2283,208 @@
       },
       "path": "themes/p5r-phantom-calling-card.tftheme.json",
       "sha256": "87d2119fd4a829518cc13c6588104e07340f586cec1750d2dc1eca3c4f63ec39"
+    },
+    {
+      "schema": "typefree.theme.v2",
+      "id": "qinghua-vine-porcelain",
+      "name": "青花瓷·缠枝莲",
+      "nameEn": "Qinghua Vine Porcelain",
+      "author": "小飞驴",
+      "version": "2.0.0",
+      "updatedAt": "2026-12-06",
+      "description": "甜白釉面×霁蓝夜釉日夜双盘，缠枝波涛暗纹与鎏金跳色，墨线候选条配瓷玉厚音",
+      "tags": [
+        "国风",
+        "青花瓷",
+        "日夜双盘",
+        "缠枝莲",
+        "鎏金跳色"
+      ],
+      "shapeKind": "rounded",
+      "cornerRadiusDp": 8.5,
+      "funcCornerRadiusDp": 9.5,
+      "bottomRimDp": 1.4,
+      "borderWidthDp": 0.75,
+      "pressDepthDp": 1.2,
+      "shadowStyle": "soft_elevation",
+      "fontKind": "serif",
+      "badgeAlpha": 0.85,
+      "candidateStyle": "underline",
+      "candidateCornerDp": 6.0,
+      "candidateBorderWidthDp": 1.4,
+      "customBackdropMode": "tile",
+      "backdropLayers": [
+        {
+          "path": "M0 22 q4 -5 8 0 t8 0 t8 0 t8 0 M0 30 q4 -5 8 0 t8 0 t8 0 t8 0",
+          "color": "#3D6FAF",
+          "fill": false,
+          "strokeWidth": 1.1,
+          "alpha": 0.28
+        },
+        {
+          "path": "M4 6 m1.1 0 a1.1 1.1 0 1 0 2.2 0 a1.1 1.1 0 1 0 -2.2 0 M20 12 m0.9 0 a0.9 0.9 0 1 0 1.8 0 a0.9 0.9 0 1 0 -1.8 0",
+          "color": "#4A7BA8",
+          "fill": true,
+          "alpha": 0.32
+        }
+      ],
+      "hideSpaceBarText": true,
+      "spaceBarLayers": [
+        {
+          "path": "M8 30 c18 -13 36 13 54 0 c18 -13 36 13 54 0 c18 -13 36 13 54 0 c18 -13 36 13 54 0",
+          "color": "#1E5AA8",
+          "fill": false,
+          "strokeWidth": 2.4,
+          "alpha": 0.95
+        },
+        {
+          "path": "M8 35 c18 -13 36 13 54 0 c18 -13 36 13 54 0 c18 -13 36 13 54 0 c18 -13 36 13 54 0",
+          "color": "#CFE4F7",
+          "fill": false,
+          "strokeWidth": 1.5,
+          "alpha": 0.9
+        },
+        {
+          "path": "M92 28 c-5 -7 -3 -12 0 -15 c3 3 5 8 0 15 Z M196 28 c-5 -7 -3 -12 0 -15 c3 3 5 8 0 15 Z",
+          "color": "#7FA8D8",
+          "fill": true,
+          "alpha": 0.9
+        }
+      ],
+      "enterKeyLayers": [
+        {
+          "path": "M41.5 15.5 L41.5 29.5 L29 29.5 M35 24 L29 29.5 L35 35",
+          "color": "#1A2C47",
+          "fill": false,
+          "strokeWidth": 2.8,
+          "alpha": 0.55
+        },
+        {
+          "path": "M40 14 L40 28 L26 28 M32 22 L26 28 L32 34",
+          "color": "#FFFFFF",
+          "fill": false,
+          "strokeWidth": 2.4
+        }
+      ],
+      "customStickerPath": "M12 21 C7 17 5 12 6 7 C9 9 11 11 12 14 C13 11 15 9 18 7 C19 12 17 17 12 21 Z M12 21 C10 19 9 16 9 13 M12 21 C14 19 15 16 15 13",
+      "customStickerFill": false,
+      "stickerColor": "#4A7BA8",
+      "stickerTargets": [
+        "a",
+        "s",
+        "k",
+        "l"
+      ],
+      "keyAccents": {
+        "q": {
+          "bg": "#C9A86A",
+          "fg": "#241703",
+          "bgBottom": "#B8955A",
+          "border": "#A8853F"
+        },
+        "p": {
+          "bg": "#C9A86A",
+          "fg": "#241703",
+          "bgBottom": "#B8955A",
+          "border": "#A8853F"
+        },
+        "f": {
+          "bg": "#C9A86A",
+          "fg": "#241703",
+          "border": "#A8853F"
+        },
+        "j": {
+          "bg": "#C9A86A",
+          "fg": "#241703",
+          "border": "#A8853F"
+        },
+        "backspace": {
+          "bg": "#2465A8",
+          "fg": "#F2F7FC",
+          "bgBottom": "#1D5490"
+        },
+        "shift": {
+          "bg": "#2E6DA8",
+          "fg": "#EDF4FB",
+          "bgBottom": "#255C94"
+        }
+      },
+      "particleEffect": "ink_drop",
+      "particleColor": "#2E5FA8",
+      "maxParticles": 30,
+      "overhangMascot": "none",
+      "soundPackId": "hifi_thocky",
+      "soundPitch": 0.92,
+      "soundBrightness": 1.06,
+      "hapticScale": 1.08,
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#E8EEF3",
+        "keyboardCanvasBottom": "#DDE5EB",
+        "keyCapBg": "#FDFBF6",
+        "keyCapBgBottom": "#F3EFE4",
+        "keyCapPressedBg": "#EFEADD",
+        "keyCapSecondaryBg": "#E3ECF4",
+        "keyCapSecondaryBgBottom": "#D3E0EB",
+        "keyCapSecondaryText": "#1B3A5C",
+        "spaceBarBg": "#F3F6FA",
+        "spaceBarBgBottom": "#E4EBF2",
+        "spaceBarText": "#1B3A5C",
+        "accentKeyBg": "#1E5AA8",
+        "accentKeyBgBottom": "#17488C",
+        "accentKeyText": "#FFFFFF",
+        "keyBorder": "#C2D2E0",
+        "keyTopHighlight": "#FFFFFF",
+        "keyShadow": "#98AFC4",
+        "keyPopupBg": "#FFFFFF",
+        "keyTextPrimary": "#16385E",
+        "keyTextMuted": "#4E6E90",
+        "capsuleTrackBg": "#DCE6EF",
+        "capsuleSelectedBg": "#FFFFFF",
+        "pulseHaloColor": "#1E5AA8",
+        "cardElevatedBg": "#F4F8FB",
+        "candidateChipBg": "#F1F6FA",
+        "candidateChipBorder": "#C2D2E0",
+        "candidateHighlightBg": "#E5EFF8",
+        "candidateHighlightBorder": "#1E5AA8",
+        "candidateText": "#16385E",
+        "candidateHighlightText": "#0E2C55"
+      },
+      "darkColors": {
+        "isDark": true,
+        "keyboardCanvas": "#0B182B",
+        "keyboardCanvasBottom": "#061020",
+        "keyCapBg": "#16345C",
+        "keyCapBgBottom": "#112A48",
+        "keyCapPressedBg": "#1E4068",
+        "keyCapSecondaryBg": "#10253F",
+        "keyCapSecondaryBgBottom": "#0B1B30",
+        "keyCapSecondaryText": "#C7DBF2",
+        "spaceBarBg": "#24487A",
+        "spaceBarBgBottom": "#1B3A66",
+        "spaceBarText": "#CFE4F7",
+        "accentKeyBg": "#D2A24C",
+        "accentKeyBgBottom": "#B98A3C",
+        "accentKeyText": "#241703",
+        "keyBorder": "#2C5280",
+        "keyTopHighlight": "#3E6EA8",
+        "keyShadow": "#04090F",
+        "keyPopupBg": "#1E3E68",
+        "keyTextPrimary": "#D8E6F6",
+        "keyTextMuted": "#7E9CC0",
+        "capsuleTrackBg": "#122A44",
+        "capsuleSelectedBg": "#1F4270",
+        "pulseHaloColor": "#D2A24C",
+        "cardElevatedBg": "#142C4B",
+        "candidateChipBg": "#16304F",
+        "candidateChipBorder": "#2C5280",
+        "candidateHighlightBg": "#1F4270",
+        "candidateHighlightBorder": "#D2A24C",
+        "candidateText": "#D8E6F6",
+        "candidateHighlightText": "#F2E3BE"
+      },
+      "path": "themes/qinghua-vine-porcelain.tftheme.json",
+      "sha256": "e084dc2373c80810350407a1cce33a5bd3a404165131b70857b5c6cdc43d961b"
     },
     {
       "schema": "typefree.theme.v1",
