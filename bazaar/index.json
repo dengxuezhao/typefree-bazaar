@@ -2689,6 +2689,7 @@
         "全息"
       ],
       "version": "7.1.1",
+      "updatedAt": "2026-12-09",
       "baseTheme": "light",
       "isDark": false,
       "shapeKind": "pixel_step",
@@ -2801,7 +2802,7 @@
         }
       },
       "path": "themes/sandgold-xilang.tftheme.json",
-      "sha256": "20425d2aa8c4a9e672a5c29c404f87a87bfbee027712180437ffacb49b0ad325"
+      "sha256": "c4d2297fa8115255027e0fec9d26b19ee9358eacf6a9f50e8999529849d637b5"
     },
     {
       "schema": "typefree.theme.v1",

@@ -3286,6 +3286,20 @@ def cmd_pack(args: argparse.Namespace) -> int:
         return 0
 
 
+def _resolve_git_last_commit_date(src_dir: Path, rel_path: str) -> str:
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(src_dir), "log", "-1", "--format=%cs", "--", rel_path],
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+        ).decode("utf-8", errors="ignore").strip()
+        if len(out) == 10 and out[4] == "-" and out[7] == "-":
+            return out
+    except Exception:
+        pass
+    return ""
+
+
 def cmd_build_bazaar(args: argparse.Namespace) -> int:
     src_dir = Path(args.dir)
     themes_out: List[Dict[str, Any]] = []
@@ -3360,6 +3374,10 @@ def cmd_build_bazaar(args: argparse.Namespace) -> int:
             rejected.append(f"{rel}: {errs[0]['message']}")
             continue
         entry = dict(data)
+        if not str(entry.get("updatedAt") or entry.get("updated") or "").strip():
+            git_date = _resolve_git_last_commit_date(src_dir, rel)
+            if git_date:
+                entry["updatedAt"] = git_date
         entry["path"] = rel
         entry["sha256"] = sha
         if is_layout:

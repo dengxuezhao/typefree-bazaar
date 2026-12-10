@@ -6,6 +6,7 @@
   "description": "筹码镭射膜与退潮缓坡浪的日夜双盘皮肤，纯矢量底纹加四区撞色与筹码角标",
   "tags": ["筹码", "青绿", "日夜双盘", "纯矢量", "跳色键", "全息"],
   "version": "7.1.1",
+  "updatedAt": "2026-12-09",
   "baseTheme": "light",
   "isDark": false,
   "shapeKind": "pixel_step",
