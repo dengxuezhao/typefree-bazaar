@@ -1,6 +1,6 @@
 {
   "schema": "typefree.bazaar.index.v1",
-  "themeCount": 23,
+  "themeCount": 24,
   "layoutCount": 6,
   "schemaCount": 6,
   "themes": [
@@ -1397,6 +1397,305 @@
       },
       "path": "themes/graphite-exoskeleton.tftheme.json",
       "sha256": "9316979a0102655dae66c74f9952c63d36392800f775a42b62b4e821c21556a8"
+    },
+    {
+      "schema": "typefree.theme.v2",
+      "id": "ios-dawn",
+      "name": "IOS初晓",
+      "nameEn": "Dawn IOS",
+      "author": "老牛090909",
+      "version": "1.3.0",
+      "updatedAt": "2026-12-08",
+      "description": "清透蓝粉双色纯色盘，白玉圆角键帽无图案，青轴清脆段落音",
+      "tags": [
+        "纯色",
+        "双色",
+        "清透",
+        "青轴",
+        "圆润",
+        "极简"
+      ],
+      "shapeKind": "rounded",
+      "cornerSticker": "none",
+      "fontKind": "rounded",
+      "candidateStyle": "first_only",
+      "particleEffect": "none",
+      "overhangMascot": "none",
+      "soundPackId": "cherry_blue",
+      "cornerRadiusDp": 13.5,
+      "funcCornerRadiusDp": 12.0,
+      "bottomRimDp": 1.1,
+      "borderWidthDp": 0.5,
+      "pressDepthDp": 1.0,
+      "candidateCornerDp": 10.0,
+      "candidateBorderWidthDp": 1.0,
+      "badgeAlpha": 0.82,
+      "keyCapAlpha": 0.96,
+      "hapticScale": 1.05,
+      "maxParticles": 36,
+      "spaceBarLabel": "{weekday_zh} · {weekday_mood}",
+      "hideSpaceBarText": true,
+      "keyAccents": {
+        "q": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "cornerLabel": "1",
+          "iconReplaceLegend": false
+        },
+        "w": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "cornerLabel": "2",
+          "iconReplaceLegend": false
+        },
+        "e": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "cornerLabel": "3",
+          "iconReplaceLegend": false
+        },
+        "r": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "cornerLabel": "4",
+          "iconReplaceLegend": false
+        },
+        "t": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "cornerLabel": "5",
+          "iconReplaceLegend": false
+        },
+        "y": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "cornerLabel": "6",
+          "iconReplaceLegend": false
+        },
+        "u": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "cornerLabel": "7",
+          "iconReplaceLegend": false
+        },
+        "i": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "cornerLabel": "8",
+          "iconReplaceLegend": false
+        },
+        "o": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "cornerLabel": "9",
+          "iconReplaceLegend": false
+        },
+        "p": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "cornerLabel": "0",
+          "iconReplaceLegend": false
+        },
+        "a": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "s": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "d": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "f": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "g": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "h": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "j": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "k": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "l": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "z": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "x": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "c": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "v": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "b": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "n": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "m": {
+          "bg": "#FCFEFF",
+          "fg": "#22304A",
+          "bgBottom": "#E6EFF8",
+          "iconReplaceLegend": false
+        },
+        "comma": {
+          "bg": "#EAF2F9",
+          "fg": "#3D4A63",
+          "bgBottom": "#D3E1EE",
+          "iconReplaceLegend": false
+        },
+        "period": {
+          "bg": "#EAF2F9",
+          "fg": "#3D4A63",
+          "bgBottom": "#D3E1EE",
+          "iconReplaceLegend": false
+        },
+        "shift": {
+          "bg": "#E4EEF8",
+          "fg": "#2E3D57",
+          "bgBottom": "#CCDCEC"
+        },
+        "backspace": {
+          "bg": "#E4EEF8",
+          "fg": "#2E3D57",
+          "bgBottom": "#CCDCEC"
+        }
+      },
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#DCE9F5",
+        "keyboardCanvasBottom": "#F3DCE8",
+        "keyCapBg": "#FCFEFF",
+        "keyCapPressedBg": "#D7E5F2",
+        "keyCapSecondaryBg": "#EAF2F9",
+        "accentKeyBg": "#3E6B84",
+        "accentKeyText": "#FFFFFF",
+        "spaceBarBg": "#FBFDFF",
+        "keyBorder": "#C9DAEA",
+        "keyTopHighlight": "#FFFFFF",
+        "keyShadow": "#B7CBDE",
+        "keyPopupBg": "#F5FAFF",
+        "keyTextPrimary": "#22304A",
+        "keyTextMuted": "#68788F",
+        "capsuleTrackBg": "#E3EEF7",
+        "capsuleSelectedBg": "#FFFFFF",
+        "pulseHaloColor": "#9FD8E8",
+        "cardElevatedBg": "#F5FAFF",
+        "candidateHighlightBg": "#3E6B84",
+        "candidateHighlightBorder": "#2C5164",
+        "candidateHighlightText": "#FFFFFF",
+        "keyCapSecondaryText": "#3D4A63",
+        "keyCapBgBottom": "#E6EFF8",
+        "keyCapSecondaryBgBottom": "#D3E1EE",
+        "spaceBarBgBottom": "#E3EEF7",
+        "accentKeyBgBottom": "#2C5164"
+      },
+      "darkColors": {
+        "isDark": true,
+        "keyboardCanvas": "#1C2530",
+        "keyboardCanvasBottom": "#2A2233",
+        "keyCapBg": "#2E3B4A",
+        "keyCapPressedBg": "#3A4A5C",
+        "keyCapSecondaryBg": "#333F4E",
+        "accentKeyBg": "#7FC4DE",
+        "accentKeyText": "#10222C",
+        "spaceBarBg": "#2C3846",
+        "keyBorder": "#43556A",
+        "keyTopHighlight": "#546A82",
+        "keyShadow": "#121820",
+        "keyPopupBg": "#324050",
+        "keyTextPrimary": "#E8F0F7",
+        "keyTextMuted": "#9DB0C4",
+        "capsuleTrackBg": "#26313D",
+        "capsuleSelectedBg": "#3A4A5C",
+        "pulseHaloColor": "#9FD8E8",
+        "cardElevatedBg": "#2A3542",
+        "candidateHighlightBg": "#7FC4DE",
+        "candidateHighlightBorder": "#6AAFC9",
+        "candidateHighlightText": "#10222C",
+        "keyCapSecondaryText": "#E3ECF5",
+        "keyCapBgBottom": "#26313D",
+        "keyCapSecondaryBgBottom": "#2A3441",
+        "spaceBarBgBottom": "#25303B",
+        "accentKeyBgBottom": "#6AAFC9"
+      },
+      "shadowStyle": "soft_elevation",
+      "aspectMode": "meet",
+      "shaderEffect": "frosted_refraction",
+      "soundPitch": 1.06,
+      "soundBrightness": 1.12,
+      "keyBaseHeightRatio": 1.0,
+      "keyArtOverflowTopDp": 0.0,
+      "cornerLabelAlign": "top_end",
+      "cornerLabelFg": "#3D4A63",
+      "cornerLabelOutlineColor": "#FFFFFF",
+      "cornerLabelOutlineWidthDp": 1.4,
+      "path": "themes/ios-dawn.tftheme.json",
+      "sha256": "04ee7071c0c3f3ad8f10fc4d72f41bbde5d8695ac51eb03d2b28d0d62a3a3c6e"
     },
     {
       "schema": "typefree.theme.v1",
