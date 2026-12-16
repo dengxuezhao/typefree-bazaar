@@ -72,13 +72,14 @@ OFFICIAL_STARTER_IDS: Set[str] = {
     "kyoto-matcha-ink",
     "rime-ink-underline",
     "weekday-almanac-v2",
-    # 6 official Bazaar 2D/ergo layouts + 6 built-in APK layout presets
+    # 7 official Bazaar 2D/ergo layouts + 6 built-in APK layout presets
     "compact-8col-5row-aligned",
     "dvorak-2d-thumb",
     "ergo-dual-space-center-bs",
     "left-thumb-onehand-2d",
     "onehand-right-compact",
     "programmer-5row-dev",
+    "wechat-split-symbol-emoji",
     "default",
     "standard-26-template",
     "lang-left-standard",

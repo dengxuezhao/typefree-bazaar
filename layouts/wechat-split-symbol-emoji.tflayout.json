@@ -1,0 +1,74 @@
+{
+  "schema": "typefree.layout.v1",
+  "id": "wechat-split-symbol-emoji",
+  "name": "经典底排 · 符号/Emoji 拆分",
+  "nameEn": "Split Symbol & Emoji",
+  "author": "TypeFree Studio",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-15",
+  "description": "将默认的合并符号/表情键拆分为独立的「符」与「表情」键，贴近微信输入法底排肌肉记忆",
+  "tags": [
+    "微信风格",
+    "独立表情",
+    "26键"
+  ],
+  "rows": [
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {"role": "char", "text": "q", "widthWeight": 1.0},
+        {"role": "char", "text": "w", "widthWeight": 1.0},
+        {"role": "char", "text": "e", "widthWeight": 1.0},
+        {"role": "char", "text": "r", "widthWeight": 1.0},
+        {"role": "char", "text": "t", "widthWeight": 1.0},
+        {"role": "char", "text": "y", "widthWeight": 1.0},
+        {"role": "char", "text": "u", "widthWeight": 1.0},
+        {"role": "char", "text": "i", "widthWeight": 1.0},
+        {"role": "char", "text": "o", "widthWeight": 1.0},
+        {"role": "char", "text": "p", "widthWeight": 1.0}
+      ]
+    },
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {"role": "spacer", "widthWeight": 0.5},
+        {"role": "char", "text": "a", "widthWeight": 1.0},
+        {"role": "char", "text": "s", "widthWeight": 1.0},
+        {"role": "char", "text": "d", "widthWeight": 1.0},
+        {"role": "char", "text": "f", "widthWeight": 1.0},
+        {"role": "char", "text": "g", "widthWeight": 1.0},
+        {"role": "char", "text": "h", "widthWeight": 1.0},
+        {"role": "char", "text": "j", "widthWeight": 1.0},
+        {"role": "char", "text": "k", "widthWeight": 1.0},
+        {"role": "char", "text": "l", "widthWeight": 1.0},
+        {"role": "spacer", "widthWeight": 0.5}
+      ]
+    },
+    {
+      "rowWeight": 1.0,
+      "keys": [
+        {"role": "shift_or_clear", "widthWeight": 1.5},
+        {"role": "char", "text": "z", "widthWeight": 1.0},
+        {"role": "char", "text": "x", "widthWeight": 1.0},
+        {"role": "char", "text": "c", "widthWeight": 1.0},
+        {"role": "char", "text": "v", "widthWeight": 1.0},
+        {"role": "char", "text": "b", "widthWeight": 1.0},
+        {"role": "char", "text": "n", "widthWeight": 1.0},
+        {"role": "char", "text": "m", "widthWeight": 1.0},
+        {"role": "backspace", "widthWeight": 1.5}
+      ]
+    },
+    {
+      "rowWeight": 1.04,
+      "keys": [
+        {"role": "layer_symbol", "widthWeight": 1.15},
+        {"role": "layer_emoji", "widthWeight": 1.0},
+        {"role": "comma_smart", "widthWeight": 0.95},
+        {"role": "space_smart", "widthWeight": 3.35},
+        {"role": "period_smart", "widthWeight": 0.95},
+        {"role": "language_toggle", "widthWeight": 1.0},
+        {"role": "enter_smart", "widthWeight": 1.6, "isAccent": true}
+      ]
+    }
+  ]
+}

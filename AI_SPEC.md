@@ -4,6 +4,7 @@ This document is the authoritative, self-contained machine specification for AI 
 
 - **Pure declarative data only**: Never output HTML tags (`<script>`, `<img>`, `<svg>`) or `javascript:` URLs in any string field. Maximum file size is `384 KB`.
 - **Decoupled architecture**: Visual themes (`.tftheme.json`) never alter key positions; layouts (`.tflayout.json`) never hardcode colors.
+- **Unified cross-platform skin architecture (Mobile + macOS / Windows Desktop)**: Mobile (Android / iOS) and desktop (macOS / Windows) share **ONE** `.tftheme.json` / `.tfpack` format and **ONE** designer skill (`typefree-theme-designer`). Core tokens (`colors`, `darkColors`, `candidate*`, `fontKind`, `candidateStyle`, `candidateCornerDp`, `candidateBorderWidthDp`, `soundPackId`) automatically drive both mobile keyboards and desktop candidate windows, while platform-specific extensions layer cleanly without breaking the other platform: `keyAccents` / 32-key sprite atlas (`keyAtlasImage`, `keyImages`, `overhang*Image`) target mobile, and the optional `desktop` block (`DesktopCandidateThemeSpec`) + `packAssets.desktopBackdropImage` / `desktopBadgeImage` refine macOS & Windows candidate popups.
 
 ---
 
@@ -55,8 +56,9 @@ This document is the authoritative, self-contained machine specification for AI 
 | `keyAccents` | object | No | Up to `48` entries `{ "<target>": { "bg": "#RRGGBB", "fg": "#RRGGBB", ... } }` | Per-key novelty keycaps (built-in 26-key QWERTY matches `"q"`..`"m"`, `"comma"`, `"period"`, `"shift"`, `"backspace"`, or whole-row `"row0"`..`"row3"`; Spacebar & Enter use `colors.spaceBarBg`+`spaceBarLayers` and `colors.accentKeyBg`+`enterKeyLayers`). **Every entry MUST include `"bg"`** (set `"bg"` equal to `colors.keyCapBg` when keeping the base keycap color); keep `contrast(fg, bg) >= 3.2:1`. |
 | `soundPackId` | string | No | `"system"` \| `"hifi_thocky"` \| `"cherry_blue"` \| `"topre_silent"` \| `"retro_typewriter"` \| `"water_drop"` | Synthesized mechanical switch audio |
 | `hapticScale` | float | No | `0.4` .. `1.6` (default `1.0`) | Haptic crispness multiplier |
-| `colors` | object | Yes | Palette object (see §1.2) | Primary color tokens |
+| `colors` | object | Yes | Palette object (see §1.2) | Primary color tokens (shared by mobile keyboard & desktop candidate window) |
 | `darkColors` | object | No | Palette object (see §1.2) | Optional dark-mode companion palette for dual-polarity themes |
+| `desktop` | object | No | Desktop candidate styling object (alias `desktopCandidate`; see §1.4) | Optional macOS & Windows candidate window refinements (material, opacity, shadow, padding, highlight gradient, index/comment styling, font, badge placement, preedit header toggle); safely ignored by mobile IME |
 
 ### 1.2 Palette Object (`colors` / `darkColors`) & Mandatory Contrast Rules
 
@@ -139,6 +141,58 @@ All colors use `#RRGGBB` (recommended) or `#AARRGGBB`. Every **required** color 
 }
 ```
 
+### 1.4 Unified Cross-Platform Desktop Candidate Window Extension (`desktop`)
+
+Mobile and desktop share **one** theme file (`.tftheme.json` / `.tfpack`) and **one** skill (`typefree-theme-designer`). When `"desktop"` (or legacy alias `"desktopCandidate"`) is omitted, macOS and Windows automatically derive a balanced candidate window from shared core tokens (`colors` / `darkColors`, `candidateStyle`, `candidateCornerDp`, `candidateBorderWidthDp`, `fontKind`). Add `"desktop"` whenever you want finer desktop polish — mobile clients safely ignore it, and all 16 fields encode losslessly inside offline `TF2:` QR codes (`v2Flags` bit `0x0800`):
+
+| Field | Type | Default | Allowed Values / Range | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `backdropMaterial` | string | `"gradient"` | `"gradient"` \| `"solid"` \| `"vibrancy"` | Candidate panel surface (`vibrancy` enables macOS `NSVisualEffectView` / Win11 Acrylic tint) |
+| `panelOpacity` | float | `1.0` | `0.55` .. `1.0` | Overall desktop candidate window fill opacity |
+| `shadowStyle` | string | `"soft"` | `"soft"` \| `"hard"` \| `"none"` | Window drop-shadow style (`hard` pairs well with pixel/retro/comic skins) |
+| `paddingH` | float | `10.0` | `4.0` .. `24.0` | Horizontal panel content padding in `dp`/`pt` |
+| `paddingV` | float | `8.0` | `4.0` .. `20.0` | Vertical panel content padding in `dp`/`pt` |
+| `itemSpacing` | float | `6.0` | `2.0` .. `16.0` | Spacing between candidate items in `dp`/`pt` |
+| `highlightCornerDp` | float | `-1.0` | `-1` (inherit `candidateCornerDp`) or `0.0` .. `20.0` | Highlighted candidate pill corner radius |
+| `highlightBgBottom` | hex | unset | `#RRGGBB` or `#AARRGGBB` | Optional bottom stop for vertical gradient on the highlighted candidate pill (top stop = `candidateHighlightBg` / `capsuleSelectedBg`) |
+| `showHeaderDivider` | boolean | `true` | `true` \| `false` | Draws hairline divider between preedit header row and candidates |
+| `indexNumberStyle` | string | `"normal"` | `"normal"` \| `"muted"` \| `"hidden"` | Candidate selection number display mode (`1.` `2.` `3.`...) |
+| `indexColor` | hex | unset | `#RRGGBB` or `#AARRGGBB` | Optional override color for candidate index numbers |
+| `commentColor` | hex | unset | `#RRGGBB` or `#AARRGGBB` | Optional override color for auxiliary code / comment hints (defaults to `keyTextMuted`) |
+| `fontFamily` | string | `""` | Safe OS font name `<= 48` chars (`[\p{L}\p{N} ._-]`) | Optional native desktop font family (e.g. `"LXGW WenKai"`, `"PingFang SC"`); blank falls back to `fontKind` |
+| `badgePlacement` | string | `"none"` | `"none"` \| `"top_right"` \| `"bottom_right"` \| `"top_left"` | Optional corner placement for desktop badge/emblem (pairs with `packAssets.desktopBadgeImage`) |
+| `backdropImageAlpha` | float | `0.28` | `0.05` .. `1.0` | Opacity of `packAssets.desktopBackdropImage` overlay inside the candidate window |
+| `hidePreeditHeader` | boolean | unset | `true` \| `false` | Optional per-theme preference to collapse the preedit header row when inline preedit is active |
+
+**Desktop Contrast & Graceful Degradation Rules**:
+- **Contrast Gates (`tf-theme lint`)**: When custom desktop colors are provided, keep `contrast(highlightText, desktop.highlightBgBottom) >= 3.2:1` (**ERROR** below `3.2`), `contrast(desktop.indexColor, effCandidateBg) >= 2.2:1` when `indexNumberStyle != "hidden"` (**ERROR** below `2.2`, **WARNING** below `3.0`), and `contrast(desktop.commentColor, effCandidateBg) >= 2.0:1` (**ERROR** below `2.0`, **WARNING** below `2.4`).
+- **Windows TSF In-Process Popup Graceful Degradation**: Inside Windows TSF in-process candidate popups, all color tokens, `highlightBgBottom` vertical gradients, panel/highlight corners, borders, `paddingH`/`paddingV`, `itemSpacing`, `fontFamily`, `indexNumberStyle`/`indexColor`, `commentColor`, `showHeaderDivider`, and `hidePreeditHeader` apply faithfully; `backdropMaterial: "vibrancy"` and `.tfpack` raster overlays (`packAssets.desktopBackdropImage` / `packAssets.desktopBadgeImage`) gracefully fall back to high-contrast solid/gradient card rendering (while macOS AppKit `NSVisualEffectView` and Windows companion/WPF windows render full vibrancy and raster overlays).
+
+```json
+"desktop": {
+  "backdropMaterial": "vibrancy",
+  "panelOpacity": 0.9,
+  "shadowStyle": "soft",
+  "paddingH": 12.0,
+  "paddingV": 9.0,
+  "itemSpacing": 7.0,
+  "highlightCornerDp": 10.0,
+  "highlightBgBottom": "#047857",
+  "showHeaderDivider": false,
+  "indexNumberStyle": "muted",
+  "indexColor": "#94A3B8",
+  "commentColor": "#CBD5E1",
+  "fontFamily": "LXGW WenKai",
+  "badgePlacement": "top_right",
+  "backdropImageAlpha": 0.25,
+  "hidePreeditHeader": false
+},
+"packAssets": {
+  "desktopBackdropImage": "assets/desktop_backdrop.webp",
+  "desktopBadgeImage": "assets/desktop_badge.webp"
+}
+```
+
 ---
 
 ## 2. Custom Keyboard Layout Schema (`typefree.layout.v1`)
@@ -147,7 +201,7 @@ A layout defines key geometry in **one** of two modes:
 - **Mode A — Weighted N-Row (`rows`)**: 3 to 7 rows; each row has `rowWeight` and `keys[]` (`role`, `text`, `label`, `swipeUpText`, `longPressText`, `widthWeight`, `isAccent`). Insert `{"role": "spacer", "widthWeight": 1.0}` to create split ergonomic gaps.
 - **Mode B — Arbitrary 2D Grid (`gridCols`, `gridRows`, `positionedKeys`)**: Exact `(colX, rowY, colSpan, rowSpan)` coordinates inside `[0, gridCols] x [0, gridRows]` (`gridCols` in `3..24`, `gridRows` in `2..8`). Supports multi-row vertical keys (such as a `rowSpan: 2.0` tall Enter or center thumb backspace).
 
-### 2.1 Allowed Key `role` Values (19 Roles)
+### 2.1 Allowed Key `role` Values (21 Roles)
 
 - `char`: Commits `text` (must set `"text": "q"` etc.; supports `swipeUpText` and `longPressText`).
 - `shift_or_clear`: Shift in English / clear composing code in Chinese.
@@ -155,11 +209,29 @@ A layout defines key geometry in **one** of two modes:
 - `space_smart`: Commits 1st candidate / inserts space + horizontal cursor slide + hold-to-voice.
 - `enter_smart`: Context-aware Send / Search / Done / Return (`"isAccent": true` recommended).
 - `comma_smart` / `period_smart`: Chinese/English smart punctuation + 2nd/3rd candidate quick-select.
-- `layer_symbol_emoji`: Switches to 3×4 Nine-Grid Number Pad / 123 symbols (swipe-up opens Emoji).
+- `layer_symbol_emoji`: Combined Symbol & Emoji key — taps switch to 3×4 Nine-Grid Number Pad / 123 symbols, swipe-up opens Emoji (default label `"123"`).
+- `layer_symbol`: Dedicated Symbol / 123 layer key for split bottom rows (default label `"符"`, wire index `19` in `TFL2:`).
+- `layer_emoji`: Dedicated Emoji panel key for split bottom rows (default label `"表情"` / vector smiley icon, wire index `20` in `TFL2:`).
 - `language_toggle`: Toggles Chinese / English (long-press opens system IME picker).
 - `tab`, `escape`, `arrow_left`, `arrow_right`, `arrow_up`, `arrow_down`: Developer navigation keys.
 - `clipboard_open`, `voice_panel_open`, `undo_action`: One-tap productivity action keys.
 - `spacer`: Invisible layout gap (consumes space without rendering a key).
+
+**Quick WeChat-Style Split Symbol + Emoji Bottom Row Example** (full reference: `layouts/wechat-split-symbol-emoji.tflayout.json`):
+```json
+{
+  "rowWeight": 1.04,
+  "keys": [
+    {"role": "layer_symbol", "widthWeight": 1.15},
+    {"role": "layer_emoji", "widthWeight": 1.0},
+    {"role": "comma_smart", "widthWeight": 0.95},
+    {"role": "space_smart", "widthWeight": 3.35},
+    {"role": "period_smart", "widthWeight": 0.95},
+    {"role": "language_toggle", "widthWeight": 1.0},
+    {"role": "enter_smart", "widthWeight": 1.6, "isAccent": true}
+  ]
+}
+```
 
 ### 2.2 Hard Layout Safety Gates (enforced by `tf-theme lint` & `LayoutTopologyValidator`)
 
@@ -248,9 +320,9 @@ A layout defines key geometry in **one** of two modes:
 
 When delivering a completed `.tftheme.json` or `.tflayout.json` to a human user, provide clean, accurate loading instructions:
 
-1. **Zero-Server Lossless QR Scan (Desktop -> Phone)**:
-   - If you have shell access to `./tools/tf-theme`, run `./tools/tf-theme render <file> --out previews/<id>.svg` (which embeds a `TF2:`/`TFL2:` QR code in Panel 4) AND `./tools/tf-theme qr <file> --size 720 --out previews/<id>-qr.svg` (standalone auto-upscaled QR SVG with `>= 5px` per module — always deliver the standalone QR image when QR version exceeds v15 / `~758` chars so phone cameras focus instantly).
-   - The `TF2:` (theme) and `TFL2:` (layout) offline payloads losslessly encode all color, geometry, multi-layer SVG vector, audio synthesis, corner-label styling, 2D coordinate, `#AARRGGBB` alpha, `darkColors`, and metadata (`id`, `name`, `author`, `tags`, `description`) fields with zero server relay (excluding `.tfpack` raster/audio `packAssets` and device-local `wallpaperLocalPath`; see §4.3 wire matrix).
+1. **Zero-Server Lossless QR Scan (Desktop -> Phone) & Unified Preview**:
+   - If you have shell access to `./tools/tf-theme`, run `./tools/tf-theme render <file> --out previews/<id>.svg` (which renders **both** Mobile Panels 1–4 with an embedded `TF2:`/`TFL2:` QR code **and** Panel 5 showing macOS/Windows Horizontal + Vertical desktop candidate windows) AND `./tools/tf-theme qr <file> --size 720 --out previews/<id>-qr.svg` (standalone auto-upscaled QR SVG with `>= 5px` per module — always deliver the standalone QR image when QR version exceeds v15 / `~758` chars so phone cameras focus instantly).
+   - The `TF2:` (theme) and `TFL2:` (layout) offline payloads losslessly encode all color, geometry, multi-layer SVG vector, audio synthesis, corner-label styling, `desktop` candidate window extension (`0x0800`), 2D coordinate & split `layer_symbol`/`layer_emoji` roles, `#AARRGGBB` alpha, `darkColors`, and metadata (`id`, `name`, `author`, `tags`, `description`) fields with zero server relay (excluding `.tfpack` raster/audio `packAssets` and device-local `wallpaperLocalPath`; see §4.3 wire matrix).
    - Instruct the user: *"Open **TypeFree → 键盘 → 外观集市 → 📷 扫码/导入** and choose Camera Scan or Pick Photo QR to auto-fill the live sandbox."*
 2. **Phone Clipboard 1-Tap Auto-Detect vs Full Paste (`4,000`-char Clipboard Window)**:
    - When the user copies a compact `TF2:`/`TFL2:` string or JSON (`<= 4,000` chars) on their phone and pops up the TypeFree keyboard, the keyboard top bar automatically shows **`🎨 发现皮肤「Name」· [一键试戴]`** (or **`⌨️ 发现配列「Name」· [一键启用]`**) for 1-tap activation.
@@ -303,6 +375,7 @@ When delivering a completed `.tftheme.json` or `.tflayout.json` to a human user,
     - `keyAtlasImage` (recommended for 32-key full-board character skins, e.g. `"assets/key_atlas.webp"`, decoded up to `1280×720`): single sprite sheet sliced on-device by `keyAtlasCols` (`1..12`, default `8`) × `keyAtlasRows` (`1..8`, default `4`) following `keyAtlasOrder` (defaults to the 32-key order `["q","w","e","r","t","y","u","i","o","p", "a","s","d","f","g","h","j","k","l", "z","x","c","v","b","n","m", "shift","backspace","sym_123","lang","space","enter"]`, with automatic 9-key T9 & 3×4 numpad fallback mapping).
     - `backdropImage` (`"assets/backdrop.webp"`), `spaceBarImage` (`"assets/spacebar.webp"`), `spaceBarPressedImage`, `enterKeyImage` (`"assets/enter.webp"`), `keyImages` (`{ "<keyId>": "assets/keys/<id>.webp" }`, up to `48` per-key overrides).
     - `overhangIdleImage`, `overhangLeftImage`, `overhangRightImage` (event-driven left/right paw swap on keystrokes inside the `28.dp` top overhang, `0` redraw at rest).
+    - `desktopBackdropImage` (`"assets/desktop_backdrop.webp"` or `"assets/desktop_bg.webp"`, blended at `desktop.backdropImageAlpha`) & `desktopBadgeImage` (`"assets/desktop_badge.webp"`, placed at `desktop.badgePlacement`) — optional macOS & Windows desktop candidate window raster overlays (same `.webp`/`.png` extension, path, and size rules as mobile pack images; gracefully degrade to solid/gradient card in Windows TSF in-process popups).
     - `audioTap1`, `audioTap2`, `audioSpace`, `audioEnter` (`"audio/tap_1.ogg"` / `.wav`, `<= 48 KB` each).
 - **CLI Packaging & Verification**:
   ```bash
@@ -319,7 +392,8 @@ When delivering a completed `.tftheme.json` or `.tflayout.json` to a human user,
 | `cornerLabelAlign`, `cornerLabelFg`, `cornerLabelOutlineColor`, `cornerLabelOutlineWidthDp` (`0.0..3.5`) | Yes (`0x40` / `0x0200`) | Styles `keyAccents[*].cornerLabel` bubble badges | Styles both `autoCornerLegend` dynamic labels and `keyAccents[*].cornerLabel` |
 | `keyBaseHeightRatio` (`0.45..1.0`), `keyArtOverflowTopDp` (`0.0..10.0`), `autoCornerLegend` | Yes (`0x40` / `0x0200`) | Stored losslessly; visual pop-out pedestal activates only when key has raster sprite art (`hasKeyArt`) | Active on all keys backed by `keyAtlasImage` or `keyImages` |
 | `keyFontScale` (`0.80..1.25`), `subFontScale` (`0.80..1.25`), `dynamicSlots` (`weekday_progress` + `todayColor`, `month_progress`), `spaceBarLabel` (`<= 140` chars) weekday/date placeholders | Yes (`0x40` / `0x0400` + `ext_flags 0x04`) | Active immediately (`0` timers / `0` idle redraws; static layers remain backward-compatible fallback) | Active immediately |
-| `packAssets` (`keyAtlasImage`, `keyImages`, `backdropImage`, `spaceBarImage`, `enterKeyImage`, `overhang*Image`, `audio*`) | No (use `TFPACK:` QR or `.tfpack` file) | Ignored (no archive assets present) | Loaded from `.tfpack` ZIP (`<= 16 MB` bounded bitmap cache) |
+| `desktop` (`backdropMaterial`, `panelOpacity`, `shadowStyle`, `paddingH/V`, `itemSpacing`, `highlightCornerDp`, `highlightBgBottom`, `showHeaderDivider`, `indexNumberStyle`, `indexColor`, `commentColor`, `fontFamily`, `badgePlacement`, `backdropImageAlpha`, `hidePreeditHeader`) | Yes (`0x40` / `0x0800`) | Stored losslessly; safely ignored on mobile IME, applied on macOS & Windows desktop candidate windows | Active on macOS & Windows desktop (pairs with `desktopBackdropImage` / `desktopBadgeImage`; Win TSF in-process popup gracefully falls back on vibrancy & raster images) |
+| `packAssets` (`keyAtlasImage`, `keyImages`, `backdropImage`, `spaceBarImage`, `enterKeyImage`, `overhang*Image`, `desktopBackdropImage`, `desktopBadgeImage`, `audio*`) | No (use `TFPACK:` QR or `.tfpack` file) | Ignored (no archive assets present) | Loaded from `.tfpack` ZIP (`<= 16 MB` bounded bitmap cache) |
 | `wallpaperLocalPath` | No (device-local only) | Ignored in Bazaar / QR | Ignored in Bazaar / QR |
 
 ### 4.4 Complete v2.0 Pure-Vector & `.tfpack` Reference Examples

@@ -60,11 +60,17 @@ VALID_CORNER_LABEL_ALIGNS = {"top_start", "bottom_end", "bottom_start", "top_end
 VALID_DYNAMIC_TARGETS = {"space_bar", "space", "spacebar", "top_overhang", "overhang", "enter", "enter_key", "backdrop", "canvas"}
 VALID_DYNAMIC_KINDS = {"weekday_progress", "month_progress"}
 VALID_DYNAMIC_SHAPES = {"dot", "pill", "bar", "check_dot", "star", "heart", "custom"}
+VALID_DESKTOP_MATERIALS = {"gradient", "solid", "vibrancy"}
+VALID_DESKTOP_SHADOWS = {"soft", "hard", "none"}
+VALID_DESKTOP_INDEX_STYLES = {"normal", "muted", "hidden"}
+VALID_DESKTOP_BADGE_PLACEMENTS = {"none", "top_right", "bottom_right", "top_left"}
 MAX_DYNAMIC_SLOTS = 4
 MAX_KEY_OVERRIDES = 48
 SAFE_REL_ASSET_RE = re.compile(r"^[a-zA-Z0-9._/-]{3,96}$")
 SAFE_KEY_ID_RE = re.compile(r"^[a-z0-9_]{1,16}$")
 TFPACK_ALLOWED_EXTS = {".json", ".webp", ".png", ".ogg", ".wav"}
+TFPACK_IMAGE_EXTS = {".webp", ".png"}
+TFPACK_AUDIO_EXTS = {".ogg", ".wav"}
 TFPACK_MAX_ARCHIVE_BYTES = 1_572_864
 TFPACK_MAX_UNCOMPRESSED_BYTES = 4_194_304
 TFPACK_MAX_ENTRIES = 48
@@ -78,6 +84,8 @@ VALID_ROLES = {
     "comma_smart",
     "period_smart",
     "layer_symbol_emoji",
+    "layer_symbol",
+    "layer_emoji",
     "language_toggle",
     "tab",
     "escape",
@@ -89,6 +97,28 @@ VALID_ROLES = {
     "voice_panel_open",
     "undo_action",
     "spacer",
+}
+ROLE_DEFAULT_LABELS = {
+    "shift_or_clear": "⇧",
+    "backspace": "⌫",
+    "space_smart": "空格",
+    "enter_smart": "↵",
+    "comma_smart": "，",
+    "period_smart": "。",
+    "layer_symbol_emoji": "123",
+    "layer_symbol": "符",
+    "layer_emoji": "表情",
+    "language_toggle": "中/英",
+    "tab": "Tab",
+    "escape": "Esc",
+    "arrow_left": "←",
+    "arrow_right": "→",
+    "arrow_up": "↑",
+    "arrow_down": "↓",
+    "clipboard_open": "剪贴",
+    "voice_panel_open": "语音",
+    "undo_action": "撤销",
+    "spacer": "",
 }
 
 HEX_RE = re.compile(r"^#?(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
@@ -157,6 +187,162 @@ def rel_luminance(rgba: Tuple[int, int, int, int]) -> float:
 def contrast_ratio(c1: Tuple[int, int, int, int], c2: Tuple[int, int, int, int]) -> float:
     l1, l2 = rel_luminance(c1), rel_luminance(c2)
     return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+
+
+def composite_rgba_over(
+    fg: Tuple[int, int, int, int], bg: Tuple[int, int, int, int]
+) -> Tuple[int, int, int, int]:
+    fa = fg[0] / 255.0
+    if fa >= 0.999:
+        return fg
+    r = int(math.floor(fg[1] * fa + bg[1] * (1.0 - fa) + 0.5))
+    g = int(math.floor(fg[2] * fa + bg[2] * (1.0 - fa) + 0.5))
+    b = int(math.floor(fg[3] * fa + bg[3] * (1.0 - fa) + 0.5))
+    return (255, max(0, min(255, r)), max(0, min(255, g)), max(0, min(255, b)))
+
+
+def _round_half_up(v: float) -> int:
+    """Matches Kotlin/Java `Float.roundToInt()` (`Math.round`) for non-negative values."""
+    return int(math.floor(v + 0.5))
+
+
+def _sanitize_desktop_font_family(raw: Any) -> str:
+    if not isinstance(raw, str):
+        return ""
+    cleaned = re.sub(r"<[^>]*>", "", raw)
+    cleaned = re.sub(r"(?i)javascript:", "", cleaned)
+    cleaned = re.sub(r"[\x00-\x1F\x7F]", "", cleaned).strip()[:48]
+    safe = "".join(ch for ch in cleaned if ch.isalnum() or ch in " ._-")
+    return safe.strip()
+
+
+def _is_safe_desktop_font_family(raw: str) -> bool:
+    s = raw.strip()
+    if not s:
+        return True
+    if len(s) > 48 or SCRIPT_RE.search(s):
+        return False
+    return all(ch.isalnum() or ch in " ._-" for ch in s)
+
+
+def _extract_desktop_raw(data: Dict[str, Any]) -> Tuple[Optional[Any], str]:
+    if "desktop" in data and data["desktop"] is not None:
+        return data["desktop"], "desktop"
+    if "desktopCandidate" in data and data["desktopCandidate"] is not None:
+        return data["desktopCandidate"], "desktopCandidate"
+    return None, "desktop"
+
+
+def _parse_desktop_fields(d_raw: Dict[str, Any]) -> Dict[str, Any]:
+    mat_raw = str(d_raw.get("backdropMaterial", "gradient") or "gradient").strip().lower().replace("-", "_")
+    if mat_raw in ("acrylic", "mica", "glass", "frosted"):
+        mat = "vibrancy"
+    elif mat_raw in VALID_DESKTOP_MATERIALS:
+        mat = mat_raw
+    else:
+        mat = "gradient"
+
+    panel_opacity = _safe_float(d_raw.get("panelOpacity"), 1.0, 0.55, 1.0)
+    shd_raw = str(d_raw.get("shadowStyle", "soft") or "soft").strip().lower()
+    shd = shd_raw if shd_raw in VALID_DESKTOP_SHADOWS else "soft"
+    padding_h = _safe_float(d_raw.get("paddingH"), 10.0, 4.0, 24.0)
+    padding_v = _safe_float(d_raw.get("paddingV"), 8.0, 4.0, 20.0)
+    item_spacing = _safe_float(d_raw.get("itemSpacing"), 6.0, 2.0, 16.0)
+
+    hc_raw = d_raw.get("highlightCornerDp", -1.0)
+    highlight_corner_dp = -1.0
+    if hc_raw is not None and not isinstance(hc_raw, bool):
+        try:
+            hc_f = float(hc_raw)
+            if math.isfinite(hc_f) and hc_f >= 0.0:
+                highlight_corner_dp = max(0.0, min(20.0, hc_f))
+        except (TypeError, ValueError):
+            highlight_corner_dp = -1.0
+
+    highlight_bg_bottom = _parse_argb32(d_raw.get("highlightBgBottom"))
+    show_header_divider = _as_bool(d_raw.get("showHeaderDivider"), True)
+
+    idx_raw = str(d_raw.get("indexNumberStyle", "normal") or "normal").strip().lower()
+    idx_style = idx_raw if idx_raw in VALID_DESKTOP_INDEX_STYLES else "normal"
+    index_color = _parse_argb32(d_raw.get("indexColor"))
+    comment_color = _parse_argb32(d_raw.get("commentColor"))
+    font_family = _sanitize_desktop_font_family(d_raw.get("fontFamily", ""))
+
+    badge_raw = str(d_raw.get("badgePlacement", "none") or "none").strip().lower().replace("-", "_")
+    badge_placement = badge_raw if badge_raw in VALID_DESKTOP_BADGE_PLACEMENTS else "none"
+    backdrop_image_alpha = _safe_float(d_raw.get("backdropImageAlpha"), 0.28, 0.05, 1.0)
+
+    hide_preedit: Optional[bool] = None
+    if "hidePreeditHeader" in d_raw and d_raw["hidePreeditHeader"] is not None:
+        raw_h = d_raw["hidePreeditHeader"]
+        if isinstance(raw_h, bool):
+            hide_preedit = raw_h
+        elif isinstance(raw_h, str):
+            s_h = raw_h.strip().lower()
+            if s_h in ("true", "1", "yes"):
+                hide_preedit = True
+            elif s_h in ("false", "0", "no"):
+                hide_preedit = False
+
+    is_default = (
+        mat == "gradient"
+        and abs(panel_opacity - 1.0) <= 0.005
+        and shd == "soft"
+        and abs(padding_h - 10.0) <= 0.05
+        and abs(padding_v - 8.0) <= 0.05
+        and abs(item_spacing - 6.0) <= 0.05
+        and highlight_corner_dp < 0.0
+        and highlight_bg_bottom == 0
+        and show_header_divider is True
+        and idx_style == "normal"
+        and index_color == 0
+        and comment_color == 0
+        and font_family == ""
+        and badge_placement == "none"
+        and abs(backdrop_image_alpha - 0.28) <= 0.005
+        and hide_preedit is None
+    )
+    return {
+        "backdropMaterial": mat,
+        "panelOpacity": panel_opacity,
+        "shadowStyle": shd,
+        "paddingH": padding_h,
+        "paddingV": padding_v,
+        "itemSpacing": item_spacing,
+        "highlightCornerDp": highlight_corner_dp,
+        "highlightBgBottom": highlight_bg_bottom,
+        "highlightBgBottomHex": _safe_opt_hex_color(d_raw.get("highlightBgBottom")),
+        "showHeaderDivider": show_header_divider,
+        "indexNumberStyle": idx_style,
+        "indexColor": index_color,
+        "indexColorHex": _safe_opt_hex_color(d_raw.get("indexColor")),
+        "commentColor": comment_color,
+        "commentColorHex": _safe_opt_hex_color(d_raw.get("commentColor")),
+        "fontFamily": font_family,
+        "badgePlacement": badge_placement,
+        "backdropImageAlpha": backdrop_image_alpha,
+        "hidePreeditHeader": hide_preedit,
+        "isDefault": is_default,
+    }
+
+
+def _normalize_desktop_spec(raw_theme: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    raw_d, _ = _extract_desktop_raw(raw_theme)
+    if not isinstance(raw_d, dict):
+        return None
+    parsed = _parse_desktop_fields(raw_d)
+    return None if parsed["isDefault"] else parsed
+
+
+def _resolve_desktop_spec_for_render(raw_theme: Dict[str, Any]) -> Dict[str, Any]:
+    raw_d, _ = _extract_desktop_raw(raw_theme)
+    if isinstance(raw_d, dict):
+        parsed = _parse_desktop_fields(raw_d)
+        parsed["isCustom"] = not parsed["isDefault"]
+        return parsed
+    parsed = _parse_desktop_fields({})
+    parsed["isCustom"] = False
+    return parsed
 
 
 def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -404,7 +590,9 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                     if dp_err:
                         issues.append({"field": f"dynamicSlots[{idx_d}].{d_path_key}", "severity": "ERROR", "message": dp_err})
 
-    def _check_rel_asset_path(field_label: str, raw_path: Any) -> None:
+    def _check_rel_asset_path(
+        field_label: str, raw_path: Any, allowed_exts: Optional[set] = None
+    ) -> None:
         pv = str(raw_path or "").strip().replace("\\", "/")
         if pv.startswith("./"):
             pv = pv[2:]
@@ -416,6 +604,15 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "severity": "ERROR",
                 "message": f"资源相对路径非法 '{raw_path}'（须匹配 ^[a-zA-Z0-9._/-]{{3,96}}$ 且禁止 .. 或绝对路径）",
             })
+            return
+        if allowed_exts is not None:
+            ext = Path(pv).suffix.lower()
+            if ext not in allowed_exts:
+                issues.append({
+                    "field": field_label,
+                    "severity": "ERROR",
+                    "message": f"资源扩展名 '{ext or '(无)'}' 不受支持，仅允许: {sorted(allowed_exts)}",
+                })
 
     pack_assets = data.get("packAssets")
     if pack_assets is not None:
@@ -426,10 +623,14 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "backdropImage", "spaceBarImage", "spaceBarPressedImage", "enterKeyImage",
                 "keyAtlasImage",
                 "overhangIdleImage", "overhangLeftImage", "overhangRightImage",
-                "audioTap1", "audioTap2", "audioSpace", "audioEnter",
+                "desktopBackdropImage", "desktopBadgeImage",
+                "desktopBackdrop", "desktopBadge",
             ):
                 if pack_assets.get(pk_field):
-                    _check_rel_asset_path(f"packAssets.{pk_field}", pack_assets.get(pk_field))
+                    _check_rel_asset_path(f"packAssets.{pk_field}", pack_assets.get(pk_field), TFPACK_IMAGE_EXTS)
+            for pk_audio in ("audioTap1", "audioTap2", "audioSpace", "audioEnter"):
+                if pack_assets.get(pk_audio):
+                    _check_rel_asset_path(f"packAssets.{pk_audio}", pack_assets.get(pk_audio), TFPACK_AUDIO_EXTS)
             if "keyAtlasCols" in pack_assets and pack_assets["keyAtlasCols"] is not None:
                 ka_cols = _req_int(pack_assets, "keyAtlasCols", 8, "packAssets.keyAtlasCols")
                 if ka_cols is not None and not (1 <= ka_cols <= 12):
@@ -448,7 +649,7 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                     for kk, kv in list(ki_map.items())[:MAX_KEY_OVERRIDES]:
                         if not SAFE_KEY_ID_RE.match(str(kk).strip().lower()):
                             issues.append({"field": f"packAssets.keyImages.{kk}", "severity": "ERROR", "message": f"非法按键 ID '{kk}'"})
-                        _check_rel_asset_path(f"packAssets.keyImages.{kk}", kv)
+                        _check_rel_asset_path(f"packAssets.keyImages.{kk}", kv, TFPACK_IMAGE_EXTS)
             if "keyAtlasOrder" in pack_assets and pack_assets["keyAtlasOrder"] is not None:
                 ka_ord = pack_assets["keyAtlasOrder"]
                 if not isinstance(ka_ord, list):
@@ -459,6 +660,100 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                     for idx_o, oid in enumerate(ka_ord[:64]):
                         if not SAFE_KEY_ID_RE.match(str(oid or "").strip().lower()):
                             issues.append({"field": f"packAssets.keyAtlasOrder[{idx_o}]", "severity": "ERROR", "message": f"非法按键 ID '{oid}'"})
+
+    if data.get("desktop") is not None and data.get("desktopCandidate") is not None:
+        issues.append({
+            "field": "desktopCandidate",
+            "severity": "WARNING",
+            "message": "同时配置了 desktop 与别名 desktopCandidate，客户端优先使用 desktop，建议仅保留 desktop",
+        })
+    raw_desktop, desktop_key = _extract_desktop_raw(data)
+    valid_desktop_dict: Optional[Dict[str, Any]] = None
+    if raw_desktop is not None:
+        if not isinstance(raw_desktop, dict):
+            issues.append({"field": desktop_key, "severity": "ERROR", "message": f"{desktop_key} 必须是对象"})
+        else:
+            valid_desktop_dict = raw_desktop
+            if "backdropMaterial" in raw_desktop and raw_desktop["backdropMaterial"] is not None:
+                d_mat = str(raw_desktop["backdropMaterial"]).strip().lower().replace("-", "_")
+                if d_mat not in VALID_DESKTOP_MATERIALS:
+                    issues.append({
+                        "field": f"{desktop_key}.backdropMaterial",
+                        "severity": "ERROR",
+                        "message": f"未知桌面材质 '{raw_desktop['backdropMaterial']}'，可选: {sorted(VALID_DESKTOP_MATERIALS)}",
+                    })
+            if "panelOpacity" in raw_desktop and raw_desktop["panelOpacity"] is not None:
+                d_op = _req_float(raw_desktop, "panelOpacity", 1.0, f"{desktop_key}.panelOpacity")
+                if d_op is not None and not (0.55 <= d_op <= 1.0):
+                    issues.append({"field": f"{desktop_key}.panelOpacity", "severity": "ERROR", "message": f"panelOpacity={d_op} 超出安全区间 [0.55, 1.0]"})
+            if "shadowStyle" in raw_desktop and raw_desktop["shadowStyle"] is not None:
+                d_shd = str(raw_desktop["shadowStyle"]).strip().lower()
+                if d_shd not in VALID_DESKTOP_SHADOWS:
+                    issues.append({
+                        "field": f"{desktop_key}.shadowStyle",
+                        "severity": "ERROR",
+                        "message": f"未知桌面阴影样式 '{raw_desktop['shadowStyle']}'，可选: {sorted(VALID_DESKTOP_SHADOWS)}",
+                    })
+            if "paddingH" in raw_desktop and raw_desktop["paddingH"] is not None:
+                d_ph = _req_float(raw_desktop, "paddingH", 10.0, f"{desktop_key}.paddingH")
+                if d_ph is not None and not (4.0 <= d_ph <= 24.0):
+                    issues.append({"field": f"{desktop_key}.paddingH", "severity": "ERROR", "message": f"paddingH={d_ph} 超出安全区间 [4, 24]"})
+            if "paddingV" in raw_desktop and raw_desktop["paddingV"] is not None:
+                d_pv = _req_float(raw_desktop, "paddingV", 8.0, f"{desktop_key}.paddingV")
+                if d_pv is not None and not (4.0 <= d_pv <= 20.0):
+                    issues.append({"field": f"{desktop_key}.paddingV", "severity": "ERROR", "message": f"paddingV={d_pv} 超出安全区间 [4, 20]"})
+            if "itemSpacing" in raw_desktop and raw_desktop["itemSpacing"] is not None:
+                d_sp = _req_float(raw_desktop, "itemSpacing", 6.0, f"{desktop_key}.itemSpacing")
+                if d_sp is not None and not (2.0 <= d_sp <= 16.0):
+                    issues.append({"field": f"{desktop_key}.itemSpacing", "severity": "ERROR", "message": f"itemSpacing={d_sp} 超出安全区间 [2, 16]"})
+            if "highlightCornerDp" in raw_desktop and raw_desktop["highlightCornerDp"] is not None:
+                d_hc = _req_float(raw_desktop, "highlightCornerDp", -1.0, f"{desktop_key}.highlightCornerDp")
+                if d_hc is not None and not (abs(d_hc - (-1.0)) <= 1e-6 or 0.0 <= d_hc <= 20.0):
+                    issues.append({"field": f"{desktop_key}.highlightCornerDp", "severity": "ERROR", "message": f"highlightCornerDp={d_hc} 必须为 -1（继承）或区间 [0, 20]"})
+            for d_hex_key in ("highlightBgBottom", "indexColor", "commentColor"):
+                if d_hex_key in raw_desktop and raw_desktop[d_hex_key] is not None and raw_desktop[d_hex_key] != "":
+                    if parse_hex_rgb(raw_desktop[d_hex_key]) is None:
+                        issues.append({
+                            "field": f"{desktop_key}.{d_hex_key}",
+                            "severity": "ERROR",
+                            "message": f"{d_hex_key} 十六进制颜色格式非法: {raw_desktop[d_hex_key]}",
+                        })
+            for d_bool_key in ("showHeaderDivider", "hidePreeditHeader"):
+                if d_bool_key in raw_desktop and raw_desktop[d_bool_key] is not None:
+                    if not isinstance(raw_desktop[d_bool_key], bool):
+                        issues.append({
+                            "field": f"{desktop_key}.{d_bool_key}",
+                            "severity": "ERROR",
+                            "message": f"{d_bool_key} 必须是布尔值 (true/false)，当前为 {raw_desktop[d_bool_key]!r}",
+                        })
+            if "indexNumberStyle" in raw_desktop and raw_desktop["indexNumberStyle"] is not None:
+                d_idx = str(raw_desktop["indexNumberStyle"]).strip().lower()
+                if d_idx not in VALID_DESKTOP_INDEX_STYLES:
+                    issues.append({
+                        "field": f"{desktop_key}.indexNumberStyle",
+                        "severity": "ERROR",
+                        "message": f"未知序号样式 '{raw_desktop['indexNumberStyle']}'，可选: {sorted(VALID_DESKTOP_INDEX_STYLES)}",
+                    })
+            if "fontFamily" in raw_desktop and raw_desktop["fontFamily"] is not None:
+                d_ff = raw_desktop["fontFamily"]
+                if not isinstance(d_ff, str):
+                    issues.append({"field": f"{desktop_key}.fontFamily", "severity": "ERROR", "message": "fontFamily 必须是字符串"})
+                elif len(d_ff.strip()) > 48:
+                    issues.append({"field": f"{desktop_key}.fontFamily", "severity": "ERROR", "message": f"fontFamily 长度 ({len(d_ff.strip())}) 超出上限 48 字符"})
+                elif not _is_safe_desktop_font_family(d_ff):
+                    issues.append({"field": f"{desktop_key}.fontFamily", "severity": "ERROR", "message": f"fontFamily '{d_ff}' 包含不安全字符（仅允许字母/数字/汉字/空格/._-）"})
+            if "badgePlacement" in raw_desktop and raw_desktop["badgePlacement"] is not None:
+                d_bp = str(raw_desktop["badgePlacement"]).strip().lower().replace("-", "_")
+                if d_bp not in VALID_DESKTOP_BADGE_PLACEMENTS:
+                    issues.append({
+                        "field": f"{desktop_key}.badgePlacement",
+                        "severity": "ERROR",
+                        "message": f"未知桌面徽章位置 '{raw_desktop['badgePlacement']}'，可选: {sorted(VALID_DESKTOP_BADGE_PLACEMENTS)}",
+                    })
+            if "backdropImageAlpha" in raw_desktop and raw_desktop["backdropImageAlpha"] is not None:
+                d_bia = _req_float(raw_desktop, "backdropImageAlpha", 0.28, f"{desktop_key}.backdropImageAlpha")
+                if d_bia is not None and not (0.05 <= d_bia <= 1.0):
+                    issues.append({"field": f"{desktop_key}.backdropImageAlpha", "severity": "ERROR", "message": f"backdropImageAlpha={d_bia} 超出安全区间 [0.05, 1.0]"})
 
     raw_accents = data.get("keyAccents")
     if raw_accents is not None:
@@ -640,6 +935,87 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
     check_palette("colors", data.get("colors"))
     if "darkColors" in data and data["darkColors"] is not None:
         check_palette("darkColors", data["darkColors"])
+
+    if valid_desktop_dict is not None and isinstance(data.get("colors"), dict):
+        pal_c = data["colors"]
+        panel_bg_rgba = parse_hex_rgb(pal_c.get("keyboardCanvas"))
+        pri_txt_rgba = parse_hex_rgb(pal_c.get("candidateText")) or parse_hex_rgb(pal_c.get("keyTextPrimary"))
+        if panel_bg_rgba is not None and pri_txt_rgba is not None:
+            cand_style_v = str(data.get("candidateStyle", "chip_all")).strip().lower()
+            chip_bg_rgba = parse_hex_rgb(pal_c.get("candidateChipBg")) or parse_hex_rgb(pal_c.get("keyCapBg"))
+            eff_cand_bg = (
+                composite_rgba_over(chip_bg_rgba, panel_bg_rgba)
+                if (cand_style_v == "chip_all" and chip_bg_rgba is not None)
+                else panel_bg_rgba
+            )
+            hi_bg_rgba = (
+                parse_hex_rgb(pal_c.get("candidateHighlightBg"))
+                or parse_hex_rgb(pal_c.get("capsuleSelectedBg"))
+                or parse_hex_rgb(pal_c.get("keyCapSecondaryBg"))
+                or panel_bg_rgba
+            )
+            hi_bg_eff = composite_rgba_over(hi_bg_rgba, panel_bg_rgba)
+            hi_txt_rgba = parse_hex_rgb(pal_c.get("candidateHighlightText"))
+            if hi_txt_rgba is None:
+                acc_rgba = parse_hex_rgb(pal_c.get("accentKeyBg"))
+                if cand_style_v in ("borderless", "underline") and acc_rgba is not None and contrast_ratio(acc_rgba, panel_bg_rgba) >= 2.6:
+                    hi_txt_rgba = acc_rgba
+                elif contrast_ratio(pri_txt_rgba, hi_bg_eff) >= 3.0:
+                    hi_txt_rgba = pri_txt_rgba
+                else:
+                    hi_txt_rgba = (255, 20, 21, 25) if rel_luminance(hi_bg_eff) > 0.36 else (255, 255, 255, 255)
+
+            hi_bot_rgba = parse_hex_rgb(valid_desktop_dict.get("highlightBgBottom"))
+            if hi_bot_rgba is not None:
+                hi_bot_eff = composite_rgba_over(hi_bot_rgba, panel_bg_rgba)
+                hi_txt_eff = composite_rgba_over(hi_txt_rgba, hi_bot_eff)
+                c_hi_bot = contrast_ratio(hi_txt_eff, hi_bot_eff)
+                if c_hi_bot < 3.2:
+                    issues.append({
+                        "field": f"{desktop_key}.highlightBgBottom",
+                        "severity": "ERROR",
+                        "contrast": round(c_hi_bot, 2),
+                        "message": f"桌面高亮候选底色渐变终点 highlightBgBottom 与高亮文字对比度不足 ({c_hi_bot:.2f}:1 < 3.20:1)",
+                    })
+
+            idx_style_v = str(valid_desktop_dict.get("indexNumberStyle", "normal") or "normal").strip().lower()
+            idx_col_rgba = parse_hex_rgb(valid_desktop_dict.get("indexColor"))
+            if idx_col_rgba is not None and idx_style_v != "hidden":
+                idx_eff = composite_rgba_over(idx_col_rgba, eff_cand_bg)
+                c_idx = contrast_ratio(idx_eff, eff_cand_bg)
+                if c_idx < 2.2:
+                    issues.append({
+                        "field": f"{desktop_key}.indexColor",
+                        "severity": "ERROR",
+                        "contrast": round(c_idx, 2),
+                        "message": f"桌面候选序号色 indexColor 与背景对比度不足 ({c_idx:.2f}:1 < 2.20:1)",
+                    })
+                elif c_idx < 3.0:
+                    issues.append({
+                        "field": f"{desktop_key}.indexColor",
+                        "severity": "WARNING",
+                        "contrast": round(c_idx, 2),
+                        "message": f"桌面候选序号色 indexColor 与背景对比度偏低 ({c_idx:.2f}:1 < 3.00:1)",
+                    })
+
+            cmt_col_rgba = parse_hex_rgb(valid_desktop_dict.get("commentColor"))
+            if cmt_col_rgba is not None:
+                cmt_eff = composite_rgba_over(cmt_col_rgba, eff_cand_bg)
+                c_cmt = contrast_ratio(cmt_eff, eff_cand_bg)
+                if c_cmt < 2.0:
+                    issues.append({
+                        "field": f"{desktop_key}.commentColor",
+                        "severity": "ERROR",
+                        "contrast": round(c_cmt, 2),
+                        "message": f"桌面候选注释/辅码色 commentColor 与背景对比度不足 ({c_cmt:.2f}:1 < 2.00:1)",
+                    })
+                elif c_cmt < 2.4:
+                    issues.append({
+                        "field": f"{desktop_key}.commentColor",
+                        "severity": "WARNING",
+                        "contrast": round(c_cmt, 2),
+                        "message": f"桌面候选注释/辅码色 commentColor 与背景对比度偏低 ({c_cmt:.2f}:1 < 2.40:1)",
+                    })
     return issues
 
 
@@ -685,7 +1061,9 @@ def compile_layout_boxes(data: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Li
                 issues.append({"field": f"positionedKeys[{idx}].role", "severity": "ERROR", "message": f"未知按键角色 '{role}'"})
             cx, ry = float(k.get("colX", 0.0)), float(k.get("rowY", 0.0))
             cs, rs = float(k.get("colSpan", 1.0)), float(k.get("rowSpan", 1.0))
-            label = str(k.get("label") or k.get("text") or role)
+            raw_label = str(k.get("label") or "").strip()
+            text_val = str(k.get("text", ""))
+            label = raw_label or text_val or ROLE_DEFAULT_LABELS.get(role, role)
             if cx < -0.01 or ry < -0.01 or cs <= 0.05 or rs <= 0.05 or (cx + cs) > cols + 0.05 or (ry + rs) > g_rows + 0.05:
                 issues.append({
                     "field": f"positionedKeys[{idx}]",
@@ -697,8 +1075,9 @@ def compile_layout_boxes(data: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Li
                 boxes.append({
                     "id": k.get("id") or f"k2d_{idx}_{label}",
                     "role": role,
-                    "text": str(k.get("text", "")),
+                    "text": text_val,
                     "label": label,
+                    "rawLabel": raw_label,
                     "swipe": k.get("swipeUpText"),
                     "isAccent": _as_bool(k.get("isAccent"), False),
                     "rowIdx": int(ry),
@@ -724,13 +1103,16 @@ def compile_layout_boxes(data: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Li
                     issues.append({"field": f"rows[{r_idx}].keys[{c_idx}]", "severity": "ERROR", "message": f"未知角色 '{role}'"})
                 cw = max(0.05, float(k.get("widthWeight", 1.0)))
                 nw = cw / total_cw
-                label = str(k.get("label") or k.get("text") or role)
+                raw_label = str(k.get("label") or "").strip()
+                text_val = str(k.get("text", ""))
+                label = raw_label or text_val or ROLE_DEFAULT_LABELS.get(role, role)
                 if role != "spacer":
                     boxes.append({
                         "id": f"r{r_idx}_c{c_idx}_{label}",
                         "role": role,
-                        "text": str(k.get("text", "")),
+                        "text": text_val,
                         "label": label,
+                        "rawLabel": raw_label,
                         "swipe": k.get("swipeUpText"),
                         "isAccent": _as_bool(k.get("isAccent"), False),
                         "rowIdx": r_idx,
@@ -805,11 +1187,16 @@ QR_CORNER_ALIGN_ORDER = ["top_start", "top_end", "bottom_start", "bottom_end"]
 QR_DYNAMIC_TARGET_ORDER = ["space_bar", "top_overhang", "enter", "backdrop"]
 QR_DYNAMIC_KIND_ORDER = ["weekday_progress", "month_progress"]
 QR_DYNAMIC_SHAPE_ORDER = ["dot", "pill", "bar", "check_dot", "star", "heart", "custom"]
+QR_DESKTOP_MATERIAL_ORDER = ["gradient", "solid", "vibrancy"]
+QR_DESKTOP_SHADOW_ORDER = ["soft", "hard", "none"]
+QR_DESKTOP_INDEX_STYLE_ORDER = ["normal", "muted", "hidden"]
+QR_DESKTOP_BADGE_ORDER = ["none", "top_right", "bottom_right", "top_left"]
 QR_ROLE_ORDER = [
     "char", "shift_or_clear", "backspace", "space_smart", "enter_smart",
     "comma_smart", "period_smart", "layer_symbol_emoji", "language_toggle",
     "tab", "escape", "arrow_left", "arrow_right", "arrow_up", "arrow_down",
     "clipboard_open", "voice_panel_open", "undo_action", "spacer",
+    "layer_symbol", "layer_emoji",
 ]
 QR_COLOR_SLOTS = [
     "keyboardCanvas", "keyboardCanvasBottom", "keyCapBg", "keyCapPressedBg",
@@ -1092,6 +1479,7 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
         or abs(sub_font_scale - 1.0) > 0.005
         or len(clean_dyn_slots) > 0
     )
+    desktop_spec = _normalize_desktop_spec(t)
 
     v2_flags = (
         (0x0001 if has_colors_bottom else 0)
@@ -1105,6 +1493,7 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
         | (0x0100 if accent_v2_list else 0)
         | (0x0200 if has_key_art_v2 else 0)
         | (0x0400 if has_typo_dyn_v2 else 0)
+        | (0x0800 if desktop_spec is not None else 0)
     )
     if v2_flags == 0:
         return b""
@@ -1219,6 +1608,45 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
                 _pack_u16_utf8(ext, ds["inactivePath"], 220)
             if opt_mask & 0x20:
                 ext.extend(struct.pack(">I", ds["todayColor"] & 0xFFFFFFFF))
+    if desktop_spec is not None:
+        mat_idx = _idx_or_zero(QR_DESKTOP_MATERIAL_ORDER, desktop_spec["backdropMaterial"])
+        shd_idx = _idx_or_zero(QR_DESKTOP_SHADOW_ORDER, desktop_spec["shadowStyle"])
+        idx_style = _idx_or_zero(QR_DESKTOP_INDEX_STYLE_ORDER, desktop_spec["indexNumberStyle"])
+        badge_idx = _idx_or_zero(QR_DESKTOP_BADGE_ORDER, desktop_spec["badgePlacement"])
+        hide_val = desktop_spec["hidePreeditHeader"]
+        hide_bits = 0 if hide_val is None else (2 if hide_val else 1)
+        packed0 = (
+            (mat_idx & 0x03)
+            | ((shd_idx & 0x03) << 2)
+            | ((idx_style & 0x03) << 4)
+            | ((badge_idx & 0x03) << 6)
+        )
+        ext.append(packed0)
+        d_opt = (
+            (0x01 if not desktop_spec["showHeaderDivider"] else 0)
+            | (0x02 if desktop_spec["highlightCornerDp"] >= 0.0 else 0)
+            | (0x04 if desktop_spec["highlightBgBottom"] != 0 else 0)
+            | (0x08 if desktop_spec["indexColor"] != 0 else 0)
+            | (0x10 if desktop_spec["commentColor"] != 0 else 0)
+            | (0x20 if desktop_spec["fontFamily"] else 0)
+            | ((hide_bits & 0x03) << 6)
+        )
+        ext.append(d_opt)
+        ext.append(max(110, min(200, _round_half_up(max(0.55, min(1.0, desktop_spec["panelOpacity"])) * 200.0))))
+        ext.append(max(40, min(240, _round_half_up(max(4.0, min(24.0, desktop_spec["paddingH"])) * 10.0))))
+        ext.append(max(40, min(200, _round_half_up(max(4.0, min(20.0, desktop_spec["paddingV"])) * 10.0))))
+        ext.append(max(20, min(160, _round_half_up(max(2.0, min(16.0, desktop_spec["itemSpacing"])) * 10.0))))
+        ext.append(max(10, min(200, _round_half_up(max(0.05, min(1.0, desktop_spec["backdropImageAlpha"])) * 200.0))))
+        if d_opt & 0x02:
+            ext.append(max(0, min(200, _round_half_up(max(0.0, min(20.0, desktop_spec["highlightCornerDp"])) * 10.0))))
+        if d_opt & 0x04:
+            ext.extend(struct.pack(">I", desktop_spec["highlightBgBottom"] & 0xFFFFFFFF))
+        if d_opt & 0x08:
+            ext.extend(struct.pack(">I", desktop_spec["indexColor"] & 0xFFFFFFFF))
+        if d_opt & 0x10:
+            ext.extend(struct.pack(">I", desktop_spec["commentColor"] & 0xFFFFFFFF))
+        if d_opt & 0x20:
+            _pack_u8_utf8(ext, desktop_spec["fontFamily"], 48)
     return bytes(ext)
 
 
@@ -2259,6 +2687,8 @@ def render_stress_matrix_svg(
             "space_smart": ["space"],
             "enter_smart": ["enter"],
             "layer_symbol_emoji": ["123"],
+            "layer_symbol": ["symbol", "sym", "123"],
+            "layer_emoji": ["emoji"],
             "language_toggle": ["lang"],
             "escape": ["esc"],
             "tab": ["tab"],
@@ -2563,6 +2993,20 @@ def render_stress_matrix_svg(
                     parts.append(
                         f'<text x="{cl_x:.1f}" y="{cl_y:.1f}" fill="{cl_fill}"{op_cl}{outline_attr}{font_attr} font-size="8.6" font-weight="bold" text-anchor="{cl_anchor}">{html.escape(ov_corner_label)}</text>'
                     )
+            elif role == "layer_emoji" and not ov_icon_layers and not str(b.get("rawLabel") or "").strip():
+                ecx = bx + bw / 2.0
+                ecy = by + face_h / 2.0
+                er = max(4.2, min(bw, face_h) * 0.28)
+                eye_r = max(0.85, er * 0.14)
+                parts.append(
+                    f'<g data-tf-role="layer_emoji"><title>表情</title>'
+                    f'<circle cx="{ecx:.1f}" cy="{ecy:.1f}" r="{er:.1f}" fill="none" stroke="{fg}" stroke-width="1.25"/>'
+                    f'<circle cx="{ecx - er * 0.36:.1f}" cy="{ecy - er * 0.22:.1f}" r="{eye_r:.2f}" fill="{fg}"/>'
+                    f'<circle cx="{ecx + er * 0.36:.1f}" cy="{ecy - er * 0.22:.1f}" r="{eye_r:.2f}" fill="{fg}"/>'
+                    f'<path d="M {ecx - er * 0.42:.1f} {ecy + er * 0.12:.1f} Q {ecx:.1f} {ecy + er * 0.58:.1f} {ecx + er * 0.42:.1f} {ecy + er * 0.12:.1f}" '
+                    f'fill="none" stroke="{fg}" stroke-width="1.2" stroke-linecap="round"/>'
+                    f"</g>"
+                )
             elif role == "space_smart" and "\n" in lbl:
                 sp_lns = lbl.split("\n")[:3]
                 f_sz = sp_font_sp if sp_font_sp >= 7.5 else (8.0 if len(sp_lns) >= 3 else 8.8)
@@ -2582,6 +3026,280 @@ def render_stress_matrix_svg(
             p_col = (_safe_opt_hex_color(theme.get("particleColor")) if pal is c else None) or p_halo
             parts.append(f'<circle cx="{ox + kw * 0.46:.1f}" cy="{grid_y + grid_h * 0.35:.1f}" r="14" fill="none" stroke="{p_col}" stroke-width="1.6" stroke-dasharray="3,2" opacity="0.85"/>')
         return "\n".join(parts)
+
+    def draw_desktop_candidate_preview(pal: Dict[str, Any]) -> Tuple[str, str]:
+        d_cfg = _resolve_desktop_spec_for_render(theme)
+        pa_raw = theme.get("packAssets") if isinstance(theme.get("packAssets"), dict) else {}
+        d_bd_img = str(pa_raw.get("desktopBackdropImage") or pa_raw.get("desktopBackdrop") or "").strip()
+        d_badge_img = str(pa_raw.get("desktopBadgeImage") or pa_raw.get("desktopBadge") or "").strip()
+
+        p_bg_top = _safe_hex_color(pal.get("keyboardCanvas"), "#141519")
+        p_bg_bot = _safe_hex_color(pal.get("keyboardCanvasBottom"), p_bg_top)
+        p_border = _safe_hex_color(pal.get("keyBorder"), "#383A46")
+        p_acc = _safe_hex_color(pal.get("accentKeyBg"), "#10B981")
+        p_txt_pri = _safe_hex_color(pal.get("candidateText"), _safe_hex_color(pal.get("keyTextPrimary"), "#F4F4F6"))
+        p_txt_sec = _safe_hex_color(pal.get("keyTextMuted"), "#9A9AA2")
+        p_chip_bg = _safe_hex_color(pal.get("candidateChipBg"), _safe_hex_color(pal.get("keyCapBg"), "#262830"))
+        p_chip_bd = _safe_hex_color(pal.get("candidateChipBorder"), p_border)
+        p_hi_bg = _safe_hex_color(
+            pal.get("candidateHighlightBg"),
+            _safe_hex_color(pal.get("capsuleSelectedBg"), _safe_hex_color(pal.get("keyCapSecondaryBg"), "#31333E")),
+        )
+        p_hi_bd = _safe_hex_color(pal.get("candidateHighlightBorder"), p_acc)
+
+        cand_style_v = str(theme.get("candidateStyle", "chip_all")).strip().lower()
+        panel_bg_rgba = parse_hex_rgb(p_bg_top) or (255, 20, 21, 25)
+        hi_bg_rgba = parse_hex_rgb(p_hi_bg) or (255, 49, 51, 62)
+        pri_rgba = parse_hex_rgb(p_txt_pri) or (255, 244, 244, 246)
+        acc_rgba = parse_hex_rgb(p_acc) or (255, 16, 185, 129)
+        if _safe_opt_hex_color(pal.get("candidateHighlightText")):
+            p_hi_txt = _safe_hex_color(pal.get("candidateHighlightText"), p_txt_pri)
+        elif cand_style_v in ("borderless", "underline"):
+            p_hi_txt = p_acc if contrast_ratio(acc_rgba, panel_bg_rgba) >= 2.6 else p_txt_pri
+        elif contrast_ratio(pri_rgba, hi_bg_rgba) >= 3.0:
+            p_hi_txt = p_txt_pri
+        else:
+            p_hi_txt = "#141519" if rel_luminance(hi_bg_rgba) > 0.36 else "#FFFFFF"
+
+        d_mat = d_cfg["backdropMaterial"]
+        d_op = d_cfg["panelOpacity"]
+        d_shd = d_cfg["shadowStyle"]
+        d_pad_h = max(5.0, min(18.0, d_cfg["paddingH"] * 0.85))
+        d_pad_v = max(5.0, min(14.0, d_cfg["paddingV"] * 0.80))
+        d_gap = max(2.5, min(12.0, d_cfg["itemSpacing"] * 0.85))
+        d_panel_rx = _safe_float(theme.get("candidateCornerDp"), 8.0, 2.0, 20.0)
+        d_hi_rx = d_cfg["highlightCornerDp"] if d_cfg["highlightCornerDp"] >= 0.0 else d_panel_rx
+        d_panel_bw = _safe_float(theme.get("candidateBorderWidthDp"), 1.0, 0.5, 3.0)
+        d_hi_bot = d_cfg["highlightBgBottomHex"]
+        d_show_div = d_cfg["showHeaderDivider"]
+        d_idx_style = d_cfg["indexNumberStyle"]
+        d_idx_col_custom = d_cfg["indexColorHex"]
+        d_cmt_col = d_cfg["commentColorHex"] or p_txt_sec
+        d_font_family = d_cfg["fontFamily"]
+        d_badge_pos = d_cfg["badgePlacement"]
+        d_bd_img_alpha = d_cfg["backdropImageAlpha"]
+        d_hide_hdr = d_cfg["hidePreeditHeader"] is True
+
+        d_font_kind = str(theme.get("fontKind", "default")).strip().lower()
+        if d_font_family:
+            esc_ff = html.escape(d_font_family, quote=True)
+            d_font_attr = f' font-family="\'{esc_ff}\', \'PingFang SC\', \'Microsoft YaHei\', sans-serif"'
+        elif d_font_kind == "serif":
+            d_font_attr = ' font-family="Georgia, \'Noto Serif SC\', serif"'
+        elif d_font_kind == "monospace":
+            d_font_attr = ' font-family="monospace"'
+        elif d_font_kind == "rounded":
+            d_font_attr = ' font-family="ui-rounded, \'SF Pro Rounded\', system-ui, sans-serif"'
+        else:
+            d_font_attr = ' font-family="system-ui, -apple-system, \'PingFang SC\', sans-serif"'
+
+        panel_fill = p_bg_top if d_mat == "solid" else register_vgrad(p_bg_top, p_bg_bot)
+        eff_panel_op = min(0.86, d_op * 0.88) if d_mat == "vibrancy" else d_op
+        hi_fill = register_vgrad(p_hi_bg, d_hi_bot)
+        use_hi_box = cand_style_v in ("chip_all", "first_only") or (d_hi_bot is not None)
+
+        def _render_panel_shell(px: float, py: float, pw: float, ph: float, clip_name: str) -> List[str]:
+            out: List[str] = []
+            if d_shd == "soft":
+                out.append(f'<rect x="{px - 2:.1f}" y="{py + 5:.1f}" width="{pw + 4:.1f}" height="{ph + 2:.1f}" rx="{d_panel_rx + 1.5:.1f}" fill="#000000" fill-opacity="0.26"/>')
+                out.append(f'<rect x="{px:.1f}" y="{py + 2:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="{d_panel_rx:.1f}" fill="#000000" fill-opacity="0.22"/>')
+            elif d_shd == "hard":
+                out.append(f'<rect x="{px + 4:.1f}" y="{py + 4:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="{d_panel_rx:.1f}" fill="#000000" fill-opacity="0.58"/>')
+            out.append(
+                f'<rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="{d_panel_rx:.1f}" '
+                f'fill="{panel_fill}" fill-opacity="{eff_panel_op:.2f}" stroke="{p_border}" stroke-width="{d_panel_bw:.1f}"/>'
+            )
+            if d_mat == "vibrancy":
+                out.append(
+                    f'<g clip-path="url(#{clip_name})">'
+                    f'<rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph * 0.45:.1f}" fill="#FFFFFF" fill-opacity="0.09"/>'
+                    f'<line x1="{px + d_panel_rx:.1f}" y1="{py + 0.8:.1f}" x2="{px + pw - d_panel_rx:.1f}" y2="{py + 0.8:.1f}" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.0"/>'
+                    f"</g>"
+                )
+            if d_bd_img:
+                out.append(
+                    f'<g data-tf-desktop-backdrop="1" clip-path="url(#{clip_name})" opacity="{d_bd_img_alpha:.2f}">'
+                    f'<circle cx="{px + pw * 0.82:.1f}" cy="{py + ph * 0.25:.1f}" r="{min(pw, ph) * 0.42:.1f}" fill="{p_acc}"/>'
+                    f'<circle cx="{px + pw * 0.16:.1f}" cy="{py + ph * 0.88:.1f}" r="{min(pw, ph) * 0.34:.1f}" fill="{p_hi_bd}"/>'
+                    f"</g>"
+                )
+            if d_badge_pos != "none":
+                bw_b, bh_b = 34.0, 14.0
+                if d_badge_pos == "top_left":
+                    bx_b, by_b = px + 6.0, py + 4.5
+                elif d_badge_pos == "bottom_right":
+                    bx_b, by_b = px + pw - bw_b - 6.0, py + ph - bh_b - 4.5
+                else:
+                    bx_b, by_b = px + pw - bw_b - 6.0, py + 4.5
+                b_lbl = "IMG" if d_badge_img else "✦"
+                out.append(
+                    f'<g data-tf-desktop-badge="{html.escape(d_badge_pos)}">'
+                    f'<rect x="{bx_b:.1f}" y="{by_b:.1f}" width="{bw_b:.1f}" height="{bh_b:.1f}" rx="7" fill="{p_acc}" fill-opacity="0.20" stroke="{p_acc}" stroke-width="0.8"/>'
+                    f'<text x="{bx_b + bw_b / 2:.1f}" y="{by_b + 10.2:.1f}" fill="{p_acc}" font-size="8.2" font-family="monospace" font-weight="bold" text-anchor="middle">{b_lbl}</text>'
+                    f"</g>"
+                )
+            return out
+
+        parts: List[str] = []
+        # Simulated translucent-friendly desktop wallpaper stage
+        parts.append('<g clip-path="url(#clipP5)" data-tf-layer="desktopCandidatePreview">')
+        parts.append('<rect x="24" y="574" width="768" height="204" rx="12" fill="url(#deskWallGrad)"/>')
+        parts.append(f'<circle cx="150" cy="660" r="96" fill="{p_acc}" fill-opacity="0.14"/>')
+        parts.append('<circle cx="430" cy="740" r="88" fill="#6366F1" fill-opacity="0.14"/>')
+        parts.append(f'<circle cx="670" cy="632" r="82" fill="{p_hi_bd}" fill-opacity="0.14"/>')
+        parts.append('<rect x="24" y="574" width="768" height="204" rx="12" fill="none" stroke="#334155" stroke-width="1"/>')
+
+        meta_bits = [
+            f"{d_mat} ({int(round(d_op * 100))}%)",
+            f"shd:{d_shd}",
+            f"idx:{d_idx_style}",
+            f"hdr:{'off' if d_hide_hdr else ('div' if d_show_div else 'nodiv')}",
+        ]
+        if d_font_family:
+            meta_bits.append(f"font:{d_font_family[:16]}")
+        meta_line = " · ".join(meta_bits)
+
+        parts.append('<text x="38" y="593" fill="#CBD5E1" font-size="10.5" font-family="monospace" font-weight="bold">HORIZONTAL · 横排候选窗</text>')
+        parts.append('<text x="502" y="593" fill="#CBD5E1" font-size="10.5" font-family="monospace" font-weight="bold">VERTICAL · 竖排展开</text>')
+
+        # --- Left: Horizontal Candidate Bar ---
+        hx = 38.0
+        hw = 442.0
+        h_hdr_h = 0.0 if d_hide_hdr else 22.0
+        h_div_gap = 0.0 if d_hide_hdr else (6.0 if d_show_div else 3.0)
+        h_row_h = 28.0
+        hh = d_pad_v * 2.0 + h_hdr_h + h_div_gap + h_row_h
+        hy = 634.0 if d_hide_hdr else 606.0
+        if d_hide_hdr:
+            parts.append('<text x="40" y="624" fill="#94A3B8" font-size="9.5" font-family="monospace">↳ preedit header collapsed (hidePreeditHeader: true · 行内直打模式)</text>')
+
+        parts.extend(_render_panel_shell(hx, hy, hw, hh, "clipDeskH"))
+
+        if not d_hide_hdr:
+            hdr_left_x = hx + d_pad_h + (40.0 if d_badge_pos == "top_left" else 0.0)
+            parts.append(f'<text x="{hdr_left_x:.1f}" y="{hy + d_pad_v + 14.0:.1f}" fill="{p_acc}"{d_font_attr} font-size="11.5" font-weight="600">type&#39;free</text>')
+            parts.append(f'<rect x="{hdr_left_x + 56:.1f}" y="{hy + d_pad_v + 3.5:.1f}" width="1.6" height="12.5" rx="0.8" fill="{p_acc}"/>')
+            hdr_tag_x = hx + hw - d_pad_h - (40.0 if d_badge_pos == "top_right" else 0.0)
+            parts.append(f'<text x="{hdr_tag_x:.1f}" y="{hy + d_pad_v + 13.5:.1f}" fill="{p_txt_sec}" font-size="9.5" font-family="monospace" text-anchor="end">中 · 全拼</text>')
+            if d_show_div:
+                div_y = hy + d_pad_v + h_hdr_h + 1.5
+                parts.append(f'<line x1="{hx + d_pad_h:.1f}" y1="{div_y:.1f}" x2="{hx + hw - d_pad_h:.1f}" y2="{div_y:.1f}" stroke="{p_border}" stroke-opacity="0.65" stroke-width="0.85"/>')
+
+        row_y = hy + d_pad_v + h_hdr_h + h_div_gap
+        h_items = [
+            ("1", "客制化", "", True),
+            ("2", "主题工坊", "z't", False),
+            ("3", "桌面端", "", False),
+            ("4", "流畅", "", False),
+        ]
+        cx_h = hx + d_pad_h
+        max_x_h = hx + hw - d_pad_h - 24.0
+        idx_op = "0.52" if d_idx_style == "muted" else "0.95"
+        for idx_s, word, cmt, is_1st in h_items:
+            idx_w = 0.0 if d_idx_style == "hidden" else 13.0
+            word_w = len(word) * 12.0
+            cmt_w = (len(cmt) * 6.5 + 5.0) if cmt else 0.0
+            item_w = idx_w + word_w + cmt_w + 16.0
+            if cx_h + item_w > max_x_h:
+                break
+            if is_1st and use_hi_box:
+                stroke_hi = f' stroke="{p_hi_bd}" stroke-width="{min(1.5, d_panel_bw):.1f}"' if d_panel_bw > 0.05 else ""
+                parts.append(f'<rect x="{cx_h:.1f}" y="{row_y:.1f}" width="{item_w:.1f}" height="{h_row_h:.1f}" rx="{d_hi_rx:.1f}" fill="{hi_fill}"{stroke_hi}/>')
+            elif is_1st and cand_style_v == "underline":
+                parts.append(f'<rect x="{cx_h + 6:.1f}" y="{row_y + h_row_h - 3.2:.1f}" width="{item_w - 12:.1f}" height="2.6" rx="1.3" fill="{p_hi_bd}"/>')
+            elif (not is_1st) and cand_style_v == "chip_all":
+                parts.append(f'<rect x="{cx_h:.1f}" y="{row_y:.1f}" width="{item_w:.1f}" height="{h_row_h:.1f}" rx="{d_panel_rx:.1f}" fill="{p_chip_bg}" stroke="{p_chip_bd}" stroke-width="0.8"/>')
+
+            tx_cur = cx_h + 8.0
+            ty_mid = row_y + h_row_h * 0.5 + 4.2
+            fg_word = p_hi_txt if is_1st else p_txt_pri
+            if d_idx_style != "hidden":
+                idx_fg = d_idx_col_custom or (p_hi_txt if is_1st else p_txt_sec)
+                parts.append(f'<text x="{tx_cur:.1f}" y="{ty_mid - 0.3:.1f}" fill="{idx_fg}" fill-opacity="{idx_op}" font-size="10.0" font-family="monospace" font-weight="600">{idx_s}.</text>')
+                tx_cur += idx_w
+            parts.append(f'<text x="{tx_cur:.1f}" y="{ty_mid:.1f}" fill="{fg_word}"{d_font_attr} font-size="12.0" font-weight="{"700" if is_1st else "500"}">{html.escape(word)}</text>')
+            if cmt:
+                tx_cur += word_w + 4.0
+                parts.append(f'<text x="{tx_cur:.1f}" y="{ty_mid - 0.4:.1f}" fill="{d_cmt_col}" font-size="9.5" font-family="monospace">{html.escape(cmt)}</text>')
+            cx_h += item_w + d_gap
+
+        parts.append(f'<text x="{hx + hw - d_pad_h - 2:.1f}" y="{row_y + h_row_h * 0.5 + 4.0:.1f}" fill="{p_txt_sec}" font-size="11" font-family="monospace" text-anchor="end">‹ ›</text>')
+
+        # Info strip below horizontal candidate bar (left column only, x=38..480)
+        info_y = max(hy + hh + 20.0, 718.0)
+        pad_info = f"pad:{d_cfg['paddingH']:.0f}×{d_cfg['paddingV']:.0f}dp · gap:{d_cfg['itemSpacing']:.0f}dp · hiRx:{d_hi_rx:.0f}dp"
+        if d_hi_bot:
+            pad_info += f" · hiGrad:{p_hi_bg}→{d_hi_bot}"
+        if d_badge_pos != "none":
+            pad_info += f" · badge:{d_badge_pos}"
+        parts.append(f'<text x="38" y="{min(726.0, info_y):.1f}" fill="#CBD5E1" font-size="9.2" font-family="monospace">{html.escape(meta_line[:84])}</text>')
+        parts.append(f'<text x="38" y="{min(744.0, info_y + 17.0):.1f}" fill="#94A3B8" font-size="9.2" font-family="monospace">{html.escape(pad_info[:84])}</text>')
+        asset_note_parts: List[str] = []
+        if d_bd_img:
+            asset_note_parts.append(f"desktopBackdropImage={d_bd_img} (α={d_bd_img_alpha:.2f})")
+        if d_badge_img:
+            asset_note_parts.append(f"desktopBadgeImage={d_badge_img}")
+        if asset_note_parts:
+            asset_note = "Pack: " + " | ".join(asset_note_parts)
+        else:
+            asset_note = "Unified Skin · Win TSF 进程内弹窗自动回退高对比纯色/渐变卡片"
+        parts.append(f'<text x="38" y="{min(762.0, info_y + 34.0):.1f}" fill="#64748B" font-size="9.0" font-family="monospace">{html.escape(asset_note[:76])}</text>')
+
+        # --- Right: Vertical Candidate Menu ---
+        vx = 502.0
+        vw = 276.0
+        v_pad_v = max(5.0, min(11.0, d_cfg["paddingV"] * 0.65))
+        v_hdr_h = 0.0 if d_hide_hdr else 20.0
+        v_div_gap = 0.0 if d_hide_hdr else (5.0 if d_show_div else 2.5)
+        v_row_h = 24.5
+        v_gap = max(2.0, min(7.0, d_cfg["itemSpacing"] * 0.48))
+        v_items = [
+            ("1", "客制化", "k'z", True),
+            ("2", "主题工坊", "z't", False),
+            ("3", "全平台皮肤", "q'p", False),
+            ("4", "极速输入", "j's", False),
+        ]
+        vh = v_pad_v * 2.0 + v_hdr_h + v_div_gap + len(v_items) * v_row_h + (len(v_items) - 1) * v_gap
+        vy = 604.0 if (604.0 + vh <= 772.0) else max(598.0, 772.0 - vh)
+        parts.extend(_render_panel_shell(vx, vy, vw, vh, "clipDeskV"))
+
+        if not d_hide_hdr:
+            vh_x = vx + d_pad_h + (40.0 if d_badge_pos == "top_left" else 0.0)
+            parts.append(f'<text x="{vh_x:.1f}" y="{vy + v_pad_v + 13.0:.1f}" fill="{p_acc}"{d_font_attr} font-size="11.0" font-weight="600">ke&#39;zhi&#39;hua</text>')
+            if d_show_div:
+                vdiv_y = vy + v_pad_v + v_hdr_h + 1.5
+                parts.append(f'<line x1="{vx + d_pad_h:.1f}" y1="{vdiv_y:.1f}" x2="{vx + vw - d_pad_h:.1f}" y2="{vdiv_y:.1f}" stroke="{p_border}" stroke-opacity="0.65" stroke-width="0.85"/>')
+
+        cur_vy = vy + v_pad_v + v_hdr_h + v_div_gap
+        row_inner_w = vw - d_pad_h * 2.0
+        for idx_s, word, cmt, is_1st in v_items:
+            if is_1st and use_hi_box:
+                stroke_hi = f' stroke="{p_hi_bd}" stroke-width="{min(1.4, d_panel_bw):.1f}"' if d_panel_bw > 0.05 else ""
+                parts.append(f'<rect x="{vx + d_pad_h:.1f}" y="{cur_vy:.1f}" width="{row_inner_w:.1f}" height="{v_row_h:.1f}" rx="{d_hi_rx:.1f}" fill="{hi_fill}"{stroke_hi}/>')
+            elif is_1st and cand_style_v == "underline":
+                parts.append(f'<rect x="{vx + d_pad_h + 6:.1f}" y="{cur_vy + v_row_h - 2.8:.1f}" width="{row_inner_w - 12:.1f}" height="2.4" rx="1.2" fill="{p_hi_bd}"/>')
+            elif (not is_1st) and cand_style_v == "chip_all":
+                parts.append(f'<rect x="{vx + d_pad_h:.1f}" y="{cur_vy:.1f}" width="{row_inner_w:.1f}" height="{v_row_h:.1f}" rx="{d_panel_rx:.1f}" fill="{p_chip_bg}" stroke="{p_chip_bd}" stroke-width="0.75"/>')
+
+            tx_v = vx + d_pad_h + 8.0
+            ty_v = cur_vy + v_row_h * 0.5 + 4.0
+            fg_word = p_hi_txt if is_1st else p_txt_pri
+            if d_idx_style != "hidden":
+                idx_fg = d_idx_col_custom or (p_hi_txt if is_1st else p_txt_sec)
+                parts.append(f'<text x="{tx_v:.1f}" y="{ty_v - 0.3:.1f}" fill="{idx_fg}" fill-opacity="{idx_op}" font-size="10.0" font-family="monospace" font-weight="600">{idx_s}.</text>')
+                tx_v += 15.0
+            parts.append(f'<text x="{tx_v:.1f}" y="{ty_v:.1f}" fill="{fg_word}"{d_font_attr} font-size="11.8" font-weight="{"700" if is_1st else "500"}">{html.escape(word)}</text>')
+            cmt_right_x = vx + vw - d_pad_h - (42.0 if (d_badge_pos == "bottom_right" and idx_s == "4") else 8.0)
+            parts.append(f'<text x="{cmt_right_x:.1f}" y="{ty_v - 0.3:.1f}" fill="{d_cmt_col}" font-size="9.5" font-family="monospace" text-anchor="end">{html.escape(cmt)}</text>')
+            cur_vy += v_row_h + v_gap
+
+        parts.append("</g>")
+
+        extra_clips = (
+            f'  <clipPath id="clipDeskH"><rect x="{hx:.1f}" y="{hy:.1f}" width="{hw:.1f}" height="{hh:.1f}" rx="{d_panel_rx:.1f}"/></clipPath>\n'
+            f'  <clipPath id="clipDeskV"><rect x="{vx:.1f}" y="{vy:.1f}" width="{vw:.1f}" height="{vh:.1f}" rx="{d_panel_rx:.1f}"/></clipPath>'
+        )
+        return "\n".join(parts), extra_clips
 
     issues = audit_theme_dict(theme)
     err_cnt = sum(1 for i in issues if i["severity"] == "ERROR")
@@ -2605,9 +3323,10 @@ def render_stress_matrix_svg(
     d_bot = _safe_hex_color(panel2_pal.get("keyboardCanvasBottom"), d_top)
     pat_pri_main = pat_override or acc_bg
 
-    # Pre-render keybeds so any dynamically registered keycap gradients populate `dynamic_defs`
+    # Pre-render keybeds and desktop preview so dynamically registered gradients populate `dynamic_defs`
     keybed1_svg = draw_keybed(24, 76, 372, 206, boxes_std, "1. 主色盘 100% 视口 + 四色撞色/底纹/挂件态", c, "kbGrad", "clipP1")
     keybed2_svg = draw_keybed(420, 76, 372, panel2_h, boxes_custom, panel2_title, panel2_pal, panel2_grad_id, "clipP2", compact_squeeze=(not (dark_c and layout is None)))
+    desktop_panel_svg, desktop_extra_clips = draw_desktop_candidate_preview(c)
     bd_p3_svg = (
         _render_backdrop_layers_svg(backdrop_layers, 24, 314, 372, 222, "clipP3", custom_bd_mode, aspect_mode, pat_pri_main)
         if backdrop_layers
@@ -2620,17 +3339,20 @@ def render_stress_matrix_svg(
     )
 
     svg = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560">',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="820" height="804" viewBox="0 0 820 804">',
         "<defs>",
         f'  <linearGradient id="kbGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="{canvas_top}"/><stop offset="100%" stop-color="{canvas_bot}"/></linearGradient>',
         f'  <linearGradient id="kbGradDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="{d_top}"/><stop offset="100%" stop-color="{d_bot}"/></linearGradient>',
+        '  <linearGradient id="deskWallGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141926"/><stop offset="50%" stop-color="#1A2234"/><stop offset="100%" stop-color="#111827"/></linearGradient>',
         *dynamic_defs,
         '  <clipPath id="clipP1"><rect x="24" y="76" width="372" height="206" rx="12"/></clipPath>',
         f'  <clipPath id="clipP2"><rect x="420" y="76" width="372" height="{panel2_h}" rx="12"/></clipPath>',
         '  <clipPath id="clipP3"><rect x="24" y="314" width="372" height="222" rx="12"/></clipPath>',
         '  <clipPath id="clipP4"><rect x="420" y="314" width="372" height="222" rx="12"/></clipPath>',
+        '  <clipPath id="clipP5"><rect x="24" y="574" width="768" height="204" rx="12"/></clipPath>',
+        desktop_extra_clips,
         "</defs>",
-        '<rect width="820" height="560" fill="#0B0D12"/>',
+        '<rect width="820" height="804" fill="#0B0D12"/>',
         f'<text x="24" y="30" fill="#F8FAFC" font-size="16" font-family="sans-serif" font-weight="bold">TypeFree Local Stress-Matrix Preview · {html.escape(str(theme.get("name", "")))} ({html.escape(str(theme.get("id", "")))})</text>',
         f'<text x="24" y="48" fill="{status_col}" font-size="11" font-family="monospace">Audit: {html.escape(status_txt)} | Shape: {html.escape(shape_kind)} | Pattern: {html.escape(pat_badge)} | Cand: {html.escape(cand_mode)} | Sound: {html.escape(sound_pack)}</text>',
         keybed1_svg,
@@ -2658,6 +3380,8 @@ def render_stress_matrix_svg(
         qr_svg_block,
         '<text x="700" y="504" fill="#10B981" font-size="11" font-weight="bold" text-anchor="middle">TypeFree 扫码一键填入</text>',
         '<text x="700" y="520" fill="#94A3B8" font-size="9.5" text-anchor="middle">零服务器 · 100% 参数无损</text>',
+        '<text x="24" y="564" fill="#94A3B8" font-size="12" font-family="monospace" font-weight="bold">5. 桌面端候选窗预览 (macOS / Windows · 横排 + 竖排 · 全平台统一皮肤巡检)</text>',
+        desktop_panel_svg,
         "</svg>",
     ]
     return "\n".join(svg)
@@ -2896,6 +3620,8 @@ def audit_tfpack_bytes(pack_bytes: bytes) -> Tuple[Optional[Dict[str, Any]], Lis
                     "backdropImage", "spaceBarImage", "spaceBarPressedImage", "enterKeyImage",
                     "keyAtlasImage",
                     "overhangIdleImage", "overhangLeftImage", "overhangRightImage",
+                    "desktopBackdropImage", "desktopBadgeImage",
+                    "desktopBackdrop", "desktopBadge",
                     "audioTap1", "audioTap2", "audioSpace", "audioEnter",
                 ):
                     ref_p = str(pa_obj.get(pk_f) or "").strip().replace("\\", "/")
@@ -3231,6 +3957,8 @@ def cmd_pack(args: argparse.Namespace) -> int:
             ("overhangIdleImage", ["assets/overhang_idle.webp", "assets/overhang_idle.png"]),
             ("overhangLeftImage", ["assets/overhang_left.webp", "assets/overhang_left.png"]),
             ("overhangRightImage", ["assets/overhang_right.webp", "assets/overhang_right.png"]),
+            ("desktopBackdropImage", ["assets/desktop_backdrop.webp", "assets/desktop_backdrop.png", "assets/desktop_bg.webp", "assets/desktop_bg.png"]),
+            ("desktopBadgeImage", ["assets/desktop_badge.webp", "assets/desktop_badge.png"]),
             ("audioTap1", ["audio/tap_1.ogg", "audio/tap_1.wav"]),
             ("audioTap2", ["audio/tap_2.ogg", "audio/tap_2.wav"]),
             ("audioSpace", ["audio/space.ogg", "audio/space.wav"]),
