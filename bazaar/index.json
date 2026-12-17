@@ -1,6 +1,6 @@
 {
   "schema": "typefree.bazaar.index.v1",
-  "themeCount": 24,
+  "themeCount": 25,
   "layoutCount": 7,
   "schemaCount": 6,
   "themes": [
@@ -3102,6 +3102,151 @@
       },
       "path": "themes/sandgold-xilang.tftheme.json",
       "sha256": "c4d2297fa8115255027e0fec9d26b19ee9358eacf6a9f50e8999529849d637b5"
+    },
+    {
+      "schema": "typefree.theme.v2",
+      "id": "tidal-post",
+      "name": "潮汐邮局",
+      "nameEn": "Tidal Post",
+      "author": "abel",
+      "version": "1.0.0",
+      "description": "空格键上，纸船穿过层层潮水驶向灯塔。日间是海盐白和青瓷绿，入夜换成深海蓝。",
+      "tags": [
+        "海岸",
+        "灯塔",
+        "日夜双色",
+        "纸船"
+      ],
+      "shapeKind": "rounded",
+      "cornerRadiusDp": 9,
+      "funcCornerRadiusDp": 12,
+      "bottomRimDp": 2.2,
+      "borderWidthDp": 0.5,
+      "pressDepthDp": 1.5,
+      "shadowStyle": "hard_rim",
+      "fontKind": "rounded",
+      "candidateStyle": "first_only",
+      "candidateCornerDp": 14,
+      "candidateBorderWidthDp": 0,
+      "particleEffect": "ripple_ring",
+      "particleColor": "#52C8BD",
+      "maxParticles": 8,
+      "soundPackId": "water_drop",
+      "soundPitch": 0.87,
+      "soundBrightness": 0.75,
+      "hapticScale": 0.76,
+      "hideSpaceBarText": true,
+      "colors": {
+        "isDark": false,
+        "keyboardCanvas": "#D7EDE5",
+        "keyboardCanvasBottom": "#ABCEC9",
+        "keyCapBg": "#FFFDF3",
+        "keyCapBgBottom": "#F8F5E8",
+        "keyCapPressedBg": "#B0E0D4",
+        "keyCapSecondaryBg": "#79BFB4",
+        "keyCapSecondaryText": "#073C42",
+        "accentKeyBg": "#C14525",
+        "accentKeyText": "#FFFDF3",
+        "spaceBarBg": "#10495B",
+        "spaceBarText": "#FFFFFF",
+        "keyBorder": "#82B2AB",
+        "keyShadow": "#669792",
+        "keyTextPrimary": "#103B42",
+        "keyTextMuted": "#476866",
+        "candidateHighlightBg": "#10495B",
+        "candidateHighlightText": "#FFFDF3",
+        "candidateHighlightBorder": "#10495B",
+        "candidateText": "#103B42",
+        "keyTopHighlight": "#FFFFF6"
+      },
+      "darkColors": {
+        "isDark": true,
+        "keyboardCanvas": "#081F2E",
+        "keyboardCanvasBottom": "#041723",
+        "keyCapBg": "#17394A",
+        "keyCapBgBottom": "#123141",
+        "keyCapPressedBg": "#326074",
+        "keyCapSecondaryBg": "#20565F",
+        "keyCapSecondaryText": "#D4FFF1",
+        "accentKeyBg": "#BA4429",
+        "accentKeyText": "#FFF6DB",
+        "spaceBarBg": "#0B3447",
+        "spaceBarText": "#FFFFFF",
+        "keyBorder": "#326071",
+        "keyShadow": "#02111C",
+        "keyTextPrimary": "#E5F6ED",
+        "keyTextMuted": "#9ABEBE",
+        "candidateHighlightBg": "#FFAD76",
+        "candidateHighlightText": "#092734",
+        "candidateHighlightBorder": "#FFAD76",
+        "candidateText": "#E5F6ED",
+        "keyTopHighlight": "#416573"
+      },
+      "spaceBarLayers": [
+        {
+          "color": "#FFAB62",
+          "path": "M165 24A17 17 0 1 1 199 24A17 17 0 1 1 165 24ZM218 10L227 4L236 10Z",
+          "fill": true,
+          "strokeWidth": 1,
+          "alpha": 1
+        },
+        {
+          "color": "#FFF6D8",
+          "path": "M221 11H233V16H221ZM221 17H232L236 36H217Z M86 19L107 6L116 18ZM74 20L129 17L116 33H90Z M35 11H37V13H35ZM143 8H145V10H143ZM250 8H252V10H250Z",
+          "fill": true,
+          "strokeWidth": 1,
+          "alpha": 1
+        },
+        {
+          "color": "#58BEB3",
+          "path": "M0 26Q15 19 32 25T63 26L86 31Q107 37 132 28T178 25T215 26L245 30Q262 22 280 23V46H0Z M92 19L107 6L103 19L114 19L103 24Z M220 18H233L234 22H220Z",
+          "fill": true,
+          "strokeWidth": 1,
+          "alpha": 1
+        },
+        {
+          "color": "#0B4155",
+          "path": "M0 35Q17 28 37 34T80 34T121 36T162 34T206 36L220 31L235 30L249 35L280 29V46H0Z M225 24H229V31H225Z M40 12Q46 10 50 15Q54 10 60 11Q54 13 50 18Q45 13 40 12Z",
+          "fill": true,
+          "strokeWidth": 1,
+          "alpha": 1
+        },
+        {
+          "color": "#FFE7AF",
+          "path": "M8 40Q22 35 35 39T60 39M82 38H103M116 40H123M164 29H198M172 33H190M178 37H184M241 39Q252 42 266 37M148 15Q152 14 155 18Q158 14 162 15 M211 12H188M241 12H262",
+          "fill": false,
+          "strokeWidth": 1.4,
+          "alpha": 1
+        }
+      ],
+      "enterKeyLayers": [
+        {
+          "color": "#FFF4D6",
+          "path": "M47 22A15 15 0 1 1 17 22A15 15 0 1 1 47 22M3 17Q8 14 16 17M3 22Q8 19 14 22M3 27Q8 24 16 27",
+          "fill": false,
+          "strokeWidth": 1.35,
+          "alpha": 1
+        },
+        {
+          "color": "#FFF4D6",
+          "path": "M39 15V24H25M30 19L25 24L30 29",
+          "fill": false,
+          "strokeWidth": 3,
+          "alpha": 1
+        }
+      ],
+      "desktop": {
+        "backdropMaterial": "gradient",
+        "paddingH": 12,
+        "paddingV": 9,
+        "itemSpacing": 8,
+        "highlightCornerDp": 12,
+        "showHeaderDivider": false,
+        "shadowStyle": "soft"
+      },
+      "updatedAt": "2026-12-17",
+      "path": "themes/tidal-post.tftheme.json",
+      "sha256": "10a02d8e914c60602c95dc1e95b44f4a6820d54bdc8911a5ef75445670de8492"
     },
     {
       "schema": "typefree.theme.v1",
