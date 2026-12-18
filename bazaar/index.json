@@ -1,5 +1,12 @@
 {
   "schema": "typefree.bazaar.index.v1",
+  "hiddenBuiltinThemeIds": [
+    "tfpack-qianli-jade",
+    "tfpack-resin-whale",
+    "dota2-aegis-v2",
+    "mario-wonder-v2",
+    "rime-ink-underline"
+  ],
   "themeCount": 25,
   "layoutCount": 7,
   "schemaCount": 6,

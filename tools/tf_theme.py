@@ -53,7 +53,7 @@ VALID_BACKDROP_PATTERNS = {
     "topo_contour",
 }
 VALID_SOUNDS = {"system", "hifi_thocky", "cherry_blue", "topre_silent", "retro_typewriter", "water_drop"}
-VALID_SHADOW_STYLES = {"hard_rim", "soft_elevation"}
+VALID_SHADOW_STYLES = {"hard_rim", "soft_elevation", "rim_and_ambient"}
 VALID_ASPECT_MODES = {"meet", "slice", "stretch"}
 VALID_SHADER_EFFECTS = {"none", "frosted_refraction", "gyro_holo_foil"}
 VALID_CORNER_LABEL_ALIGNS = {"top_start", "bottom_end", "bottom_start", "top_end"}
@@ -68,13 +68,15 @@ MAX_DYNAMIC_SLOTS = 4
 MAX_KEY_OVERRIDES = 48
 SAFE_REL_ASSET_RE = re.compile(r"^[a-zA-Z0-9._/-]{3,96}$")
 SAFE_KEY_ID_RE = re.compile(r"^[a-z0-9_]{1,16}$")
-TFPACK_ALLOWED_EXTS = {".json", ".webp", ".png", ".ogg", ".wav"}
+TFPACK_ALLOWED_EXTS = {".json", ".webp", ".png", ".ogg", ".wav", ".ttf", ".otf"}
 TFPACK_IMAGE_EXTS = {".webp", ".png"}
 TFPACK_AUDIO_EXTS = {".ogg", ".wav"}
+TFPACK_FONT_EXTS = {".ttf", ".otf"}
 TFPACK_MAX_ARCHIVE_BYTES = 1_572_864
 TFPACK_MAX_UNCOMPRESSED_BYTES = 4_194_304
 TFPACK_MAX_ENTRIES = 48
 TFPACK_MAX_AUDIO_BYTES = 49_152
+TFPACK_MAX_FONT_BYTES = 262_144
 VALID_ROLES = {
     "char",
     "shift_or_clear",
@@ -421,8 +423,8 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
         issues.append({"field": "cornerRadiusDp", "severity": "ERROR", "message": f"圆角 {radius}dp 超出安全区间 [0, 22]"})
 
     rim = _req_float(data, "bottomRimDp", 1.25)
-    if rim is not None and not (0.0 <= rim <= 4.0):
-        issues.append({"field": "bottomRimDp", "severity": "ERROR", "message": f"底边阴影厚度 {rim}dp 超出安全区间 [0, 4]"})
+    if rim is not None and not (0.0 <= rim <= 5.0):
+        issues.append({"field": "bottomRimDp", "severity": "ERROR", "message": f"底边阴影厚度 {rim}dp 超出安全区间 [0, 5]"})
 
     cand_corner = _req_float(data, "candidateCornerDp", 8.0)
     if cand_corner is not None and not (0.0 <= cand_corner <= 20.0):
@@ -879,22 +881,55 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
 
         if {"keyboardCanvas", "keyCapBg", "keyTextPrimary", "keyTextMuted", "accentKeyBg", "accentKeyText"} <= parsed.keys():
             eff_bg = parsed["keyboardCanvas"] if shape == "keyless_borderless" else parsed["keyCapBg"]
+            legend_obj = data.get("legend") if isinstance(data.get("legend"), dict) else {}
+            legend_mode = str(legend_obj.get("mode", "full")).strip().lower()
+            legend_effect = str(legend_obj.get("effect", "none")).strip().lower()
+            is_blank_legend = legend_mode in {"blank", "home_dots", "homing_bars", "homing", "dots", "bars", "homing_bar"}
+            is_art_legend = legend_mode == "art"
+            is_clean_legend = legend_mode in {"clean", "minimal", "no_sub", "no_badges"}
+            is_stealth_legend = legend_effect == "stealth"
+            if shape == "keyless_borderless" and is_blank_legend and prefix == "colors":
+                issues.append({
+                    "field": "legend.mode",
+                    "severity": "ERROR",
+                    "message": "无边框模式 (keyless_borderless) 不允许搭配无刻 (blank / home_dots)，否则键盘不可见",
+                })
             c_primary = contrast_ratio(parsed["keyTextPrimary"], eff_bg)
-            if c_primary < 4.2:
+            if is_blank_legend:
+                c_surface = contrast_ratio(parsed["keyCapBg"], parsed["keyboardCanvas"])
+                if shape != "keyless_borderless" and c_surface < 1.15 and float(data.get("borderWidthDp", 0.65) or 0.0) < 0.30:
+                    issues.append({
+                        "field": f"{prefix}.keyCapBg",
+                        "severity": "WARNING",
+                        "contrast": round(c_surface, 2),
+                        "message": f"无刻模式下键帽与画布反差过低 ({c_surface:.2f}:1 < 1.15:1) 且无描边",
+                    })
+            elif is_art_legend:
+                pass
+            elif is_stealth_legend:
+                if c_primary < 1.15:
+                    issues.append({
+                        "field": f"{prefix}.keyTextPrimary",
+                        "severity": "ERROR",
+                        "contrast": round(c_primary, 2),
+                        "message": f"暗刻 (stealth) 模式下字符与键帽完全同色不可分辨 ({c_primary:.2f}:1 < 1.15:1)",
+                    })
+            elif c_primary < 4.2:
                 issues.append({
                     "field": f"{prefix}.keyTextPrimary",
                     "severity": "ERROR",
                     "contrast": round(c_primary, 2),
                     "message": f"主字母可读性对比度不足 ({c_primary:.2f}:1 < 4.20:1)，请调高文字与键帽反差",
                 })
-            c_muted = contrast_ratio(parsed["keyTextMuted"], eff_bg)
-            if c_muted < 2.4:
-                issues.append({
-                    "field": f"{prefix}.keyTextMuted",
-                    "severity": "WARNING",
-                    "contrast": round(c_muted, 2),
-                    "message": f"双拼/上滑副标对比度偏低 ({c_muted:.2f}:1 < 2.40:1)",
-                })
+            if not (is_blank_legend or is_art_legend or is_clean_legend or is_stealth_legend):
+                c_muted = contrast_ratio(parsed["keyTextMuted"], eff_bg)
+                if c_muted < 2.4:
+                    issues.append({
+                        "field": f"{prefix}.keyTextMuted",
+                        "severity": "WARNING",
+                        "contrast": round(c_muted, 2),
+                        "message": f"双拼/上滑副标对比度偏低 ({c_muted:.2f}:1 < 2.40:1)",
+                    })
             c_accent = contrast_ratio(parsed["accentKeyText"], parsed["accentKeyBg"])
             if c_accent < 3.2:
                 issues.append({
@@ -903,7 +938,7 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                     "contrast": round(c_accent, 2),
                     "message": f"回车/大键文字与跳色底色对比度不足 ({c_accent:.2f}:1 < 3.20:1)",
                 })
-            if shape != "keyless_borderless" and "keyCapSecondaryBg" in parsed:
+            if shape != "keyless_borderless" and not is_blank_legend and not is_stealth_legend and "keyCapSecondaryBg" in parsed:
                 sec_fg = parse_hex_rgb(pal.get("keyCapSecondaryText")) if pal.get("keyCapSecondaryText") else parsed["keyTextPrimary"]
                 if sec_fg is not None:
                     c_sec = contrast_ratio(sec_fg, parsed["keyCapSecondaryBg"])
@@ -923,7 +958,8 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
                         "contrast": round(c_accent_canvas, 2),
                         "message": f"无边框模式 (keyless_borderless) 下回车文字直接悬浮于画布，accentKeyText 与 keyboardCanvas 对比度不足 ({c_accent_canvas:.2f}:1 < 3.20:1)",
                     })
-            c_canvas = contrast_ratio(parsed["keyTextPrimary"], parsed["keyboardCanvas"])
+            cand_fg = parse_hex_rgb(pal.get("candidateText")) if pal.get("candidateText") else parsed["keyTextPrimary"]
+            c_canvas = contrast_ratio(cand_fg or parsed["keyTextPrimary"], parsed["keyboardCanvas"])
             if c_canvas < 3.0:
                 issues.append({
                     "field": f"{prefix}.keyboardCanvas",
@@ -1180,7 +1216,7 @@ QR_BACKDROP_ORDER = [
     "star_constellation", "comic_slash", "argyle_plaid", "topo_contour",
 ]
 QR_SOUND_ORDER = ["system", "hifi_thocky", "cherry_blue", "topre_silent", "retro_typewriter", "water_drop"]
-QR_SHADOW_STYLE_ORDER = ["hard_rim", "soft_elevation"]
+QR_SHADOW_STYLE_ORDER = ["hard_rim", "soft_elevation", "rim_and_ambient"]
 QR_ASPECT_MODE_ORDER = ["meet", "slice", "stretch"]
 QR_SHADER_EFFECT_ORDER = ["none", "frosted_refraction", "gyro_holo_foil"]
 QR_CORNER_ALIGN_ORDER = ["top_start", "top_end", "bottom_start", "bottom_end"]
@@ -1191,6 +1227,15 @@ QR_DESKTOP_MATERIAL_ORDER = ["gradient", "solid", "vibrancy"]
 QR_DESKTOP_SHADOW_ORDER = ["soft", "hard", "none"]
 QR_DESKTOP_INDEX_STYLE_ORDER = ["normal", "muted", "hidden"]
 QR_DESKTOP_BADGE_ORDER = ["none", "top_right", "bottom_right", "top_left"]
+QR_KEY_HIGHLIGHT_STYLE_ORDER = ["line", "none", "bevel", "gloss", "rim_light"]
+QR_KEY_HIGHLIGHT_PRESSED_ORDER = ["hide", "dim", "keep"]
+QR_PROFILE_RIM_TONE_ORDER = ["flat", "auto"]
+QR_PROFILE_PRESS_MODE_ORDER = ["translate", "sink"]
+QR_LEGEND_MODE_ORDER = ["full", "clean", "home_dots", "blank", "art", "homing_bars"]
+QR_LEGEND_POS_ORDER = ["center", "top_start", "bottom_inset"]
+QR_LEGEND_CASE_ORDER = ["auto", "lower", "upper"]
+QR_LEGEND_EFFECT_ORDER = ["none", "stealth", "engraved", "shine_through"]
+QR_POPUP_SHAPE_ORDER = ["default", "follow_keycap"]
 QR_ROLE_ORDER = [
     "char", "shift_or_clear", "backspace", "space_smart", "enter_smart",
     "comma_smart", "period_smart", "layer_symbol_emoji", "language_toggle",
@@ -1347,6 +1392,103 @@ def _has_bottom_gradient(c: Optional[Dict[str, Any]]) -> bool:
     return any(_parse_argb32(c.get(k)) != 0 for k in ("keyCapBgBottom", "keyCapSecondaryBgBottom", "spaceBarBgBottom", "accentKeyBgBottom"))
 
 
+def _build_tlv_v2_tail_entries(t: Dict[str, Any]) -> List[Tuple[int, bytes]]:
+    entries: List[Tuple[int, bytes]] = []
+
+    raw_hl = t.get("keyHighlight")
+    if isinstance(raw_hl, dict):
+        hl_style = str(raw_hl.get("style", "line")).strip().lower().replace("-", "_")
+        if hl_style not in QR_KEY_HIGHLIGHT_STYLE_ORDER:
+            hl_style = "line"
+        hl_press = str(raw_hl.get("onPressed", "hide")).strip().lower().replace("-", "_")
+        if hl_press not in QR_KEY_HIGHLIGHT_PRESSED_ORDER:
+            hl_press = "hide"
+        hl_w = _safe_float(raw_hl.get("widthDp"), 1.0, 0.4, 3.0)
+        hl_span = _safe_float(raw_hl.get("span"), 0.72, 0.20, 1.0)
+        hl_inset = _safe_float(raw_hl.get("insetDp"), 1.0, 0.0, 4.0)
+        raw_alpha = _safe_float(raw_hl.get("alpha"), 0.0, 0.0, 1.0)
+        hl_alpha = max(0.05, min(1.0, raw_alpha)) if raw_alpha > 0.005 else 0.0
+        is_hl_default = (
+            hl_style == "line"
+            and abs(hl_w - 1.0) <= 0.01
+            and abs(hl_span - 0.72) <= 0.01
+            and abs(hl_inset - 1.0) <= 0.01
+            and hl_alpha <= 0.005
+            and hl_press == "hide"
+        )
+        if not is_hl_default:
+            p0 = (_idx_or_zero(QR_KEY_HIGHLIGHT_STYLE_ORDER, hl_style) & 0x07) | (
+                (_idx_or_zero(QR_KEY_HIGHLIGHT_PRESSED_ORDER, hl_press) & 0x03) << 3
+            )
+            w_b = max(20, min(150, _round_half_up(hl_w * 50.0)))
+            s_b = max(40, min(200, _round_half_up(hl_span * 200.0)))
+            i_b = max(0, min(160, _round_half_up(hl_inset * 40.0)))
+            a_b = 0 if hl_alpha <= 0.005 else max(10, min(200, _round_half_up(hl_alpha * 200.0)))
+            entries.append((0x01, bytes([p0, w_b, s_b, i_b, a_b])))
+
+    raw_prof = t.get("keycapProfile")
+    if isinstance(raw_prof, dict):
+        rim_tone = str(raw_prof.get("rimTone", "flat")).strip().lower().replace("-", "_")
+        if rim_tone not in QR_PROFILE_RIM_TONE_ORDER:
+            rim_tone = "flat"
+        press_mode = str(raw_prof.get("pressMode", "translate")).strip().lower().replace("-", "_")
+        if press_mode not in QR_PROFILE_PRESS_MODE_ORDER:
+            press_mode = "translate"
+        side_wall = _safe_float(raw_prof.get("sideWallDp"), 0.0, 0.0, 2.5)
+        if side_wall > 0.01 or rim_tone != "flat" or press_mode != "translate":
+            p0 = (_idx_or_zero(QR_PROFILE_RIM_TONE_ORDER, rim_tone) & 0x03) | (
+                (_idx_or_zero(QR_PROFILE_PRESS_MODE_ORDER, press_mode) & 0x03) << 2
+            )
+            sw_b = max(0, min(200, _round_half_up(side_wall * 80.0)))
+            entries.append((0x02, bytes([p0, sw_b])))
+
+    raw_lg = t.get("legend")
+    if isinstance(raw_lg, dict):
+        lg_mode = str(raw_lg.get("mode", "full")).strip().lower().replace("-", "_")
+        if lg_mode in ("homing", "dots"):
+            lg_mode = "home_dots"
+        elif lg_mode in ("bars", "homing_bar"):
+            lg_mode = "homing_bars"
+        elif lg_mode in ("minimal", "no_sub", "no_badges"):
+            lg_mode = "clean"
+        elif lg_mode not in QR_LEGEND_MODE_ORDER:
+            lg_mode = "full"
+        shape_kind = str(t.get("shapeKind", "rounded")).strip().lower()
+        if shape_kind == "keyless_borderless" and lg_mode in ("blank", "home_dots", "homing_bars"):
+            lg_mode = "clean"
+        lg_pos = str(raw_lg.get("position", "center")).strip().lower().replace("-", "_")
+        if lg_pos in ("cherry", "top_left"):
+            lg_pos = "top_start"
+        elif lg_pos in ("front", "side", "bottom"):
+            lg_pos = "bottom_inset"
+        elif lg_pos not in QR_LEGEND_POS_ORDER:
+            lg_pos = "center"
+        lg_case = str(raw_lg.get("case") or raw_lg.get("letterCase") or "auto").strip().lower().replace("-", "_")
+        if lg_case not in QR_LEGEND_CASE_ORDER:
+            lg_case = "auto"
+        lg_eff = str(raw_lg.get("effect", "none")).strip().lower().replace("-", "_")
+        if lg_eff not in QR_LEGEND_EFFECT_ORDER:
+            lg_eff = "none"
+        if lg_mode != "full" or lg_pos != "center" or lg_case != "auto" or lg_eff != "none":
+            p0 = (_idx_or_zero(QR_LEGEND_MODE_ORDER, lg_mode) & 0x07) | (
+                (_idx_or_zero(QR_LEGEND_POS_ORDER, lg_pos) & 0x03) << 3
+            )
+            p1 = (_idx_or_zero(QR_LEGEND_CASE_ORDER, lg_case) & 0x03) | (
+                (_idx_or_zero(QR_LEGEND_EFFECT_ORDER, lg_eff) & 0x07) << 2
+            )
+            entries.append((0x03, bytes([p0, p1])))
+
+    popup_raw = str(t.get("popupShape", "default")).strip().lower().replace("-", "_")
+    popup_shape = "follow_keycap" if popup_raw in ("follow_keycap", "keycap", "matched") else "default"
+    rel_sound = _as_bool(t.get("releaseSoundEnabled"), True)
+    if popup_shape != "default" or not rel_sound:
+        p_idx = _idx_or_zero(QR_POPUP_SHAPE_ORDER, popup_shape) & 0x07
+        muted_bit = 0x10 if not rel_sound else 0
+        entries.append((0x04, bytes([p_idx | muted_bit])))
+
+    return entries
+
+
 def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dict[str, Any]]) -> bytes:
     colors_c = t.get("colors") if isinstance(t.get("colors"), dict) else {}
     dark_c = t.get("darkColors") if isinstance(t.get("darkColors"), dict) else None
@@ -1480,6 +1622,7 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
         or len(clean_dyn_slots) > 0
     )
     desktop_spec = _normalize_desktop_spec(t)
+    tlv_entries = _build_tlv_v2_tail_entries(t)
 
     v2_flags = (
         (0x0001 if has_colors_bottom else 0)
@@ -1494,6 +1637,7 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
         | (0x0200 if has_key_art_v2 else 0)
         | (0x0400 if has_typo_dyn_v2 else 0)
         | (0x0800 if desktop_spec is not None else 0)
+        | (0x8000 if tlv_entries else 0)
     )
     if v2_flags == 0:
         return b""
@@ -1647,6 +1791,14 @@ def _build_v2_vector_ext_bytes(t: Dict[str, Any], raw_accents_dict: Optional[Dic
             ext.extend(struct.pack(">I", desktop_spec["commentColor"] & 0xFFFFFFFF))
         if d_opt & 0x20:
             _pack_u8_utf8(ext, desktop_spec["fontFamily"], 48)
+    if tlv_entries:
+        capped_tlv = tlv_entries[:32]
+        ext.append(len(capped_tlv))
+        for tag_id, payload_b in capped_tlv:
+            ext.append(tag_id & 0xFF)
+            p_slice = payload_b[:255]
+            ext.append(len(p_slice))
+            ext.extend(p_slice)
     return bytes(ext)
 
 
@@ -2622,7 +2774,7 @@ def render_stress_matrix_svg(
                 }
 
     rx = 18.0 if shape_kind == "retro_round" else (14.0 if shape_kind == "pill_capsule" else _safe_float(theme.get("cornerRadiusDp"), 6.5, 0.0, 28.0))
-    rim = 0.0 if shape_kind == "keyless_borderless" else _safe_float(theme.get("bottomRimDp"), 1.5, 0.0, 8.0)
+    rim = 0.0 if shape_kind == "keyless_borderless" else _safe_float(theme.get("bottomRimDp"), 1.25, 0.0, 5.0)
     mascot = str(theme.get("overhangMascot", "none"))
     particle = str(theme.get("particleEffect", "none"))
     sound_pack = str(theme.get("soundPackId", "system"))
@@ -4124,16 +4276,37 @@ def cmd_build_bazaar(args: argparse.Namespace) -> int:
     }
     schemas_out.sort(key=lambda s: (schema_order.get(str(s.get("id", "")), 99), str(s.get("id", ""))))
 
-    index_obj = {
+    out_file = Path(args.out)
+    hidden_builtins: List[str] = []
+    for candidate_index in (out_file, src_dir / "bazaar" / "index.json"):
+        if candidate_index.is_file():
+            try:
+                existing_obj = json.loads(candidate_index.read_text(encoding="utf-8"))
+                raw_hidden = existing_obj.get("hiddenBuiltinThemeIds") if isinstance(existing_obj, dict) else None
+                if isinstance(raw_hidden, list):
+                    seen_hidden = set()
+                    for item in raw_hidden:
+                        tid = str(item or "").strip().lower()
+                        if tid and tid not in seen_hidden:
+                            seen_hidden.add(tid)
+                            hidden_builtins.append(tid)
+                    break
+            except Exception:
+                pass
+
+    index_obj: Dict[str, Any] = {
         "schema": "typefree.bazaar.index.v1",
+    }
+    if hidden_builtins:
+        index_obj["hiddenBuiltinThemeIds"] = hidden_builtins
+    index_obj.update({
         "themeCount": len(themes_out),
         "layoutCount": len(layouts_out),
         "schemaCount": len(schemas_out),
         "themes": themes_out,
         "layouts": layouts_out,
         "schemas": schemas_out,
-    }
-    out_file = Path(args.out)
+    })
     out_file.parent.mkdir(parents=True, exist_ok=True)
     out_file.write_text(json.dumps(index_obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
