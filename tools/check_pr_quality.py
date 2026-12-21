@@ -125,6 +125,9 @@ def theme_sensory_traits(data: Dict[str, Any]) -> List[str]:
     ]
     if non_empty_canvases:
         traits.append(f"v2VectorLayers({'+'.join(non_empty_canvases)})")
+    pack_assets = data.get("packAssets")
+    if isinstance(pack_assets, dict) and str(pack_assets.get("packSha256Prefix16") or "").strip():
+        traits.append("hybridTfPackArchive")
     colors_obj = data.get("colors")
     if isinstance(colors_obj, dict):
         has_real_grad = False

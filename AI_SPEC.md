@@ -379,10 +379,12 @@ When delivering a completed `.tftheme.json` or `.tflayout.json` to a human user,
     - `audioTap1`, `audioTap2`, `audioSpace`, `audioEnter` (`"audio/tap_1.ogg"` / `.wav`, `<= 48 KB` each).
 - **CLI Packaging & Verification**:
   ```bash
-  python3 tools/tf_theme.py pack my-pack-dir/ --out my-pack.tfpack --qr-out previews/my-pack-qr.svg
-  python3 tools/tf_theme.py lint my-pack.tfpack
+  python3 tools/tf_theme.py pack my-pack-dir/ --out my-pack.tfpack --qr-out previews/my-pack-qr.svg --bazaar-json-out themes/my-pack.tftheme.json
+  python3 tools/tf_theme.py lint my-pack.tfpack themes/my-pack.tftheme.json
   ```
-- **QR & Distribution**: `TFPACK:<theme_id_or_https_url>#<sha256_prefix16>` resolves via GitHub Releases (`tfpacks-v1`) + CDN mirrors (`ghfast.top` / `gh-proxy.com`), never consuming official website bandwidth. Public Bazaar submissions must use original, public-domain, or creator-authorized artwork/audio.
+- **QR & Bazaar Hybrid Distribution (`v4.1.0+`)**:
+  - `TFPACK:<theme_id_or_https_url>#<sha256_prefix16>` resolves via GitHub Releases (`tfpacks-v1`) + CDN mirrors (`ghfast.top` / `gh-proxy.com`), never consuming official website bandwidth.
+  - **1-Click Bazaar Marketplace Install**: Submitting a hybrid `themes/<id>.tftheme.json` (generated via `--bazaar-json-out`, containing pure-vector fallback tokens plus `packAssets.packSha256Prefix16` and optional GitHub `packAssets.packDownloadUrl`) alongside uploading `<id>.tfpack` to the `tfpacks-v1` Release allows Android, macOS, and Windows `v4.1.0+` clients to automatically download, SHA-256 verify, and hot-apply the full `.tfpack` raster/audio assets straight from the Bazaar list, while older or iOS clients gracefully render the pure-vector fallback. Public Bazaar submissions must use original, public-domain, or creator-authorized artwork/audio.
 
 ### 4.3 `TF2:` Offline QR vs `.tfpack` Coverage & Runtime Activation Matrix
 

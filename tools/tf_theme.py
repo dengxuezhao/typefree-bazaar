@@ -622,17 +622,51 @@ def audit_theme_dict(data: Dict[str, Any]) -> List[Dict[str, Any]]:
             issues.append({"field": "packAssets", "severity": "ERROR", "message": "packAssets 必须是对象"})
         else:
             for pk_field in (
-                "backdropImage", "spaceBarImage", "spaceBarPressedImage", "enterKeyImage",
-                "keyAtlasImage",
+                "backdropImage", "darkBackdropImage", "spaceBarImage", "spaceBarPressedImage", "enterKeyImage",
+                "keyAtlasImage", "keyAtlasPressedImage", "keyFrame9SliceImage",
                 "overhangIdleImage", "overhangLeftImage", "overhangRightImage",
                 "desktopBackdropImage", "desktopBadgeImage",
                 "desktopBackdrop", "desktopBadge",
             ):
                 if pack_assets.get(pk_field):
                     _check_rel_asset_path(f"packAssets.{pk_field}", pack_assets.get(pk_field), TFPACK_IMAGE_EXTS)
-            for pk_audio in ("audioTap1", "audioTap2", "audioSpace", "audioEnter"):
+            for pk_audio in ("audioTap1", "audioTap2", "audioSpace", "audioEnter", "audioRelease"):
                 if pack_assets.get(pk_audio):
                     _check_rel_asset_path(f"packAssets.{pk_audio}", pack_assets.get(pk_audio), TFPACK_AUDIO_EXTS)
+            if pack_assets.get("keyFontFile"):
+                _check_rel_asset_path("packAssets.keyFontFile", pack_assets.get("keyFontFile"), TFPACK_FONT_EXTS)
+            if "mascotFrameImages" in pack_assets and pack_assets["mascotFrameImages"] is not None:
+                mf_list = pack_assets["mascotFrameImages"]
+                if not isinstance(mf_list, list):
+                    issues.append({"field": "packAssets.mascotFrameImages", "severity": "ERROR", "message": "packAssets.mascotFrameImages 必须是相对路径数组"})
+                else:
+                    for idx_m, m_rel in enumerate(mf_list[:8]):
+                        _check_rel_asset_path(f"packAssets.mascotFrameImages[{idx_m}]", m_rel, TFPACK_IMAGE_EXTS)
+            raw_sha16 = pack_assets.get("packSha256Prefix16")
+            if raw_sha16 is not None and str(raw_sha16).strip() != "":
+                s_sha = str(raw_sha16).strip()
+                if not isinstance(raw_sha16, str) or not re.match(r"^[0-9a-fA-F]{16,64}$", s_sha):
+                    issues.append({
+                        "field": "packAssets.packSha256Prefix16",
+                        "severity": "ERROR",
+                        "message": "packAssets.packSha256Prefix16 必须是 16..64 位十六进制 SHA-256 指纹前缀",
+                    })
+            raw_dl_url = pack_assets.get("packDownloadUrl")
+            if raw_dl_url is not None and str(raw_dl_url).strip() != "":
+                s_url = str(raw_dl_url).strip()
+                if (
+                    not isinstance(raw_dl_url, str)
+                    or not s_url.startswith("https://")
+                    or " " in s_url
+                    or ".." in s_url
+                    or len(s_url) > 280
+                    or "typefree.xuezhao.space" in s_url.lower()
+                ):
+                    issues.append({
+                        "field": "packAssets.packDownloadUrl",
+                        "severity": "ERROR",
+                        "message": "packAssets.packDownloadUrl 必须是 <=280 字符的合法 https:// GitHub/CDN 地址（禁止指向 typefree.xuezhao.space 官网）",
+                    })
             if "keyAtlasCols" in pack_assets and pack_assets["keyAtlasCols"] is not None:
                 ka_cols = _req_int(pack_assets, "keyAtlasCols", 8, "packAssets.keyAtlasCols")
                 if ka_cols is not None and not (1 <= ka_cols <= 12):
@@ -3769,12 +3803,12 @@ def audit_tfpack_bytes(pack_bytes: bytes) -> Tuple[Optional[Dict[str, Any]], Lis
             pa_obj = manifest_obj.get("packAssets")
             if isinstance(pa_obj, dict):
                 for pk_f in (
-                    "backdropImage", "spaceBarImage", "spaceBarPressedImage", "enterKeyImage",
-                    "keyAtlasImage",
+                    "backdropImage", "darkBackdropImage", "spaceBarImage", "spaceBarPressedImage", "enterKeyImage",
+                    "keyAtlasImage", "keyAtlasPressedImage", "keyFrame9SliceImage", "keyFontFile",
                     "overhangIdleImage", "overhangLeftImage", "overhangRightImage",
                     "desktopBackdropImage", "desktopBadgeImage",
                     "desktopBackdrop", "desktopBadge",
-                    "audioTap1", "audioTap2", "audioSpace", "audioEnter",
+                    "audioTap1", "audioTap2", "audioSpace", "audioEnter", "audioRelease",
                 ):
                     ref_p = str(pa_obj.get(pk_f) or "").strip().replace("\\", "/")
                     if ref_p.startswith("./"):
@@ -4160,9 +4194,21 @@ def cmd_pack(args: argparse.Namespace) -> int:
             qr_svg_path = Path(args.qr_out)
             qr_svg_path.parent.mkdir(parents=True, exist_ok=True)
             qr_svg_path.write_text(render_qr_svg(qr_token, box_px=360), encoding="utf-8")
+        if getattr(args, "bazaar_json_out", None):
+            bazaar_manifest = json.loads(json.dumps(manifest_data))
+            bazaar_pa = dict(bazaar_manifest.get("packAssets") or {})
+            bazaar_pa["packSha256Prefix16"] = sha_hex[:16]
+            if args.download_url:
+                bazaar_pa["packDownloadUrl"] = str(args.download_url).strip()
+            bazaar_manifest["packAssets"] = bazaar_pa
+            bazaar_json_path = Path(args.bazaar_json_out)
+            bazaar_json_path.parent.mkdir(parents=True, exist_ok=True)
+            bazaar_json_path.write_text(json.dumps(bazaar_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"✓ Packed {out_path} ({len(pack_bytes)/1024:.1f} KB, {len(files_to_pack)} entries)")
         print(f"  sha256 : {sha_hex}")
         print(f"  qr     : {qr_token}")
+        if getattr(args, "bazaar_json_out", None):
+            print(f"  bazaar : {args.bazaar_json_out} (packSha256Prefix16={sha_hex[:16]})")
         return 0
 
 
@@ -4253,6 +4299,19 @@ def cmd_build_bazaar(args: argparse.Namespace) -> int:
         if errs:
             rejected.append(f"{rel}: {errs[0]['message']}")
             continue
+        if not is_layout and isinstance(data.get("packAssets"), dict) and data["packAssets"]:
+            pa_bazaar = data["packAssets"]
+            pa_sha = str(pa_bazaar.get("packSha256Prefix16") or "").strip().lower()
+            pa_url = str(pa_bazaar.get("packDownloadUrl") or "").strip()
+            if not re.match(r"^[0-9a-f]{16,64}$", pa_sha):
+                rejected.append(f"{rel}: themes declaring packAssets in Bazaar index must specify packAssets.packSha256Prefix16 (16..64 hex chars)")
+                continue
+            if pa_url and (
+                not pa_url.startswith(("https://github.com/", "https://raw.githubusercontent.com/"))
+                or not pa_url.lower().endswith(".tfpack")
+            ):
+                rejected.append(f"{rel}: packAssets.packDownloadUrl in Bazaar index must point to a GitHub .tfpack URL (https://github.com/... or https://raw.githubusercontent.com/...)")
+                continue
         entry = dict(data)
         if not str(entry.get("updatedAt") or entry.get("updated") or "").strip():
             git_date = _resolve_git_last_commit_date(src_dir, rel)
@@ -4368,6 +4427,7 @@ def main() -> int:
     p_pack.add_argument("--auto-slice-art", default=None, help="Optional source artwork to slice into backdrop.png + spacebar.png")
     p_pack.add_argument("--download-url", default=None, help="Optional HTTPS URL for TFPACK: QR token")
     p_pack.add_argument("--qr-out", default=None, help="Optional output .svg path for TFPACK: QR code")
+    p_pack.add_argument("--bazaar-json-out", default=None, help="Optional output .tftheme.json hybrid manifest with packSha256Prefix16 for Bazaar PRs")
     p_pack.add_argument("--force", action="store_true")
     p_pack.set_defaults(func=cmd_pack)
 
